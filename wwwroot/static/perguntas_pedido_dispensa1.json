@@ -300,7 +300,10 @@
           "pergunta": "12.1 Existem pelo menos três preços? Caso não, possui justificativa?"
         },
         {
-          "pergunta": "12.2 Outros apontamentos:"
+          "pergunta": "12.2 A data da tabela de referência está informada?"
+        },
+        {
+          "pergunta": "12.3 Outros apontamentos:"
         }
       ]
     },
@@ -339,7 +342,13 @@
           "pergunta": "14.2 As rubricas indicadas são as mesmas apresentadas no DFD? Se não, há justificativa para a mudança?"
         },
         {
-          "pergunta": "14.3 Outros apontamentos:"
+          "pergunta": "14.3 O valor solicitado corresponde à composição do valor máximo estimado para contratação?"
+        },
+        {
+          "pergunta": "14.4 O documento está assinado por todos?"
+        },
+        {
+          "pergunta": "14.5 Outros apontamentos:"
         }
       ]
     },
@@ -357,7 +366,16 @@
           "pergunta": "15.2 As rubricas indicadas são as mesmas apresentadas no DFD? Se não, há justificativa para a mudança?"
         },
         {
-          "pergunta": "15.3 Outros apontamentos:"
+          "pergunta": "15.3 O valor solicitado corresponde à composição do valor máximo estimado para contratação?"
+        },
+        {
+          "pergunta": "15.4 O valor dotado está compatível com a rubrica do PCA, POA ou PAP?"
+        },
+        {
+          "pergunta": "15.5 O documento está assinado por todos?"
+        },
+        {
+          "pergunta": "15.6 Outros apontamentos:"
         }
       ]
     },
@@ -397,6 +415,18 @@
       "sub_perguntas": [
         {
           "pergunta": "17.1 Há apontamentos no parecer jurídico?"
+        },
+        {
+          "pergunta": "17.2 O número do processo está correto?"
+        },
+        {
+          "pergunta": "17.3 O número do instrumento jurídico está correto?"
+        },
+        {
+          "pergunta": "17.4 O objeto está correto e corresponde à contratação?"
+        },
+        {
+          "pergunta": "17.5 O documento está devidamente assinado?"
         }
       ]
     },
@@ -479,5 +509,5 @@
       ]
     }
   ],
-  "versao": "2026-12-11"
+  "versao": "2026-12-11.2"
 }

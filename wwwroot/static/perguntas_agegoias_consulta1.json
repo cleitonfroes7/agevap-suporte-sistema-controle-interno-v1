@@ -168,7 +168,10 @@
           "pergunta": "10.1 A planilha comparativa consolida corretamente os preços pesquisados?"
         },
         {
-          "pergunta": "10.2 Outros apontamentos:"
+          "pergunta": "10.2 A data da tabela de referência está informada?"
+        },
+        {
+          "pergunta": "10.3 Outros apontamentos:"
         }
       ]
     },
@@ -198,7 +201,13 @@
           "pergunta": "12.1 A solicitação de dotação foi emitida com a rubrica correspondente?"
         },
         {
-          "pergunta": "12.2 Outros apontamentos:"
+          "pergunta": "12.2 O valor solicitado corresponde à composição do valor máximo estimado para contratação?"
+        },
+        {
+          "pergunta": "12.3 O documento está assinado por todos?"
+        },
+        {
+          "pergunta": "12.4 Outros apontamentos:"
         }
       ]
     },
@@ -210,7 +219,16 @@
           "pergunta": "13.1 Houve confirmação formal da disponibilidade orçamentária?"
         },
         {
-          "pergunta": "13.2 Outros apontamentos:"
+          "pergunta": "13.2 O valor solicitado corresponde à composição do valor máximo estimado para contratação?"
+        },
+        {
+          "pergunta": "13.3 O valor dotado está compatível com a rubrica do PCA, POA ou PAP?"
+        },
+        {
+          "pergunta": "13.4 O documento está assinado por todos?"
+        },
+        {
+          "pergunta": "13.5 Outros apontamentos:"
         }
       ]
     },
@@ -225,7 +243,19 @@
           "pergunta": "14.2 Existem ajustes ou ressalvas relevantes nesta etapa?"
         },
         {
-          "pergunta": "14.3 Outros apontamentos:"
+          "pergunta": "14.3 O número do processo está correto?"
+        },
+        {
+          "pergunta": "14.4 O número do instrumento jurídico está correto?"
+        },
+        {
+          "pergunta": "14.5 O objeto está correto e corresponde à contratação?"
+        },
+        {
+          "pergunta": "14.6 O documento está devidamente assinado?"
+        },
+        {
+          "pergunta": "14.7 Outros apontamentos:"
         }
       ]
     },
@@ -236,5 +266,5 @@
       "tempo_dias": ""
     }
   ],
-  "versao": "2026-12-11"
+  "versao": "2026-12-11.2"
 }

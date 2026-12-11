@@ -78,8 +78,9 @@
         "análise": "",
         "descricao": "",
         "sub_perguntas": [
-            {"pergunta": "29.1 O documento inclui as validades das certidões?"},
-            {"pergunta": "29.2 Outros apontamentos:"}
+          {"pergunta": "29.1 O documento inclui as validades das certidões?"},
+          {"pergunta": "29.2 A data da tabela de referência está informada?"},
+          {"pergunta": "29.3 Outros apontamentos:"}
         ]
     },
     {
@@ -128,7 +129,11 @@
         "análise": "",
         "descricao": "",
         "sub_perguntas": [
-            {"pergunta": "32.1 Há apontamentos no parecer jurídico?"}
+          {"pergunta": "32.1 Há apontamentos no parecer jurídico?"},
+          {"pergunta": "32.2 O número do processo está correto?"},
+          {"pergunta": "32.3 O número do instrumento jurídico está correto?"},
+          {"pergunta": "32.4 O objeto está correto e corresponde à contratação?"},
+          {"pergunta": "32.5 O documento está devidamente assinado?"}
         ]
     },
     {
@@ -178,9 +183,6 @@
     }
 
 
-    ]
+    ],
+  "versao": "2026-12-11.2"
 }
-
-
-
-

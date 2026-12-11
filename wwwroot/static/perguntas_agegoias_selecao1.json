@@ -130,6 +130,9 @@
       "sub_perguntas": [
         {
           "pergunta": "9.1 A planilha preliminar consolida corretamente os valores apurados?"
+        },
+        {
+          "pergunta": "9.2 A data da tabela de referência está informada?"
         }
       ]
     },
@@ -157,6 +160,12 @@
       "sub_perguntas": [
         {
           "pergunta": "11.1 A solicitação de dotação foi formalizada?"
+        },
+        {
+          "pergunta": "11.2 O valor solicitado corresponde à composição do valor máximo estimado para contratação?"
+        },
+        {
+          "pergunta": "11.3 O documento está assinado por todos?"
         }
       ]
     },
@@ -166,6 +175,15 @@
       "sub_perguntas": [
         {
           "pergunta": "12.1 Houve confirmação da disponibilidade orçamentária?"
+        },
+        {
+          "pergunta": "12.2 O valor solicitado corresponde à composição do valor máximo estimado para contratação?"
+        },
+        {
+          "pergunta": "12.3 O valor dotado está compatível com a rubrica do PCA, POA ou PAP?"
+        },
+        {
+          "pergunta": "12.4 O documento está assinado por todos?"
         }
       ]
     },
@@ -208,6 +226,18 @@
         },
         {
           "pergunta": "16.2 Existem ajustes pendentes nesta etapa?"
+        },
+        {
+          "pergunta": "16.3 O número do processo está correto?"
+        },
+        {
+          "pergunta": "16.4 O número do instrumento jurídico está correto?"
+        },
+        {
+          "pergunta": "16.5 O objeto está correto e corresponde à contratação?"
+        },
+        {
+          "pergunta": "16.6 O documento está devidamente assinado?"
         }
       ]
     },
@@ -218,5 +248,5 @@
       "tempo_dias": ""
     }
   ],
-  "versao": "2026-12-11"
+  "versao": "2026-12-11.2"
 }

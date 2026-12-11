@@ -156,7 +156,11 @@
         "análise": "",
         "descricao": "",
         "sub_perguntas": [
-          {"pergunta": "35.1 Há apontamentos no parecer jurídico?"}
+          {"pergunta": "35.1 Há apontamentos no parecer jurídico?"},
+          {"pergunta": "35.2 O número do processo está correto?"},
+          {"pergunta": "35.3 O número do instrumento jurídico está correto?"},
+          {"pergunta": "35.4 O objeto está correto e corresponde à contratação?"},
+          {"pergunta": "35.5 O documento está devidamente assinado?"}
         ]
       },
       {
@@ -169,6 +173,6 @@
           {"pergunta": "36.1 Folha de Informação."}
         ]
       }
-    ]
-  }
-  
+    ],
+  "versao": "2026-12-11.2"
+}
