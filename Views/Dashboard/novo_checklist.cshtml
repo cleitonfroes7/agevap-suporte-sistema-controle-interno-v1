@@ -42,7 +42,7 @@
                     <input type="text" id="modalidade" name="modalidade" readonly>
                 </div>
                 <div class="field">
-                    <label for="competencias">Competências</label>
+                    <label for="competencias">Contratos de gestão / fontes</label>
                     <input type="text" id="competencias" name="competencias" readonly>
                 </div>
                 <div class="field">
@@ -62,9 +62,9 @@
                             <option value="pedido-cot-dispensa-p1">Pedido cot./dispensa - P1</option>
                             <option value="pedido-cot-dispensa-p2">Pedido cot./dispensa - P2</option>
                             <option value="pedido-cot-dispensa-p3">Pedido cot./dispensa - P3</option>
-                            <option value="inexigibilidade-p1">Inexigibilidade - P1</option>
-                            <option value="inexigibilidade-p2">Inexigibilidade - P2</option>
-                            <option value="inexigibilidade-p3">Inexigibilidade - P3</option>
+                            <option value="inexigibilidade-p1" disabled>Inexigibilidade - P1 (modelo não publicado)</option>
+                            <option value="inexigibilidade-p2" disabled>Inexigibilidade - P2 (modelo não publicado)</option>
+                            <option value="inexigibilidade-p3" disabled>Inexigibilidade - P3 (modelo não publicado)</option>
                         </optgroup>
                         <optgroup label="AGEGOIÁS">
                             <option value="agegoias-consulta-p1">Consulta de preços AGEGOIÁS - P1</option>
@@ -99,5 +99,6 @@
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="~/static/checklist_apontamentos.js" asp-append-version="true"></script>
     <script src="~/static/script_novo_checklist.js" asp-append-version="true"></script>
 }

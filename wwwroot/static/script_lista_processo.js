@@ -1,4 +1,4 @@
-﻿(function(){ window.__DEBUG__ = window.__DEBUG__ || false; const __origLog = console.log.bind(console); console.log = (...args)=>{ if(window.__DEBUG__) __origLog(...args); };})();
+(function(){ window.__DEBUG__ = window.__DEBUG__ || false; const __origLog = console.log.bind(console); console.log = (...args)=>{ if(window.__DEBUG__) __origLog(...args); };})();
 (function () {
     const state = {
         itens: [],
@@ -68,6 +68,12 @@
         'Superintendência Regional AGEDOCE',
         'Superintendência Regional AGEGRANDE',
         'Superintendência Regional AGEGOIÁS',
+        'AGEDOCE - Gerência Técnica',
+        'AGEDOCE - Coordenação Técnica',
+        'AGEDOCE - Gerência de Apoio aos CBHs',
+        'AGEDOCE - Coordenação de Apoio aos CBHs',
+        'AGEDOCE - Gerência Administrativa',
+        'AGEDOCE - Coordenação Administrativa',
         'Gerência Administrativa',
         'Gerência Financeira',
         'Gerência de Comunicação',
@@ -162,10 +168,37 @@
         configurarSeletorCompetencias('competenciaList', 'competencia');
         configurarSeletorCompetencias('editarCompetenciaList', 'editarCompetencia');
 
-        Promise.all([carregarAreasOficiais(), carregarProcessos()])
+        ['numeroProcesso', 'editarNumeroProcesso'].forEach(id => {
+            const input = document.getElementById(id);
+            input?.addEventListener('input', () => {
+                input.value = window.ProcessoCampos.formatarSigad(input.value);
+            });
+        });
+        Promise.all([carregarFuncionarios(), carregarAreasOficiais(), carregarProcessos()])
             .catch((erro) => {
                 console.error('Erro ao inicializar tela de processos:', erro);
             });
+    }
+
+    async function carregarFuncionarios() {
+        try {
+            const resposta = await fetch('/api/processos/funcionarios');
+            const data = await lerJsonSeguro(resposta);
+            if (!resposta.ok || !data?.success) throw new Error('Falha ao carregar funcionários.');
+            const lista = document.getElementById('funcionariosProcesso');
+            lista.replaceChildren();
+            data.funcionarios.forEach(funcionario => {
+                const option = document.createElement('option');
+                option.value = funcionario.nome;
+                option.label = [funcionario.area, funcionario.email].filter(Boolean).join(' — ');
+                lista.appendChild(option);
+            });
+        } catch (erro) {
+            console.error(erro);
+            ['gestor', 'editarGestor'].forEach(id => {
+                document.getElementById(id).placeholder = 'Lista indisponível; digite o nome do gestor';
+            });
+        }
     }
 
     async function carregarAreasOficiais() {
@@ -300,6 +333,7 @@
         return {
             id: item.id,
             numero: item.numero_processo || '-',
+            numeroSiga: item.numero_siga || '',
             descricao: item.objeto || '-',
             modalidadeOriginal: item.modalidade || '',
             modalidade: mapearModalidade(item.modalidade),
@@ -352,11 +386,10 @@
             const areaBadgeClass = processo.areaAusente ? 'area-badge area-badge--missing' : 'area-badge area-badge--ok';
             const areaBadgeText = processo.areaAusente ? 'Sem área definida' : processo.area;
             tr.innerHTML = `
-                <td>${escapeHtml(processo.numero)}</td>
+                <td><span>SIGAD: ${escapeHtml(processo.numero)}</span>${processo.numeroSiga ? `<br><small>SIGA: ${escapeHtml(processo.numeroSiga)}</small>` : ''}</td>
                 <td>${escapeHtml(processo.descricao)}</td>
                 <td>${escapeHtml(processo.modalidade)}</td>
                 <td>${escapeHtml(processo.dataFormatada)}</td>
-                <td>${escapeHtml(processo.competenciasTexto || '-')}</td>
                 <td><span class="${areaBadgeClass}">${escapeHtml(areaBadgeText)}</span></td>
                 <td>${escapeHtml(processo.gestor)}</td>
                 <td></td>
@@ -377,7 +410,7 @@
     }
 
     function mostrarMensagemTabela(mensagem) {
-        refs.tabelaBody.innerHTML = `<tr><td colspan="8" class="empty-state">${escapeHtml(mensagem)}</td></tr>`;
+        refs.tabelaBody.innerHTML = `<tr><td colspan="7" class="empty-state">${escapeHtml(mensagem)}</td></tr>`;
         atualizarInfoPaginacao(0, 0, 0);
     }
 
@@ -504,9 +537,9 @@
     function ajustarPosicionamentoMenu(menu, dropdown) {
         menu.classList.remove('action-menu--up');
 
-        const menuRect = menu.getBoundingClientRect();
+        const menuRect = CIViewport.rect(menu);
         const dropdownHeight = Math.max(dropdown.scrollHeight || 0, 180);
-        const espacoAbaixo = window.innerHeight - menuRect.bottom;
+        const espacoAbaixo = CIViewport.height() - menuRect.bottom;
         const espacoAcima = menuRect.top;
 
         if (espacoAbaixo < dropdownHeight + 24 && espacoAcima > espacoAbaixo) {
@@ -548,8 +581,13 @@
             return;
         }
 
+        if (!window.ProcessoCampos.validarSigad(numero)) {
+            alert('Informe o número SIGAD no formato 00000.000000/0000.');
+            return;
+        }
         const payload = {
             numero,
+            numero_siga: document.getElementById('NumeroSiga').value.trim(),
             objeto: descricao,
             modalidade,
             data_abertura: data,
@@ -619,7 +657,8 @@
         const container = document.getElementById('detalhesProcesso');
 
         if (titulo) {
-            titulo.textContent = processo.numero || 'Detalhes do processo';
+            titulo.textContent = processo.numero ? `SIGAD: ${processo.numero}` : 'Detalhes do processo';
+            document.getElementById('modalNumeroSiga').textContent = processo.numero_siga || '-';
         }
         if (descricao) {
             descricao.textContent = processo.objeto || '-';
@@ -704,6 +743,8 @@
         refs.formEditar.reset();
         document.getElementById('editarProcessoId').value = processo.id;
         document.getElementById('editarNumeroProcesso').value = processo.numero || '';
+        document.getElementById('editarNumeroProcesso').dataset.original = processo.numero || '';
+        document.getElementById('editarNumeroSiga').value = processo.numero_siga || '';
         document.getElementById('editarDescricao').value = processo.objeto || '';
         document.getElementById('editarModalidade').value = processo.modalidade || '';
         document.getElementById('editarDataInicio').value = processo.data_abertura ? String(processo.data_abertura).substring(0, 10) : '';
@@ -731,6 +772,7 @@
         const id = state.processoEmEdicao;
         const payload = {
             numero: document.getElementById('editarNumeroProcesso').value.trim(),
+            numero_siga: document.getElementById('editarNumeroSiga').value.trim(),
             objeto: document.getElementById('editarDescricao').value.trim(),
             modalidade: document.getElementById('editarModalidade').value,
             data_abertura: document.getElementById('editarDataInicio').value,
@@ -744,6 +786,10 @@
             return;
         }
 
+        if (payload.numero !== document.getElementById('editarNumeroProcesso').dataset.original && !window.ProcessoCampos.validarSigad(payload.numero)) {
+            alert('Informe o número SIGAD no formato 00000.000000/0000.');
+            return;
+        }
         const botao = refs.formEditar.querySelector('button[type="button"]');
         if (botao) {
             botao.disabled = true;

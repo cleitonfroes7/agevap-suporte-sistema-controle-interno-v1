@@ -1,0 +1,23 @@
+.report-page { display:grid; gap:20px; min-width:0; }
+.report-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; padding:20px; background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+.report-controls label { display:grid; gap:6px; min-width:0; font-size:12px; font-weight:600; color:var(--ink-dim); }
+.report-controls :is(select,button) { min-height:38px; min-width:0; border:1px solid var(--border); border-radius:5px; background:var(--surface); color:var(--foreground); padding:8px 12px; font:14px var(--font-base); }
+.report-controls select { width:100%; }
+.report-controls button { cursor:pointer; font-weight:600; }
+.report-controls .generate-btn { background:var(--primary); color:var(--primary-foreground); border-color:var(--primary); }
+.report-controls button:disabled { opacity:.55; cursor:default; }
+.report-actions { grid-column:1/-1; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#report-status { margin-left:auto; font-size:12px; color:var(--ink-dim); }
+.report-content { min-width:0; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.report-content[aria-busy=true] { opacity:.55; pointer-events:none; }
+.report-error { padding:24px; color:var(--foreground); }
+@media (max-width:900px) { .report-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:540px) { .report-controls { grid-template-columns:1fr; padding:14px; } #report-status { margin-left:0; width:100%; } }
+@media print {
+    html,body,.app-layout,.main-content { background:#fff !important; }
+    .sidebar,.workspace-topbar,.report-controls,.mobile-nav-overlay { display:none !important; }
+    .app-layout { display:block !important; min-height:0 !important; }
+    .main-content,.workspace-main { padding:0 !important; margin:0 !important; max-width:none !important; min-height:0 !important; height:auto !important; }
+    .report-page { display:block; }
+    .report-content { border:0; border-radius:0; overflow:visible; opacity:1 !important; }
+}

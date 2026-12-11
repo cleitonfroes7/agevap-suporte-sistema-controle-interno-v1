@@ -1,0 +1,55 @@
+/* Canonical SGQ desktop scale. Browser zoom and mobile text sizing remain available. */
+html.workspace-compact { --workspace-scale: 1; }
+@media screen and (min-width: 993px) {
+    @supports (zoom: .9) {
+        html.workspace-compact { --workspace-scale: .9; zoom: var(--workspace-scale); }
+        .workspace-compact .app-layout { min-height: calc(100dvh / var(--workspace-scale)); }
+        .workspace-compact .login-shell { min-height: calc(100dvh / var(--workspace-scale)); }
+        .workspace-compact .app-layout .sidebar { height: calc(100dvh / var(--workspace-scale)); min-height: calc(100dvh / var(--workspace-scale)); }
+    }
+}
+.workspace-topbar__title-group h1 { margin: 5px 0 6px; font: 700 clamp(1.65rem,2.2vw,2rem)/1.2 var(--font-display); color: var(--foreground); letter-spacing: -.025em; }
+.workspace-topbar__title-group span { display: block; max-width: 90ch; font-size: 1rem; }
+.workspace-topbar { min-height: 84px; }
+.app-layout .main-content { gap: 16px; }
+.app-layout :is(.dashboard-hero-card,.access-hero,.profile-hero) { display: none; }
+.app-layout .page-header:has(> div > h1):not(:has(.page-actions)) { display: none; }
+.app-layout .page-header:has(.page-actions) { justify-content: flex-end; margin: 0; padding: 0; min-height: 0; background: transparent; border: 0; }
+.app-layout .page-header:has(.page-actions) > div:first-child:not(.page-actions) { display: none; }
+.app-layout :is(.dashboard-shell,.executive,.access-page,.profile-page) { gap: 16px; }
+.app-layout :is(.access-page,.access-card,.access-table-wrap,.access-table-scroll,.profile-grid,.profile-card) { min-width: 0; max-width: 100%; }
+.app-layout :is(.content-card__header,.form-card__header) { padding: 16px 20px; }
+.app-layout :is(.content-card__title,.form-card__title) { font-size: 20px; }
+.app-layout .content-card:has(.content-table) .content-card__title { font-size: 1.2rem; }
+.app-layout :is(.access-card__header,.profile-card__header) { padding: 18px 20px; }
+.app-layout .access-table-wrap { padding: 18px 20px; }
+.app-layout :is(.access-card,.profile-card,.arvore-hero,.arvore-board,.arvore-detail,.org-hero,.org-content,.guide-hero,.guide-nav,.guide-module) { box-shadow: none; border-radius: 8px; border-color: var(--border); background: var(--surface); color: var(--foreground); }
+.app-layout :is(.profile-card,.arvore-shell,.org-shell,.guide-page) { gap: 16px; }
+.app-layout .profile-card :is(input,.profile-summary__item) { background: var(--surface-raised); color: var(--foreground); border-color: var(--border); }
+.app-layout .profile-card :is(h3,label,strong) { color: var(--foreground); }
+.app-layout .profile-card :is(p,small,.profile-summary__item span) { color: var(--ink-dim); }
+.app-layout .profile-pill { display: none; }
+.app-layout :is(.arvore-hero,.org-hero,.guide-hero) { padding: 20px 24px; }
+.app-layout :is(.arvore-hero__title,.org-hero__title,.guide-hero__title) { font-size: 26px; margin: 0; }
+.app-layout :is(.arvore-hero__text,.org-hero__text,.guide-hero__text) { font-size: 14px; margin: 8px 0 0; line-height: 1.5; color: var(--ink-dim); }
+.app-layout :is(.arvore-hero__aside,.guide-hero__aside) { display: none; }
+.app-layout :is(.arvore-hero__header,.guide-hero__content) { display: block; }
+.app-layout .executive__heading h2 { font-size: 28px; margin: 0; }
+.app-layout .executive__heading p { max-width: 90ch; }
+.app-layout .dashboard-insights-card { box-shadow: none; }
+.app-layout .dashboard-block__header { margin-bottom: 10px; }
+.app-layout .dashboard-overview-grid:has(> :only-child) { grid-template-columns: minmax(0,1fr); }
+.app-layout .dashboard-grid-reference > .chart-panel:only-of-type { grid-column: 1 / -1; }
+.app-layout .dashboard-grid-reference > .chart-panel--executive-main { grid-column: 1 / -1; }
+.app-layout :is(.dashboard-section-nav__link,.executive__tabs button) { min-height: 42px; }
+.app-layout :is(.org-board__panel,.org-detail,.org-stat,.guide-panel,.guide-quick-card) { box-shadow: none; border-color: var(--border); }
+@media (max-width: 992px) {
+    .workspace-topbar__title-group h1 { font-size: 17px; }
+    .workspace-topbar__title-group span { display: none; }
+    .app-layout .main-content { padding: 14px; }
+    .app-layout :is(input,select,textarea) { font-size: 16px; }
+    .app-layout :is(button,.btn,.access-btn,.profile-btn) { min-height: 40px; }
+    .app-layout :is(.arvore-hero__title,.org-hero__title,.guide-hero__title) { font-size: 22px; }
+    .app-layout :is(.arvore-hero,.org-hero,.guide-hero) { padding: 18px; }
+}
+@media print { html.workspace-compact { zoom: 1; --workspace-scale: 1; } }

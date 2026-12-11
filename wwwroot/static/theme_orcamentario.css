@@ -1,0 +1,263 @@
+/* Tokens shared with APP-SGQ-NOVO/pca-module/src/styles.css. */
+/* ---------- LIGHT (default) ---------- */
+:root {
+  --radius: 0.5rem;
+
+  --background: oklch(0.977 0.004 85);
+  --foreground: oklch(0.215 0.012 266);
+
+  --surface: oklch(1 0 0);
+  --surface-raised: oklch(0.982 0.003 85);
+  --hairline: oklch(0.888 0.006 266);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.215 0.012 266);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.215 0.012 266);
+
+  --primary: oklch(0.47 0.158 266);
+  --primary-foreground: oklch(0.99 0.002 260);
+  --secondary: oklch(0.955 0.004 266);
+  --secondary-foreground: oklch(0.26 0.012 266);
+  --muted: oklch(0.958 0.004 266);
+  --muted-foreground: oklch(0.52 0.012 266);
+  --accent: oklch(0.945 0.014 266);
+  --accent-foreground: oklch(0.26 0.012 266);
+  --destructive: oklch(0.508 0.178 27);
+  --destructive-foreground: oklch(0.99 0.002 260);
+  --border: oklch(0.912 0.005 266);
+  --input: oklch(0.9 0.005 266);
+  --ring: oklch(0.47 0.158 266);
+
+  --ink-dim: oklch(0.44 0.012 266);
+  --ink-faint: oklch(0.545 0.012 266);
+
+  /* the one accent — darkened for contrast on white */
+  --signal: oklch(0.475 0.158 266);
+  --signal-soft: oklch(0.575 0.14 266);
+  --signal-deep: oklch(0.365 0.135 268);
+
+  /* cost hue */
+  --ember: oklch(0.515 0.135 42);
+  --ember-soft: oklch(0.63 0.11 44);
+
+  --mint: oklch(0.475 0.105 168);
+  --graphite: oklch(0.6 0.012 266);
+
+  --status-not-started: oklch(0.49 0.105 90);
+  --status-in-progress: oklch(0.49 0.22 295);
+  --status-completed: oklch(0.48 0.16 145);
+  --status-cancelled: oklch(0.49 0.008 260);
+  --status-missing: oklch(0.52 0.21 27);
+
+  /* chart + chrome */
+  --grid-line: oklch(0.855 0.006 266);
+  --axis-line: oklch(0.74 0.008 266);
+  --connector: oklch(0.7 0.01 266);
+  /* origin stop for cost ribbons; neutral on light, warmed on dark */
+  --cost-origin: var(--graphite);
+  --band-outer: color-mix(in oklab, var(--signal) 9%, var(--surface));
+  --band-inner: color-mix(in oklab, var(--signal) 20%, var(--surface));
+  --band-stroke: color-mix(in oklab, var(--signal) 42%, transparent);
+  --panel-topline: transparent;
+  --shadow-card: 0 1px 2px oklch(0.22 0.02 266 / 0.06), 0 1px 8px oklch(0.22 0.02 266 / 0.05);
+  --control-on-fg: oklch(0.99 0.002 260);
+  --ribbon-rest: 0.42;
+  --ribbon-lit: 0.8;
+  --ribbon-dim: 0.09;
+}
+
+/* ---------- DARK (option) ---------- */
+.dark {
+  --background: oklch(0.145 0.012 268);
+  --foreground: oklch(0.955 0.004 260);
+
+  --surface: oklch(0.185 0.013 267);
+  --surface-raised: oklch(0.222 0.015 266);
+  --hairline: oklch(0.32 0.016 266);
+
+  --card: oklch(0.185 0.013 267);
+  --card-foreground: oklch(0.955 0.004 260);
+  --popover: oklch(0.205 0.014 267);
+  --popover-foreground: oklch(0.955 0.004 260);
+
+  --primary: oklch(0.62 0.198 268);
+  --primary-foreground: oklch(0.99 0.002 260);
+  --secondary: oklch(0.245 0.016 266);
+  --secondary-foreground: oklch(0.93 0.005 260);
+  --muted: oklch(0.235 0.014 266);
+  --muted-foreground: oklch(0.66 0.014 262);
+  --accent: oklch(0.28 0.03 268);
+  --accent-foreground: oklch(0.96 0.004 260);
+  --destructive: oklch(0.6 0.18 28);
+  --destructive-foreground: oklch(0.98 0.002 260);
+  --border: oklch(0.29 0.015 266);
+  --input: oklch(0.29 0.015 266);
+  --ring: oklch(0.62 0.198 268);
+
+  --ink-dim: oklch(0.68 0.013 262);
+  --ink-faint: oklch(0.5 0.013 262);
+
+  --signal: oklch(0.68 0.185 264);
+  --signal-soft: oklch(0.63 0.175 266);
+  --signal-deep: oklch(0.42 0.13 268);
+
+  /* cost hue: raised chroma and lightness so ribbons hold against the
+     near-black background instead of sinking into brown */
+  --ember: oklch(0.72 0.175 48);
+  --ember-soft: oklch(0.62 0.155 36);
+
+  --mint: oklch(0.8 0.165 168);
+
+  --graphite: oklch(0.47 0.014 262);
+
+  --status-not-started: oklch(0.88 0.18 95);
+  --status-in-progress: oklch(0.72 0.22 295);
+  --status-completed: oklch(0.82 0.23 145);
+  --status-cancelled: oklch(0.76 0.008 260);
+  --status-missing: oklch(0.72 0.22 27);
+
+  --grid-line: oklch(0.32 0.016 266);
+  --axis-line: oklch(0.4 0.016 266);
+  --connector: oklch(0.42 0.016 266);
+  --cost-origin: oklch(0.56 0.09 52);
+  --band-outer: color-mix(in oklab, var(--signal) 12%, var(--surface));
+  --band-inner: color-mix(in oklab, var(--signal) 24%, var(--surface));
+  --band-stroke: color-mix(in oklab, var(--signal) 45%, transparent);
+  --panel-topline: oklch(1 0 0 / 0.05);
+  --shadow-card: none;
+  --control-on-fg: oklch(0.145 0.012 268);
+  --ribbon-rest: 0.42;
+  --ribbon-lit: 0.88;
+  --ribbon-dim: 0.07;
+
+}
+
+/* Curated palette pairs. Original keeps its existing tokens unchanged. */
+:is(:root, [data-palette-preview])[data-palette="oceano"] { --palette-hue: 235; --palette-chroma: 0.12; --palette-cost-hue: 55; --palette-neutral: 235; }
+:is(:root, [data-palette-preview])[data-palette="floresta"] { --palette-hue: 160; --palette-chroma: 0.10; --palette-cost-hue: 75; --palette-neutral: 155; }
+:is(:root, [data-palette-preview])[data-palette="ameixa"] { --palette-hue: 310; --palette-chroma: 0.13; --palette-cost-hue: 80; --palette-neutral: 305; }
+:is(:root, [data-palette-preview])[data-palette="terracota"] { --palette-hue: 40; --palette-chroma: 0.13; --palette-cost-hue: 215; --palette-neutral: 45; }
+:is(:root, [data-palette-preview])[data-palette="ardosia"] { --palette-hue: 250; --palette-chroma: 0.065; --palette-cost-hue: 335; --palette-neutral: 250; }
+:is(:root, [data-palette-preview])[data-palette="aurora"] { --palette-hue: 350; --palette-chroma: 0.12; --palette-cost-hue: 220; --palette-neutral: 345; }
+:is(:root, [data-palette-preview])[data-palette="safira"] { --palette-hue: 275; --palette-chroma: 0.14; --palette-cost-hue: 65; --palette-neutral: 270; }
+:is(:root, [data-palette-preview])[data-palette="oliva"] { --palette-hue: 125; --palette-chroma: 0.09; --palette-cost-hue: 30; --palette-neutral: 120; }
+:is(:root, [data-palette-preview])[data-palette="lago"] { --palette-hue: 195; --palette-chroma: 0.08; --palette-cost-hue: 345; --palette-neutral: 195; }
+
+:is(:root, [data-palette-preview])[data-palette="rubi"] { --palette-hue: 20; --palette-chroma: .14; --palette-neutral: 20; --palette-cost-hue: 85; }
+:is(:root, [data-palette-preview])[data-palette="lavanda"] { --palette-hue: 295; --palette-chroma: .11; --palette-neutral: 295; --palette-cost-hue: 145; }
+:is(:root, [data-palette-preview])[data-palette="cerrado"] { --palette-hue: 90; --palette-chroma: .09; --palette-neutral: 85; --palette-cost-hue: 155; }
+:is(:root, [data-palette-preview])[data-palette="brisa"] { --palette-hue: 215; --palette-chroma: .09; --palette-neutral: 215; --palette-cost-hue: 35; }
+:is(:root, [data-palette-preview])[data-palette="cacau"] { --palette-hue: 55; --palette-chroma: .075; --palette-neutral: 55; --palette-cost-hue: 175; }
+:is(:root, [data-palette-preview])[data-palette="boreal"] { --palette-hue: 175; --palette-chroma: .10; --palette-neutral: 175; --palette-cost-hue: 300; }
+
+:root[data-palette]:not([data-palette="original"]) {
+  --background: oklch(0.977 0.007 var(--palette-neutral));
+  --foreground: oklch(0.215 0.015 var(--palette-neutral));
+  --surface-raised: oklch(0.965 0.008 var(--palette-neutral));
+  --hairline: oklch(0.86 0.012 var(--palette-neutral));
+  --border: oklch(0.90 0.010 var(--palette-neutral));
+  --input: var(--hairline);
+  --ink-dim: oklch(0.43 0.015 var(--palette-neutral));
+  --ink-faint: oklch(0.51 0.015 var(--palette-neutral));
+  --signal: oklch(0.46 var(--palette-chroma) var(--palette-hue));
+  --signal-soft: oklch(0.57 var(--palette-chroma) var(--palette-hue));
+  --signal-deep: oklch(0.35 var(--palette-chroma) var(--palette-hue));
+  --ember: oklch(0.49 0.10 var(--palette-cost-hue));
+  --ember-soft: oklch(0.62 0.10 var(--palette-cost-hue));
+  --primary: var(--signal);
+  --ring: var(--signal);
+  --secondary: var(--surface-raised);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-raised);
+  --muted-foreground: var(--ink-dim);
+  --accent: color-mix(in oklab, var(--signal) 10%, var(--surface));
+  --accent-foreground: var(--foreground);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --graphite: oklch(0.60 0.015 var(--palette-neutral));
+  --grid-line: var(--hairline);
+  --axis-line: oklch(0.72 0.015 var(--palette-neutral));
+  --connector: var(--axis-line);
+}
+
+:root.dark[data-palette]:not([data-palette="original"]) {
+  --background: oklch(0.145 0.012 var(--palette-neutral));
+  --foreground: oklch(0.955 0.005 var(--palette-neutral));
+  --surface: oklch(0.19 0.015 var(--palette-neutral));
+  --surface-raised: oklch(0.235 0.018 var(--palette-neutral));
+  --card: var(--surface);
+  --popover: var(--surface-raised);
+  --hairline: oklch(0.34 0.018 var(--palette-neutral));
+  --border: oklch(0.31 0.018 var(--palette-neutral));
+  --ink-dim: oklch(0.75 0.013 var(--palette-neutral));
+  --ink-faint: oklch(0.67 0.013 var(--palette-neutral));
+  --signal: oklch(0.76 var(--palette-chroma) var(--palette-hue));
+  --signal-soft: oklch(0.66 var(--palette-chroma) var(--palette-hue));
+  --signal-deep: oklch(0.45 var(--palette-chroma) var(--palette-hue));
+  --primary: oklch(0.45 var(--palette-chroma) var(--palette-hue));
+  --ember: oklch(0.75 0.11 var(--palette-cost-hue));
+  --ember-soft: oklch(0.65 0.10 var(--palette-cost-hue));
+  --accent: color-mix(in oklab, var(--signal) 15%, var(--surface));
+  --graphite: oklch(0.55 0.015 var(--palette-neutral));
+  --axis-line: oklch(0.45 0.018 var(--palette-neutral));
+  --cost-origin: var(--ember-soft);
+}
+
+/* Previews reuse each palette's hue values, without changing the active theme. */
+[data-palette-preview] {
+  --preview-signal: oklch(0.475 0.158 266);
+  --preview-ember: oklch(0.515 0.135 42);
+  --preview-mint: oklch(0.475 0.105 168);
+}
+[data-palette-preview]:not([data-palette="original"]) {
+  --preview-signal: oklch(0.46 var(--palette-chroma) var(--palette-hue));
+  --preview-ember: oklch(0.49 0.10 var(--palette-cost-hue));
+}
+.dark [data-palette-preview] {
+  --preview-signal: oklch(0.68 0.185 264);
+  --preview-ember: oklch(0.72 0.175 48);
+  --preview-mint: oklch(0.8 0.165 168);
+}
+.dark [data-palette-preview]:not([data-palette="original"]) {
+  --preview-signal: oklch(0.76 var(--palette-chroma) var(--palette-hue));
+  --preview-ember: oklch(0.75 0.11 var(--palette-cost-hue));
+}
+
+/* Categorical chord colors follow the selected theme's accent hue. */
+:root {
+  --chord-hue: var(--palette-hue, 266);
+  --chord-lightness: 0.50;
+  --chord-chroma: 0.12;
+  --chord-1: oklch(var(--chord-lightness) var(--chord-chroma) var(--chord-hue));
+  --chord-2: oklch(var(--chord-lightness) var(--chord-chroma) calc(var(--chord-hue) + 65));
+  --chord-3: oklch(var(--chord-lightness) var(--chord-chroma) calc(var(--chord-hue) + 145));
+  --chord-4: oklch(var(--chord-lightness) var(--chord-chroma) calc(var(--chord-hue) + 220));
+  --chord-5: oklch(var(--chord-lightness) var(--chord-chroma) calc(var(--chord-hue) + 295));
+  --chord-6: oklch(var(--chord-lightness) 0.075 calc(var(--chord-hue) + 30));
+  --chord-7: oklch(var(--chord-lightness) 0.075 calc(var(--chord-hue) + 110));
+  --chord-8: oklch(var(--chord-lightness) 0.075 calc(var(--chord-hue) + 185));
+  --chord-9: oklch(var(--chord-lightness) 0.075 calc(var(--chord-hue) + 260));
+}
+.dark { --chord-lightness: 0.74; --chord-chroma: 0.115; }
+
+/* Funnel follows the active palette; cancelled uses the neutral status color. */
+:root {
+  --funnel-blue: var(--signal);
+  --funnel-1: oklch(0.40 0.11 25);
+  --funnel-2: oklch(0.60 0.16 28);
+  --funnel-3: oklch(0.86 0.15 88);
+  --funnel-4: oklch(0.68 0.09 180);
+  --funnel-ink-1: oklch(0.40 0.11 25);
+  --funnel-ink-2: oklch(0.49 0.16 28);
+  --funnel-ink-3: oklch(0.46 0.09 80);
+  --funnel-ink-4: oklch(0.44 0.08 180);
+  --funnel-icon: oklch(0.99 0 0);
+  --funnel-icon-gold: oklch(0.30 0.06 65);
+}
+.dark {
+  --funnel-ink-1: oklch(0.78 0.10 25);
+  --funnel-ink-2: oklch(0.76 0.13 28);
+  --funnel-ink-3: oklch(0.86 0.15 88);
+  --funnel-ink-4: oklch(0.78 0.10 180);
+}

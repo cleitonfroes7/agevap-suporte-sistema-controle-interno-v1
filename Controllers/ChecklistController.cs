@@ -66,8 +66,8 @@ namespace versaoCsharp.Controllers
         }
 
         // Criação simples a partir da tela de lista (modal)
-[HttpPost("/api/checklists")]
-        public async Task<IActionResult> CriarChecklistSimples([FromBody] Dictionary<string, object?> dados)
+        [HttpPost("/api/checklists")]
+        public IActionResult CriarChecklistSimples([FromBody] Dictionary<string, object?> dados)
         {
             Response.StatusCode = 400;
             return Json(new
@@ -228,6 +228,7 @@ namespace versaoCsharp.Controllers
                     pergunta = i.Pergunta,
                     analise = i.Analise,
                     categoria = i.Categoria,
+                    apontamento_origem_id = i.ApontamentoOrigemId,
                     justificativa = i.Justificativa
                 }).ToList();
 
@@ -341,7 +342,7 @@ namespace versaoCsharp.Controllers
                         i.ElementoId,
                         i.Pergunta ?? "-",
                         i.Analise ?? string.Empty,
-                        i.Justificativa)).ToList());
+                        i.Justificativa, i.Categoria)).ToList());
 
                 var pdf = await _checklistPdfService.GerarChecklistPdfAsync(request, baseUrl, cancellationToken);
                 var numeroProcesso = (checklist.Processo?.Numero ?? $"checklist-{checklist.Id}")

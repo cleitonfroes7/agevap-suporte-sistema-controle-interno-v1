@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using versaoCsharp.Models;
+using versaoCsharp.Data;
 
 namespace versaoCsharp.Controllers
 {
@@ -9,9 +10,19 @@ namespace versaoCsharp.Controllers
     {
         [AllowAnonymous]
         [HttpGet("/health")]
-        public IActionResult Health()
+        public async Task<IActionResult> Health([FromServices] AppDbContext db, CancellationToken cancellationToken)
         {
-            return Json(new { status = "ok" });
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(3));
+            try
+            {
+                if (await db.Database.CanConnectAsync(timeout.Token))
+                    return Json(new { status = "ok" });
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+            }
+            return StatusCode(503, new { status = "unavailable" });
         }
 
         [HttpGet("/TELA-LISTA-PROCESSO")]

@@ -19,18 +19,23 @@
     }
 }
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="workspace-compact">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@pageTitle</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="~/static/theme_orcamentario.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/static/style_novo_checklist.css" asp-append-version="true">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="~/static/csrf.js" asp-append-version="true"></script>
     @RenderSection("Head", required: false)
+    <link rel="stylesheet" href="~/static/theme_orcamentario.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/static/theme_workspace.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/static/style_workspace_tables.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/static/workspace_refinement.css" asp-append-version="true">
 </head>
 <body>
     <div class="app-layout">
@@ -38,8 +43,9 @@
         <main class="main-content">
             <div class="workspace-topbar">
                 <div class="workspace-topbar__left">
+                    <button type="button" class="workspace-menu-toggle" id="sidebarMobileToggle" aria-controls="workspaceSidebar" aria-expanded="false" aria-label="Abrir menu lateral"><i class="fas fa-bars" aria-hidden="true"></i></button>
                     <div class="workspace-topbar__title-group">
-                        <strong>@pageTitle</strong>
+                        <h1>@pageTitle</h1>
                         <span>@pageDescription</span>
                     </div>
                 </div>
@@ -54,52 +60,13 @@
                 </div>
             </div>
             @RenderBody()
-            <footer class="workspace-footer">
-                <div>
-                    <strong>@pageTitle</strong>
-                    <span>@pageDescription</span>
-                </div>
-                <div class="workspace-footer__meta">
-                    <span>Padrão visual unificado</span>
-                    <span>Interface corporativa</span>
-                </div>
-            </footer>
         </main>
     </div>
 
+    <script src="~/static/workspace_geometry.js" asp-append-version="true"></script>
+    <script src="~/static/workspace_shell.js" asp-append-version="true"></script>
     <script>
         (function () {
-            const sidebarStorageKey = 'portal-sidebar-collapsed';
-            const root = document.documentElement;
-            const layout = document.querySelector('.app-layout');
-            const sidebarToggle = document.getElementById('sidebarToggle');
-
-            function applySidebarState(collapsed) {
-                if (!layout) {
-                    return;
-                }
-
-                layout.classList.toggle('app-layout--sidebar-collapsed', collapsed);
-
-                if (sidebarToggle) {
-                    sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-                    sidebarToggle.setAttribute('title', collapsed ? 'Expandir menu' : 'Recolher menu');
-                }
-            }
-
-            const savedSidebarState = localStorage.getItem(sidebarStorageKey) === 'true';
-
-            root.setAttribute('data-theme', 'light');
-            applySidebarState(savedSidebarState);
-
-            if (sidebarToggle) {
-                sidebarToggle.addEventListener('click', function () {
-                    const nextCollapsed = !layout.classList.contains('app-layout--sidebar-collapsed');
-                    localStorage.setItem(sidebarStorageKey, String(nextCollapsed));
-                    applySidebarState(nextCollapsed);
-                });
-            }
-
             const logoutLink = document.getElementById('sidebarLogoutLink');
             const logoutForm = document.getElementById('sidebarLogoutForm');
             if (logoutLink && logoutForm) {

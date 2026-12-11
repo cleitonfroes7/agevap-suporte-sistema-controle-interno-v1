@@ -9,6 +9,10 @@ namespace versaoCsharp.Models
         [StringLength(20)]
         public string Numero { get; set; } = string.Empty;
 
+        [StringLength(200)]
+        [JsonPropertyName("numero_siga")]
+        public string? NumeroSiga { get; set; }
+
         [Required]
         [StringLength(1600)]
         public string Objeto { get; set; } = string.Empty;

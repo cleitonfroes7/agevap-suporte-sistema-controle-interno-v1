@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     const form = document.getElementById('formNovoChecklist');
     const processoSelect = document.getElementById('processo');
     const modalidadeInput = document.getElementById('modalidade');
@@ -9,7 +9,8 @@
 
     const processoMap = new Map();
     const templateCache = new Map();
-    const MARCADOR_APONTAMENTOS = '\n• ';
+    let templateReady = false;
+    let templateRequest = 0;
 
     const categoriasNaoConformidade = [
         'Documentação incompleta',
@@ -25,7 +26,7 @@
     function normalizarTextoComparacao(valor) {
         return String(valor || '')
             .normalize('NFD')
-            .replace(/[\\u0300-\\u036f]/g, '')
+            .replace(/[\u0300-\u036f]/g, '')
             .trim()
             .toLowerCase();
     }
@@ -110,6 +111,8 @@
     }
 
     async function onTipoChecklistChange() {
+        const requestId = ++templateRequest;
+        templateReady = false;
         const tipo = tipoChecklistSelect.value;
         const url = templates[tipo];
 
@@ -120,12 +123,19 @@
 
         try {
             const estrutura = await carregarTemplate(url);
+            if (requestId !== templateRequest) return;
             const elementos = normalizarEstrutura(estrutura.perguntas || []);
             const marcos = normalizarMarcos(estrutura.perguntas || []);
+            if (!elementos.length) throw new Error('Este modelo não tem perguntas publicadas. Solicite a revisão do formulário.');
             renderFormulario(elementos, marcos);
+            templateReady = true;
         } catch (error) {
+            if (requestId !== templateRequest) return;
             console.error(error);
-            perguntasContainer.innerHTML = '<div class="empty-state">Nao foi possivel carregar o formulario deste checklist.</div>';
+            const message = document.createElement('div');
+            message.className = 'empty-state';
+            message.textContent = error instanceof SyntaxError ? 'O modelo não tem perguntas válidas publicadas. Solicite a revisão do formulário.' : error.message || 'Não foi possível carregar este modelo.';
+            perguntasContainer.replaceChildren(message);
         }
     }
 
@@ -298,7 +308,7 @@
     function renderPergunta(item, elementIndex, itemIndex) {
         const groupName = `analise_${elementIndex}_${itemIndex}`;
         const permiteApontamentosExtras = aceitaApontamentosExtras(item.pergunta);
-        const apontamentos = quebrarApontamentos(item.justificativa, permiteApontamentosExtras);
+        const apontamentos = window.ChecklistApontamentos.registros(item);
         return `
             <div class="question-card" data-question-index="${itemIndex}">
                 <div class="question-card__main">
@@ -328,13 +338,14 @@
                                 </button>`
                                 : '<textarea class="js-item-justificativa" placeholder="Explique ou complemente (opcional)." disabled></textarea>'}
                         </div>
-                        <div class="justificativa__field js-categoria-wrap" hidden>
+                        ${permiteApontamentosExtras ? '' : `<div class="justificativa__field js-categoria-wrap" hidden>
                             <label>Categoria da nao conformidade</label>
                             <select class="js-item-categoria" disabled>
                                 <option value="">Selecione a categoria</option>
                                 ${categoriasNaoConformidade.map((categoria) => `<option value="${escapeHtml(categoria)}">${escapeHtml(categoria)}</option>`).join('')}
                             </select>
-                        </div>
+                        </div>`}
+
                     </div>
                 </div>
             </div>
@@ -358,32 +369,20 @@
         return /outros apontamentos/i.test(String(textoPergunta || ''));
     }
 
-    function quebrarApontamentos(valor, permiteMultiplos) {
-        const texto = String(valor || '').trim();
-        if (!permiteMultiplos) {
-            return [texto];
-        }
-
-        if (!texto) {
-            return [''];
-        }
-
-        return texto
-            .split(/\n•\s*/g)
-            .map((item) => item.trim())
-            .filter(Boolean)
-            .concat([''])
-            .slice(0, Math.max(1, texto.split(/\n•\s*/g).filter(Boolean).length));
-    }
-
-    function renderCampoApontamento(valor, exibirRemover = false) {
+    function renderCampoApontamento(valor, exibirRemover = false, habilitado = false) {
+        const apontamento = typeof valor === 'object' ? valor : { texto: valor || '', categoria: '' };
+        const categoriaAtual = normalizarCategoriaNaoConformidade(apontamento.categoria);
+        const opcoes = [...new Set([...categoriasNaoConformidade, categoriaAtual].filter(Boolean))];
         return `
-            <div class="apontamento-extra js-apontamento-extra-item">
-                <textarea class="js-item-justificativa js-apontamento-extra" placeholder="Descreva o apontamento." disabled>${escapeHtml(valor || '')}</textarea>
-                ${exibirRemover ? `
-                    <button type="button" class="btn btn-secondary btn-apontamento-remover js-remove-apontamento" disabled>
-                        Remover
-                    </button>` : ''}
+            <div class="apontamento-extra js-apontamento-extra-item" data-apontamento-id="${Number(apontamento.id || 0)}">
+                <label>Descrição do apontamento</label>
+                <textarea class="js-item-justificativa js-apontamento-extra" maxlength="10000" placeholder="Descreva o apontamento." ${habilitado ? '' : 'disabled'}>${escapeHtml(apontamento.texto || '')}</textarea>
+                <label>Categoria deste apontamento</label>
+                <select class="js-item-categoria js-apontamento-categoria" ${habilitado ? '' : 'disabled'}>
+                    <option value="">Selecione a categoria</option>
+                    ${opcoes.map(categoria => `<option value="${escapeHtml(categoria)}" ${categoria === categoriaAtual ? 'selected' : ''}>${escapeHtml(categoria)}</option>`).join('')}
+                </select>
+                ${exibirRemover ? `<button type="button" class="btn btn-secondary btn-apontamento-remover js-remove-apontamento" ${habilitado ? '' : 'disabled'}>Remover</button>` : ''}
             </div>
         `;
     }
@@ -456,7 +455,6 @@
         const wrap = card.querySelector('.js-justificativa-wrap');
         const textareas = card.querySelectorAll('.js-item-justificativa');
         const categoriaWrap = card.querySelector('.js-categoria-wrap');
-        const categoria = card.querySelector('.js-item-categoria');
         const addButton = card.querySelector('.js-add-apontamento');
         const show = selected === 'nao_conforme';
 
@@ -489,12 +487,11 @@
             categoriaWrap.hidden = !show;
         }
 
-        if (categoria) {
-            categoria.disabled = !show;
-            if (!show) {
-                categoria.value = '';
-            }
-        }
+        card.querySelectorAll('.js-item-categoria').forEach(campo => {
+            campo.disabled = !show;
+            if (!show) campo.value = '';
+        });
+        card.querySelectorAll('.js-remove-apontamento').forEach(botao => { botao.disabled = !show; });
 
         if (!show) {
             resetarApontamentosExtras(card);
@@ -508,7 +505,7 @@
         }
 
         const wrapper = document.createElement('div');
-        wrapper.innerHTML = renderCampoApontamento(valor, true).trim();
+        wrapper.innerHTML = renderCampoApontamento(valor, true, true).trim();
         const item = wrapper.firstElementChild;
         if (!item) {
             return;
@@ -594,6 +591,13 @@
 
                 card.classList.remove('is-invalid');
 
+                if (resposta === 'nao_conforme' && aceitaApontamentosExtras(pergunta)
+                    && !window.ChecklistApontamentos.completos(window.ChecklistApontamentos.coletar(card))) {
+                    pendencias.push(`${tituloElemento} - ${pergunta} (descrição e categoria de cada apontamento)`);
+                    card.classList.add('is-invalid');
+                    return;
+                }
+
                 if (resposta === 'nao_conforme' && !categoria) {
                     pendencias.push(`${tituloElemento} - ${pergunta} (categoria da não conformidade)`);
                     card.classList.add('is-invalid');
@@ -667,6 +671,7 @@
     }
 
     window.salvarNovoChecklist = async function salvarNovoChecklist(modo = 'concluir') {
+        if (!templateReady) { alert('Aguarde um modelo válido carregar antes de salvar o checklist.'); return; }
         if (modo === 'concluir') {
             if (!form.reportValidity()) {
                 return;
@@ -748,7 +753,8 @@
                         pergunta: item.pergunta,
                         resposta: resposta,
                         justificativa: justificativa,
-                        categoria: categoria
+                        categoria: categoria,
+                        apontamentos: aceitaApontamentosExtras(item.pergunta) ? window.ChecklistApontamentos.coletar(questionEl) : undefined
                     };
                 })
             };
@@ -764,10 +770,7 @@
             return questionEl.querySelector('.js-item-justificativa')?.value || '';
         }
 
-        return Array.from(questionEl.querySelectorAll('.js-apontamento-extra'))
-            .map((campo) => String(campo.value || '').trim())
-            .filter(Boolean)
-            .join(MARCADOR_APONTAMENTOS);
+        return window.ChecklistApontamentos.coletar(questionEl)[0]?.texto || '';
     }
 
     function coletarCronos() {

@@ -24,3 +24,14 @@ historicos_erro_aplicacao.md
 # OS
 Thumbs.db
 .DS_Store
+
+# Dumps com dados reais (preservados localmente, fora do versionamento)
+/app5p*.sql
+/backup_*.sql
+/.venv/
+__pycache__/
+
+# Backups e capturas locais, sem excluir os arquivos do disco
+/rollback-*.tar.gz
+/rollback-*.dockerbuild
+/tmp_*.png

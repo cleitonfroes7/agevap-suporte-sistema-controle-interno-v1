@@ -1,0 +1,87 @@
+/* Adapted from APP-SGQ-NOVO's sgq-tables.css: one type scale and table structure. */
+.app-layout .access-hero { border-radius: 6px; box-shadow: none; background: var(--surface); border-color: var(--border); padding: 20px 24px; }
+.app-layout :is(.access-card,.access-modal__dialog) { border-radius: 6px; box-shadow: var(--shadow-card); background: var(--surface); border-color: var(--border); color: var(--foreground); }
+.app-layout .access-stat { border-radius: 6px; background: var(--surface-raised); border-color: var(--border); }
+.app-layout :is(.access-hero__eyebrow,.access-chip,.access-pill) { background: var(--accent); color: var(--signal); border-color: var(--border); border-radius: 5px; }
+.app-layout .access-hero h2 { font: 700 28px/1.15 var(--font-display); }
+.app-layout .access-table-wrap { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 20px 24px; }
+.app-layout :is(.access-toolbar__filters input,.access-toolbar__filters select,.access-field input,.access-field select) { border-color: var(--border); border-radius: 6px; background: var(--surface); color: var(--foreground); font: 14px var(--font-base); }
+.app-layout :is(.access-table__name,.access-card h3,.access-field label) { color: var(--foreground); }
+.app-layout :is(.access-table__sub,.access-toolbar__meta,.access-card p) { color: var(--ink-dim); }
+.app-layout .access-table__name { font-weight: 600; }
+.app-layout .access-badge { font: 500 12px/1.4 var(--font-base); text-transform: none; letter-spacing: normal; padding: 4px 8px; }
+.app-layout .access-btn { border-radius: 6px; font: 600 12px var(--font-base); box-shadow: none; padding: 8px 12px; }
+.app-layout .access-btn--primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.app-layout .access-btn--ghost { background: var(--surface); color: var(--foreground); border-color: var(--border); }
+.app-layout .access-btn--danger { background: color-mix(in oklab,var(--destructive) 8%,var(--surface)); color: var(--destructive); border-color: color-mix(in oklab,var(--destructive) 35%,var(--border)); }
+.dark .app-layout .access-badge--adm { background: color-mix(in oklab,var(--signal) 12%,var(--surface)); color: var(--signal); border-color: var(--border); }
+.dark .app-layout .access-badge--ci { background: oklch(.8 .12 160 / .12); color: oklch(.8 .12 160); border-color: var(--border); }
+.dark .app-layout .access-badge--off { background: oklch(.8 .13 25 / .12); color: oklch(.8 .13 25); border-color: var(--border); }
+.dark .app-layout [class*="access-badge--empresa-"] { background: var(--surface-raised); color: var(--foreground); border-color: var(--border); }
+.dark .app-layout .access-pill { color: var(--foreground); }
+.dark .app-layout .access-btn--danger { color: oklch(.8 .13 25); background: oklch(.8 .13 25 / .1); border-color: oklch(.8 .13 25 / .25); }
+.dark .app-layout .access-badge--adm { color: oklch(.8 .10 250); }
+.app-layout :is(.content-table, .workspace-table, .modal-table) {
+    width: 100%; margin: 0; border-collapse: collapse; border-spacing: 0; border-radius: 0;
+    background: var(--surface); color: var(--foreground); font: .875rem/1.42 var(--font-base);
+    font-variant-numeric: tabular-nums lining-nums; text-align: left; box-shadow: none;
+}
+.app-layout :is(.content-table, .workspace-table, .modal-table) thead th {
+    padding: 10px; background: var(--surface); color: var(--ink-dim); border: 0;
+    border-bottom: 1px solid var(--border); border-radius: 0; text-align: left;
+    font: 500 .75rem/1.35 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; vertical-align: middle;
+}
+.app-layout :is(.content-table, .workspace-table, .modal-table) tbody td {
+    padding: 10px; background: var(--surface); color: var(--foreground); border: 0;
+    border-bottom: 1px solid var(--border); font: .875rem/1.42 var(--font-base); vertical-align: middle;
+    text-align: left; overflow-wrap: break-word;
+}
+.app-layout :is(.content-table, .workspace-table, .modal-table) tbody tr:hover td { background: var(--surface-raised); }
+.app-layout :is(.content-table, .workspace-table, .modal-table) tbody tr:last-child td { border-bottom: 0; }
+.app-layout :is(.content-table, .workspace-table, .modal-table) tbody td :is(a:not(.btn),span:not([class*="fa-"]),p,div,strong,small,summary) { font-size: inherit; }
+.app-layout :is(.content-table, .workspace-table, .modal-table) tbody td :is(code,time,.font-monospace),
+.app-layout #tabelaProcessos td:is(:first-child,:nth-child(4)),
+.app-layout #tabelaChecklists td:is(:first-child,:nth-child(6)),
+.app-layout .workspace-table td.exec-number { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "zero" 1; letter-spacing: -.025em; }
+.app-layout .workspace-table td.exec-number { text-align: right; font-size: 12px; }
+.app-layout .table-wrapper { padding: 20px 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); box-shadow: 0 2px 4px #0000000d; overflow-x: auto; }
+.app-layout .content-card:has(.content-table) { background: transparent; border: 0; box-shadow: none; padding: 0; overflow: visible; }
+.app-layout .content-card:has(.content-table) .content-card__header { border: 0; background: transparent; padding: 0 0 20px; }
+.app-layout .content-card:has(.content-table) .content-card__body { padding: 0; display: grid; gap: 20px; min-width: 0; }
+.app-layout .content-card:has(.content-table) .content-card__title { font: 700 28px/1.15 var(--font-display); letter-spacing: -.025em; }
+.app-layout .content-card:has(.content-table) .content-card__subtitle { font-size: 14px; color: var(--ink-dim); }
+.app-layout .page-header:empty { display: none; }
+.app-layout .table-toolbar { padding: 18px 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.app-layout .table-toolbar__filters { flex: 1; min-width: 0; }
+.app-layout .table-toolbar__filters :is(input,select) { background: var(--surface); color: var(--foreground); border: 1px solid var(--border); border-radius: 6px; font-size: 14px; min-height: 38px; padding: 8px 12px; }
+.app-layout .table-toolbar__filters input { flex: 1; }
+.app-layout .table-toolbar__filters button, .app-layout .page-actions .btn { border-radius: 8px; font: 600 12px var(--font-base); min-height: 38px; padding: 9px 14px; text-transform: none; }
+.app-layout .table-footer { padding: 12px 0; border: 0; color: var(--ink-dim); }
+.app-layout .table-footer__info { font-size: 12px; }
+.app-layout .pagination button { width: 32px; height: 32px; border-radius: 6px; border-color: var(--border); background: var(--surface); color: var(--foreground); box-shadow: none; }
+.app-layout .pagination button.active { background: var(--primary); color: var(--primary-foreground); }
+.app-layout .pagination button:hover:not([disabled]):not(.active) { color: var(--signal); background: var(--accent); border-color: var(--border); }
+.app-layout :is(.status,.status-chip,.resultado-checklist__badge,.area-badge) { font: 500 12px/1.4 var(--font-base); letter-spacing: normal; text-transform: none; padding: 4px 8px; }
+.app-layout .content-table tr.row-missing-area td { background: color-mix(in oklab,var(--ember) 6%,var(--surface)); }
+.app-layout .area-badge--missing { background: color-mix(in oklab,var(--ember) 14%,var(--surface)); color: var(--ember); }
+.app-layout .area-badge--ok { background: color-mix(in oklab,var(--mint) 12%,var(--surface)); color: var(--mint); }
+.app-layout .content-table .table-actions { gap: 6px; }
+.app-layout .content-table .table-actions button { font-size: 12px; border-radius: 5px; box-shadow: none; }
+.app-layout .btn-secondary { background: var(--surface); color: var(--foreground); border-color: var(--border); box-shadow: none; }
+.app-layout .btn-secondary:hover { background: var(--surface-raised); color: var(--foreground); border-color: var(--signal); box-shadow: none; transform: none; }
+.app-layout .action-menu__trigger { min-width: 92px; padding: 7px 10px; background: var(--surface); color: var(--foreground); border: 1px solid var(--border); border-radius: 6px; box-shadow: none; font: 600 12px var(--font-base); }
+.app-layout .action-menu__trigger:hover { transform: none; background: var(--surface-raised); border-color: var(--signal); box-shadow: none; }
+.action-menu__dropdown { background: var(--surface); border-color: var(--border); color: var(--foreground); border-radius: 8px; box-shadow: var(--shadow-card); }
+.action-menu__item { color: var(--foreground); background: transparent; }
+.action-menu__item:hover { background: var(--surface-raised); color: var(--signal); }
+.action-menu__item--danger { color: var(--destructive); }
+.dark .app-layout :is(.status-nao_conforme,.resultado-com_nao_conformidades) { color: oklch(.8 .13 25); background: oklch(.8 .13 25 / .12); }
+.dark .app-layout :is(.status-concluido,.status-conforme,.status-chip--concluido,.resultado-tudo_ok) { color: oklch(.8 .12 160); background: oklch(.8 .12 160 / .12); }
+.dark .app-layout .resultado-corrigido_pelo_gestor { color: oklch(.83 .10 295); background: oklch(.83 .10 295 / .12); border-color: oklch(.83 .10 295 / .25); }
+.dark .app-layout :is(.status-em_preenchimento,.status-chip--em_preenchimento,.status-em-andamento,.status-chip--em-andamento,.resultado-em_analise) { color: var(--signal); background: color-mix(in oklab,var(--signal) 12%,var(--surface)); }
+@media (max-width: 760px) {
+    .app-layout .table-wrapper { padding: 12px; }
+    .app-layout :is(.content-table, .workspace-table, .modal-table) thead th { font-size: .71rem; }
+    .app-layout :is(.content-table, .workspace-table, .modal-table) tbody td { font-size: .84rem; }
+    .app-layout .table-toolbar__filters :is(input,select) { min-width: 100%; }
+}

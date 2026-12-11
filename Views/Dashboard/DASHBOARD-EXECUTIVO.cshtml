@@ -1,0 +1,130 @@
+@using versaoCsharp.Models
+@{
+    Layout = "~/Views/Shared/_InternalLayout.cshtml";
+    ViewData["Title"] = "Dashboard Executivo";
+    ViewData["PageDescription"] = "Fluxo, conexões e andamento das análises de Controle Interno.";
+    ViewData["ActiveNav"] = "dashboard-executivo";
+    var podeAbrirChecklist = User.IsInRole(PerfisAcesso.UserAdm) || User.IsInRole(PerfisAcesso.UserCi);
+}
+@section Head {
+    <link rel="stylesheet" href="~/static/style_executivo.css" asp-append-version="true">
+}
+
+<section class="executive" id="executiveDashboard" data-can-open="@(podeAbrirChecklist ? "true" : "false")">
+    <header class="executive__heading">
+        <div>
+            <p class="executive__eyebrow">CONTROLE INTERNO <span> / </span> VISÃO ESTRATÉGICA</p>
+            <h2>Conformidade e tempo por área e contrato</h2>
+            <p>Compare não conformidades, identifique áreas e modalidades com maior incidência e acompanhe o tempo por fase.</p>
+        </div>
+        <div class="executive__live"><span></span> Dados da aplicação <small id="execUpdated">Carregando…</small><button type="button" class="exec-button" id="execMotion" aria-pressed="false"><i class="fas fa-pause" aria-hidden="true"></i> Pausar animações</button></div>
+    </header>
+
+    <nav class="executive__tabs" role="tablist" aria-label="Visualizações do Dashboard Executivo">
+        <button type="button" id="tab-sankey" role="tab" aria-selected="true" aria-controls="panel-sankey" data-view="sankey" tabindex="0"><i class="fas fa-code-branch" aria-hidden="true"></i><span>Fluxo das análises</span><small>Sankey</small></button>
+        <button type="button" id="tab-chord" role="tab" aria-selected="false" aria-controls="panel-chord" data-view="chord" tabindex="-1"><i class="fas fa-diagram-project" aria-hidden="true"></i><span>Análise de conexões</span><small>Cordas</small></button>
+        <button type="button" id="tab-funnel" role="tab" aria-selected="false" aria-controls="panel-funnel" data-view="funnel" tabindex="-1"><i class="fas fa-filter" aria-hidden="true"></i><span>Cobertura da avaliação</span><small>Funil</small></button>
+    </nav>
+
+    <form class="executive__filters" id="execFilters">
+        <label>Área responsável<select id="execArea"><option value="">Todas as áreas</option><option value="__SEM_AREA__">Área não informada</option></select></label>
+        <label>Modalidade<select id="execModality"><option value="">Todas as modalidades</option></select></label>
+        <label>Contrato de gestão<select id="execContract"><option value="">Todos os contratos</option><option value="__SEM_CONTRATO__">Contrato não informado</option></select></label>
+        <label>Situação da avaliação<select id="execStatus"><option value="">Todos os checklists</option><option value="concluido">Somente concluídos</option><option value="em_preenchimento">Em preenchimento</option></select></label>
+        <label>Criação a partir de<input type="date" id="execStart"></label>
+        <label>Criação até<input type="date" id="execEnd"></label>
+        <button type="submit" class="exec-button exec-button--primary"><i class="fas fa-sliders" aria-hidden="true"></i> Aplicar</button>
+        <button type="button" class="exec-button" id="execReset" title="Limpar filtros"><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="exec-sr-only">Limpar filtros</span></button>
+    </form>
+    <p class="executive__period" id="execPeriod">Todos os períodos · datas de criação dos checklists</p>
+    <div class="executive__message" id="execMessage" role="status" aria-live="polite" hidden></div>
+
+    <div class="executive__kpis" aria-label="Indicadores do recorte" id="execKpis" aria-busy="true">
+        <article><span>Conformidade</span><strong id="kpiCompliance">—</strong><small id="kpiComplianceMeta">Itens conformes sobre a base avaliada</small></article>
+        <article><span>Itens não conformes</span><strong id="kpiNc">—</strong><small id="kpiNcMeta">Sobre os itens avaliados</small></article>
+        <article><span>Checklists</span><strong id="kpiChecklists">—</strong><small id="kpiChecklistsMeta">Processos e checklists com NC</small></article>
+        <article><span>Cobertura de respostas</span><strong id="kpiCoverage">—</strong><small id="kpiCoverageMeta">Conforme + NC + não se aplica</small></article>
+        <article><span>Tempo mediano registrado</span><strong id="kpiTime">—</strong><small id="kpiTimeMeta">Dias corridos · checklists com datas</small></article>
+        <article><span>Tempo P90</span><strong id="kpiP90">—</strong><small id="kpiMedianMeta">90% das janelas registradas ficam até este valor</small></article>
+    </div>
+
+    <p class="executive__coverage" id="execCoverage"></p>
+    <div class="executive__panel" id="panel-sankey" role="tabpanel" aria-labelledby="tab-sankey">
+        <header class="executive__panel-heading"><div><span class="executive__eyebrow">DIAGRAMA SANKEY</span><h2>Fluxo das análises</h2><p id="sankeyDescription">Diretoria / entidade → modalidade → resultado → ajustes → área → categoria da NC.</p></div>
+            <label class="exec-control">Leitura sugerida<select id="sankeyPreset"><option value="qualidade">Conformes, NC e categorias</option><option value="nc">Categorias de NC</option><option value="dias">Tempo por fase</option><option value="responsabilidade">Volume de checklists</option><option value="personalizado">Personalizado</option></select></label>
+        </header>
+        <fieldset class="executive__sankey-config">
+            <legend>Organizar níveis</legend>
+            <div class="executive__sankey-measure">
+                <label class="exec-control">Medida<select id="sankeyMeasure"><option value="qualidade">Conformes e NC</option><option value="nc">Somente itens NC</option><option value="dias">Dias por fase</option><option value="checklists">Checklists</option></select></label>
+                <label class="exec-control">Quantidade de níveis<select id="sankeyDepth"><option value="2">2 níveis</option><option value="3">3 níveis</option><option value="4">4 níveis</option><option value="5">5 níveis</option><option value="6" selected>6 níveis</option></select></label>
+            </div>
+            <div class="executive__sankey-levels" id="sankeyLevels"></div>
+            <p id="sankeyScope" class="executive__sankey-scope" aria-live="polite">Escolha o conteúdo de cada coluna. Para trocar a ordem, selecione a dimensão no nível desejado.</p>
+            <details id="sankeyHierarchyNote" class="executive__hierarchy-note"><summary>Origem da diretoria e entidade</summary><p>Os vínculos seguem a hierarquia do Organograma. Em “Diretoria / entidade”, a entidade aparece quando há vínculo regional explícito. A própria diretoria pode ser a área responsável, como a DIPLAE; não é criada uma gerência intermediária. Comunicação permanece vinculada à Presidência. Sem vínculo definido, o dado fica identificado como ausente.</p></details>
+        </fieldset>
+        <details class="executive__sankey-filters" id="sankeyFiltersPanel" aria-labelledby="sankeyFilterTitle">
+            <summary><strong id="sankeyFilterTitle">Filtros do Sankey</strong><span id="sankeyFilterCount" role="status" aria-live="polite">Sem filtros adicionais</span></summary>
+            <div class="executive__sankey-filter-controls">
+                <label class="exec-control" for="sankeyFilterField">Campo<select id="sankeyFilterField"></select></label>
+                <div class="sankey-filter-picker" id="sankeyFilterPicker">
+                    <span id="sankeyFilterValueLabel" class="sankey-filter-label">Valores</span>
+                    <button type="button" class="exec-button sankey-filter-value" id="sankeyFilterValue" aria-labelledby="sankeyFilterValueLabel sankeyFilterValueText" aria-haspopup="listbox" aria-expanded="false" aria-controls="sankeyFilterOptions"><span id="sankeyFilterValueText">Selecionar valores</span><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                    <div class="sankey-filter-popup" id="sankeyFilterPopup" hidden>
+                        <input type="search" id="sankeyFilterSearch" placeholder="Pesquisar nesta lista" aria-label="Pesquisar valores do filtro" autocomplete="off">
+                        <div id="sankeyFilterOptions" role="listbox" aria-labelledby="sankeyFilterValueLabel" aria-multiselectable="true"></div>
+                        <p id="sankeyFilterSearchStatus" role="status" aria-live="polite"></p>
+                        <div class="sankey-filter-popup-actions"><button type="button" class="exec-button" id="sankeyFilterClearField">Limpar este campo</button><button type="button" class="exec-button" id="sankeyFilterClose">Fechar</button></div>
+                    </div>
+                </div>
+                <button type="button" class="exec-button" id="sankeyFilterReset">Limpar filtros do Sankey</button>
+            </div>
+            <div class="sankey-filter-chips" id="sankeyFilterChips" aria-label="Filtros ativos do Sankey"></div>
+            <p class="executive__sankey-scope" id="sankeyFilterScope">Estes filtros refinam somente os fluxos. Indicadores e demais visualizações seguem o recorte dos filtros principais.</p>
+        </details>
+        <div class="executive__chart-toolbar"><span id="sankeyUnit">Largura proporcional aos itens não conformes</span><div class="exec-zoom" data-zoom="sankey"><button type="button" data-step="-1" aria-label="Diminuir zoom do Sankey">−</button><output>100%</output><button type="button" data-step="1" aria-label="Aumentar zoom do Sankey">+</button><button type="button" data-step="0" aria-label="Restaurar zoom do Sankey">100%</button></div></div>
+        <div class="executive__viewport" id="sankeyViewport" tabindex="0" aria-label="Diagrama Sankey. Selecione um grupo ou conexão para ver os checklists vinculados."><div class="executive__drawing" id="sankeyChart"></div></div>
+        <p class="executive__motion-note">As etiquetas em movimento mostram o total da ligação. A repetição e a velocidade não representam novos registros.</p>
+    </div>
+
+    <div class="executive__panel" id="panel-chord" role="tabpanel" aria-labelledby="tab-chord" hidden>
+        <header class="executive__panel-heading"><div><span class="executive__eyebrow">DIAGRAMA DE CORDAS</span><h2>Análise de conexões</h2><p>Encontre as relações que concentram avaliações e não conformidades.</p></div>
+            <div class="exec-control-row"><label class="exec-control">Medida<select id="chordMeasure"><option value="nc">Itens não conformes</option><option value="qualidade">Conformes e NC</option><option value="dias">Dias por fase</option><option value="checklists">Checklists</option></select></label><label class="exec-control">Dimensão à esquerda<select id="chordLeft"><option value="area">Área responsável</option><option value="modalidade">Modalidade</option></select></label><label class="exec-control">Dimensão à direita<select id="chordRight"><option value="categoria">Categoria da não conformidade</option><option value="avaliacao">Resultado da resposta</option><option value="modalidade">Modalidade</option><option value="fase">Fase da cronoanálise</option></select></label></div>
+        </header>
+        <div class="executive__chart-toolbar"><span id="chordUnit">Conexões proporcionais aos itens não conformes</span><div class="exec-zoom" data-zoom="chord"><button type="button" data-step="-1" aria-label="Diminuir zoom das cordas">−</button><output>100%</output><button type="button" data-step="1" aria-label="Aumentar zoom das cordas">+</button><button type="button" data-step="0" aria-label="Restaurar zoom das cordas">100%</button></div></div>
+        <div class="executive__viewport" id="chordViewport" tabindex="0" aria-label="Diagrama de cordas. Selecione uma conexão para consultar os registros."><div class="executive__drawing" id="chordChart"></div></div>
+        <p class="executive__motion-note">Leia a unidade junto ao valor. As etiquetas representam o total do vínculo selecionado, e os rótulos fixos permanecem disponíveis.</p>
+    </div>
+
+    <div class="executive__panel" id="panel-funnel" role="tabpanel" aria-labelledby="tab-funnel" hidden>
+        <header class="executive__panel-heading"><div><span class="executive__eyebrow">DIAGRAMA DE FUNIL</span><h2>Cobertura da avaliação</h2><p id="funnelDescription">Do total de checklists aos concluídos sem NC: cada faixa é um subconjunto da anterior.</p></div>
+            <label class="exec-control">Leitura<select id="funnelDimension"><option value="cobertura">Cobertura da avaliação</option><option value="incidencia">Com e sem NC</option><option value="resultado">Situação e confirmação</option></select></label>
+        </header>
+        <div class="executive__chart-toolbar"><span id="funnelUnit">Largura proporcional aos checklists · situação registrada no recorte</span><div class="exec-zoom" data-zoom="funnel"><button type="button" data-step="-1" aria-label="Diminuir zoom do funil">−</button><output>100%</output><button type="button" data-step="1" aria-label="Aumentar zoom do funil">+</button><button type="button" data-step="0" aria-label="Restaurar zoom do funil">100%</button></div></div>
+        <div class="executive__viewport" id="funnelViewport" tabindex="0" aria-label="Diagrama de funil. Selecione uma faixa para consultar os checklists."><div class="executive__drawing" id="funnelChart"></div></div>
+    </div>
+
+    <aside class="executive__insights" id="execInsights" aria-label="Leitura do recorte"></aside>
+    <section class="executive__comparison" aria-labelledby="execComparisonTitle">
+        <header><div><p class="executive__eyebrow">COMPARAÇÕES DO RECORTE</p><h2 id="execComparisonTitle">Qualidade por área e contrato de gestão</h2><p id="execComparisonNote">Compare conformes, NC e a base avaliada. A ordenação não classifica desempenho de bases diferentes.</p></div><div class="exec-control-row"><label class="exec-control">Comparar por<select id="execCompare"><option value="areas">Área responsável</option><option value="contratos">Contrato de gestão</option><option value="modalidades">Modalidade</option><option value="tipos">Tipo de checklist</option></select></label><label class="exec-control">Ordenar por<select id="execOrder"><option value="itensNc">Quantidade de NC</option><option value="taxaNc">Taxa de NC</option><option value="taxaConformidade">Conformidade</option><option value="p90Dias">Tempo P90</option></select></label></div></header>
+        <div class="executive__table-scroll"><table class="workspace-table"><thead><tr><th>Grupo</th><th>Checklists com NC / total</th><th>Conformes / avaliados</th><th>Itens NC</th><th>Conformidade</th><th>Taxa NC</th><th>Tempo mediano</th><th>P90 / base</th></tr></thead><tbody id="execComparisonRows"></tbody></table></div>
+    </section>
+    <section class="executive__comparison" aria-labelledby="execCategoryTitle"><header><div><p class="executive__eyebrow">PRIORIDADE DOS APONTAMENTOS</p><h2 id="execCategoryTitle">Quais categorias concentram as NC?</h2><p>Ordenação por quantidade e participação acumulada. O percentual representa as NC registradas, não o risco de cada pergunta.</p></div></header><div class="executive__table-scroll"><table class="workspace-table"><thead><tr><th>Categoria</th><th>Itens NC</th><th>Participação</th><th>Acumulado</th><th>Checklists</th><th>Processos</th></tr></thead><tbody id="execCategoryRows"></tbody></table></div></section>
+    <div class="executive__analysis-grid">
+        <section class="executive__comparison" aria-labelledby="execPhaseTitle"><header><div><p class="executive__eyebrow">CRONOANÁLISE</p><h2 id="execPhaseTitle">Quais fases demoram mais?</h2><p>Dias corridos por fase · ordem pelo P90 · inclui fases de zero dia.</p></div></header><div class="executive__table-scroll"><table class="workspace-table"><thead><tr><th>Fase</th><th>Média</th><th>Mediana</th><th>P90</th><th>Medições</th></tr></thead><tbody id="execPhaseRows"></tbody></table></div></section>
+        <section class="executive__comparison" aria-labelledby="execNcTimeTitle"><header><div><p class="executive__eyebrow">QUALIDADE × TEMPO</p><h2 id="execNcTimeTitle">Com e sem não conformidades</h2><p>Comparação entre checklists avaliados. A diferença de tempo indica associação, sem afirmar a causa.</p></div></header><div class="executive__table-scroll"><table class="workspace-table"><thead><tr><th>Grupo</th><th>Checklists</th><th>Média</th><th>P90</th><th>Base com tempo</th></tr></thead><tbody id="execNcTimeRows"></tbody></table></div></section>
+    </div>
+    <details class="executive__method"><summary>Como os indicadores são calculados</summary><p>As taxas usam itens conformes + não conformes; respostas em branco e “não se aplica” ficam fora da base. O período filtra a criação do checklist. Tempo do checklist é a janela entre o primeiro início e o último fim válidos dos marcos, sem somar fases sobrepostas. O tempo por fase usa as datas e, quando faltam datas, a duração informada válida. P90 é o valor abaixo do qual estão aproximadamente 90% das medições. Bases pequenas aparecem na tabela e pedem leitura cuidadosa.</p><p id="execCoverageDetail"></p></details>
+    <section class="executive__details" id="execDetails" hidden>
+        <header><div><span class="executive__eyebrow">REGISTROS VINCULADOS</span><h2 id="execSelectionTitle">Seleção</h2><p id="execSelectionMeta"></p></div><button type="button" id="execClearSelection" class="exec-button">Limpar destaque <i class="fas fa-xmark" aria-hidden="true"></i></button></header>
+        <div class="executive__table-scroll"><table class="workspace-table"><thead><tr><th>Processo / checklist</th><th>Área</th><th>Modalidade</th><th>Resultado</th><th>Itens NC</th><th>Tempo registrado</th></tr></thead><tbody id="execSelectionRows"></tbody></table></div>
+    </section>
+</section>
+@section Scripts {
+    <script src="~/lib/d3/d3-array.min.js" asp-append-version="true"></script>
+    <script src="~/lib/d3/d3-path.min.js" asp-append-version="true"></script>
+    <script src="~/lib/d3/d3-shape.min.js" asp-append-version="true"></script>
+    <script src="~/lib/d3/d3-sankey.min.js" asp-append-version="true"></script>
+    <script src="~/static/executivo_graphs.js" asp-append-version="true"></script>
+    <script src="~/static/script_executivo.js" asp-append-version="true"></script>
+}

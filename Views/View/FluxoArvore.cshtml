@@ -675,17 +675,10 @@
     <section class="arvore-hero">
         <div class="arvore-hero__header">
             <div>
-                <h1 class="arvore-hero__title">Fluxo em árvore lateral</h1>
+                <h2 class="arvore-hero__title">Navegação por etapas</h2>
                 <p class="arvore-hero__text">
-                    Esta visão abstrai o módulo de fluxo já existente para uma leitura mais executiva e sequencial.
-                    Em vez de navegar por blocos empilhados, você acompanha o processo em árvore lateral: modalidade,
-                    partes, etapas e itens, com detalhamento abaixo para apoiar a tomada de decisão.
+                    Selecione a modalidade e navegue pelas partes, etapas e itens. Clique em um bloco para consultar suas orientações.
                 </p>
-                <div class="arvore-chips">
-                    <span class="arvore-chip"><i class="fas fa-code-branch"></i> Árvore lateral</span>
-                    <span class="arvore-chip"><i class="fas fa-sitemap"></i> Base do fluxo oficial</span>
-                    <span class="arvore-chip"><i class="fas fa-shield-check"></i> Módulo seguro para testes</span>
-                </div>
             </div>
             <aside class="arvore-hero__aside">
                 <h3>Como funciona</h3>
@@ -1202,7 +1195,7 @@
 
             arvoreGraphSvgEl.innerHTML = '';
 
-            const graphRect = arvoreGraphEl.getBoundingClientRect();
+            const graphRect = CIViewport.rect(arvoreGraphEl);
             if (!graphRect.width || !graphRect.height) {
                 return;
             }
@@ -1240,8 +1233,8 @@
                     return;
                 }
 
-                const fromRect = conexao.from.getBoundingClientRect();
-                const toRect = conexao.to.getBoundingClientRect();
+                const fromRect = CIViewport.rect(conexao.from);
+                const toRect = CIViewport.rect(conexao.to);
 
                 const startX = fromRect.right - graphRect.left + 2;
                 const startY = fromRect.top - graphRect.top + (fromRect.height / 2);

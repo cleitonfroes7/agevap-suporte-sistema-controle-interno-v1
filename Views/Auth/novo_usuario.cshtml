@@ -1,4 +1,4 @@
-@{
+﻿@{
     Layout = "~/Views/Shared/_InternalLayout.cshtml";
     ViewData["Title"] = "Gestão de Acessos";
     ViewData["PageDescription"] = "Administre usuários, perfis e senhas temporárias do portal.";
@@ -518,27 +518,7 @@
 }
 
 <section class="access-page">
-    <section class="access-hero">
-        <div>
-            <span class="access-hero__eyebrow">Administração de acesso</span>
-            <h2>Painel profissional para controle de perfis e senhas</h2>
-            <p>Cadastre novos usuários, defina a empresa vinculada ao login e mantenha a base de acesso organizada para o portal inteiro.</p>
-        </div>
-        <div class="access-hero__stats">
-            <div class="access-stat">
-                <strong>3</strong>
-                <span>Perfis controlados</span>
-            </div>
-            <div class="access-stat">
-                <strong>4</strong>
-                <span>Marcas suportadas</span>
-            </div>
-            <div class="access-stat">
-                <strong>1</strong>
-                <span>Base central de acesso</span>
-            </div>
-        </div>
-    </section>
+
 
     <div id="createUserModal" class="access-modal" role="dialog" aria-modal="true" aria-labelledby="createUserModalTitle" aria-hidden="true">
         <article class="access-card access-modal__dialog">
@@ -641,7 +621,7 @@
 
         <div class="access-table-wrap">
             <div class="access-table-scroll">
-                <table class="access-table">
+                <table class="access-table workspace-table">
                     <thead>
                         <tr>
                             <th>Usuário</th>

@@ -11,7 +11,7 @@ using versaoCsharp.Models;
 
 namespace versaoCsharp.Services
 {
-    public class ChecklistService
+    public partial class ChecklistService
     {
         private readonly AppDbContext _db;
 
@@ -54,6 +54,9 @@ namespace versaoCsharp.Services
             if (analise == "nao_conforme" && string.IsNullOrWhiteSpace(item.Categoria))
                 return false;
 
+            if (analise == "nao_conforme" && item.Pergunta.Contains("outros apontamentos", StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrWhiteSpace(item.Justificativa)) return false;
+
             return true;
         }
 
@@ -70,7 +73,9 @@ namespace versaoCsharp.Services
             var itens = checklist.Itens?.ToList() ?? new List<Item>();
             var cronos = checklist.CronoAnalises?.ToList() ?? new List<CronoAnalise>();
 
-            if (elementos.Count == 0 || itens.Count == 0 || cronos.Count == 0)
+            var modeloGestor = string.Equals(checklist.Tipo, "gestor-unico", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(checklist.Tipo, "gestor", StringComparison.OrdinalIgnoreCase);
+            if (elementos.Count == 0 || itens.Count == 0 || (!modeloGestor && cronos.Count == 0))
                 return false;
 
             foreach (var elemento in elementos)
@@ -99,6 +104,8 @@ namespace versaoCsharp.Services
                     return false;
 
                 if (!crono.DataInicio.HasValue || !crono.DataFim.HasValue || !crono.Duracao.HasValue)
+                    return false;
+                if (!ExecutivoMetricas.Fase(crono.Fase, crono.DataInicio, crono.DataFim, crono.Duracao).Dias.HasValue)
                     return false;
             }
 
@@ -399,6 +406,13 @@ namespace versaoCsharp.Services
 
                 if (string.IsNullOrWhiteSpace(duracao))
                     erros.Add($"{nome}: duração obrigatória.");
+                if (!string.IsNullOrWhiteSpace(dataInicio) && !string.IsNullOrWhiteSpace(dataFim))
+                {
+                    var inicio = ParseDateOnlyOrNull(dataInicio);
+                    var fim = ParseDateOnlyOrNull(dataFim);
+                    if (!inicio.HasValue || !fim.HasValue || !ExecutivoMetricas.Fase(nome, inicio, fim, null).Dias.HasValue)
+                        erros.Add($"{nome}: informe datas válidas, com o fim igual ou posterior ao início.");
+                }
             }
 
             if (erros.Count > 0)
@@ -535,6 +549,7 @@ namespace versaoCsharp.Services
                                 Justificativa = justificativa
                             };
                             _db.Itens.Add(item);
+                            AplicarApontamentos(item, subEl, checklist);
                         }
                     }
                 }
@@ -655,15 +670,17 @@ namespace versaoCsharp.Services
                 ?? throw new InvalidOperationException("Checklist não encontrado");
 
             string? statusSolicitado = null;
-            if (dados.TryGetValue("status", out var statusObj) && statusObj is string statusStr)
+            if (dados.TryGetValue("status", out var statusObj))
             {
-                statusSolicitado = NormalizeStatus(statusStr);
+                statusSolicitado = NormalizeStatus(LerTextoPayload(statusObj));
+                if (statusSolicitado != "concluido" && statusSolicitado != "em_preenchimento")
+                    throw new InvalidOperationException("Status de checklist inválido.");
                 checklist.Status = statusSolicitado;
             }
 
-            if (dados.TryGetValue("competencia", out var compObj) && compObj is string compStr)
+            if (dados.TryGetValue("competencia", out var compObj))
             {
-                checklist.Competencia = compStr;
+                checklist.Competencia = LerTextoPayload(compObj) ?? string.Empty;
             }
 
             if (dados.TryGetValue("data_criacao", out var dataCriacaoObj))
@@ -779,6 +796,7 @@ namespace versaoCsharp.Services
                             itemDb.Analise = string.IsNullOrWhiteSpace(analise) ? null : analise;
                             itemDb.Categoria = string.IsNullOrWhiteSpace(categoria) ? null : categoria;
                             itemDb.Justificativa = string.IsNullOrWhiteSpace(justificativa) ? null : justificativa;
+                            AplicarApontamentos(itemDb, itemEl, checklist);
                         }
                     }
                 }
@@ -932,6 +950,7 @@ namespace versaoCsharp.Services
         public async Task<int> NormalizarCategoriasNaoConformidadeAsync()
         {
             var itens = await _db.Itens
+                .AsTracking()
                 .Where(i => i.Analise == "nao_conforme" && i.Categoria != null && i.Categoria != "")
                 .ToListAsync();
 
@@ -951,6 +970,15 @@ namespace versaoCsharp.Services
 
             return alterados;
         }
+
+        private static string? LerTextoPayload(object? value) => value switch
+        {
+            null => null,
+            string texto => texto,
+            JsonElement { ValueKind: JsonValueKind.String } elemento => elemento.GetString(),
+            JsonElement { ValueKind: JsonValueKind.Null } => null,
+            _ => throw new InvalidOperationException("Status e competência devem ser informados como texto.")
+        };
 
         public async Task<Elemento> AdicionarElementoAsync(int checklistId, Dictionary<string, string?> dados)
         {

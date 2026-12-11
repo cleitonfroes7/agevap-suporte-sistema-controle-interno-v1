@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     const checklistId = Number(window.__CHECKLIST_ID__ || 0);
     const container = document.getElementById('checklistDetalheContainer');
     const btnImprimir = document.getElementById('btnImprimirChecklistPagina');
@@ -142,6 +142,7 @@
                         ${checklist.itens.filter((item) => item.analise === 'nao_conforme').map((item, idx) => `
                             <article class="checklist-detalhe-alerta">
                                 <h4>${idx + 1}. ${item.pergunta || 'Item'}</h4>
+                                <p><strong>Categoria:</strong> ${escapeHtml(item.categoria || 'Não informada')}</p>
                                 <p>${item.justificativa || 'Sem justificativa informada.'}</p>
                             </article>
                         `).join('') || '<div class="checklist-detalhe-box checklist-detalhe-box--ok">Nenhuma não conformidade registrada.</div>'}
@@ -461,7 +462,7 @@
                 const apontamento = i.justificativa
                     ? `<strong>Apontamento:</strong> ${i.justificativa}`
                     : '<strong>Apontamento:</strong> Sem apontamento informado.';
-                return `<div class="nc-card"><div class="nc-title">${elementoNome}</div><div class="nc-just">${apontamento}</div></div>`;
+                return `<div class="nc-card"><div class="nc-title">${elementoNome}</div><div class="nc-just">${apontamento}<br><strong>Categoria:</strong> ${escapeHtml(i.categoria || 'Não informada')}</div></div>`;
             }).join('');
         const parecerTexto = itensPendentes.length > 0
             ? 'O checklist ainda está em preenchimento. Existem itens pendentes de resposta e o documento precisa ser concluído antes de representar um parecer final de conformidade.'

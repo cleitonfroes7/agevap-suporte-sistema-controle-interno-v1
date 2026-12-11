@@ -1,6 +1,7 @@
 ﻿@{
     Layout = "~/Views/Shared/_InternalLayout.cshtml";
     ViewData["Title"] = "Dashboard de Conformidades";
+    ViewData["PageDescription"] = "Conformidade, não conformidades e categorias de apontamentos.";
     ViewData["ActiveNav"] = "dashboard-conf";
 }
 
@@ -8,6 +9,7 @@
     <link rel="stylesheet" href="~/static/style_dashboard.css" asp-append-version="true">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="~/static/ci_dashboard_metrics.js" asp-append-version="true"></script>
     <style>
         .info-tip {
             display: inline-flex;
@@ -27,16 +29,11 @@
 }
 
 <section class="dashboard-shell dashboard-conf-v2">
-    <header class="dashboard-hero-card">
-        <div class="dashboard-hero-card__title">
-            <h1 class="page-header__title">Dashboard de Conformidades</h1>
-            <p class="page-header__subtitle">Visão estratégica de conformidades, não conformidades e indicadores.</p>
-        </div>
-    </header>
+
 
     <nav class="dashboard-section-nav" aria-label="Navegação do dashboard" role="tablist">
         <button type="button" class="dashboard-section-nav__link is-active" data-dashboard-tab="bloco-resumo-executivo" role="tab" aria-selected="true">Resumo Executivo</button>
-        <button type="button" class="dashboard-section-nav__link" data-dashboard-tab="bloco-diagnostico-acoes" role="tab" aria-selected="false">Diagnóstico e Ações</button>
+        <button type="button" class="dashboard-section-nav__link" data-dashboard-tab="bloco-diagnostico-acoes" role="tab" aria-selected="false">Categorias de NC</button>
     </nav>
 
     <section class="dashboard-inline-filters">
@@ -74,12 +71,7 @@
     </section>
 
     <section class="dashboard-block is-active" id="bloco-resumo-executivo" data-dashboard-panel="bloco-resumo-executivo" role="tabpanel">
-        <header class="dashboard-block__header">
-            <div>
-                <h2 class="dashboard-block__title">Resumo Executivo</h2>
-                <p class="dashboard-block__subtitle">Leitura rápida para gestão, acompanhamento do período e principais sinais de atenção.</p>
-            </div>
-        </header>
+
 
         <section class="dashboard-overview-grid">
             <div class="dashboard-metrics dashboard-metrics--reference">
@@ -87,21 +79,29 @@
                     <span class="metric-card__title">Checklists realizados</span>
                     <span class="metric-card__value" id="totalChecklists">Carregando...</span>
                     <span class="metric-card__meta" id="checklistsMudanca">Inspeções realizadas</span>
+                    <div id="sparkChecklists" class="metric-card__spark"></div>
+                    <span class="metric-card__footer">Checklists por mês</span>
                 </article>
                 <article class="metric-card">
                     <span class="metric-card__title">Itens avaliados</span>
                     <span class="metric-card__value" id="totalAvaliados">Carregando...</span>
                     <span class="metric-card__meta" id="conformidadesMudanca">Carregando...</span>
+                    <div id="sparkConformidades" class="metric-card__spark"></div>
+                    <span class="metric-card__footer">Itens avaliados por mês</span>
                 </article>
                 <article class="metric-card metric-card--danger-soft">
                     <span class="metric-card__title">Não conformidades</span>
                     <span class="metric-card__value" id="totalNaoConformidades">Carregando...</span>
                     <span class="metric-card__meta" id="naoConformidadesMudanca">Carregando...</span>
+                    <div id="sparkNaoConformes" class="metric-card__spark"></div>
+                    <span class="metric-card__footer">Itens NC por mês</span>
                 </article>
                 <article class="metric-card metric-card--success-soft">
                     <span class="metric-card__title">Taxa de conformidade</span>
                     <span class="metric-card__value" id="taxaConformidade">Carregando...</span>
                     <span class="metric-card__meta" id="taxaConformidadeMudanca">Carregando...</span>
+                    <div id="sparkTaxa" class="metric-card__spark metric-card__spark--radial"></div>
+                    <span class="metric-card__footer">Conformes sobre itens avaliados</span>
                 </article>
             </div>
 
@@ -144,7 +144,7 @@
                 <div class="chart-panel__header chart-panel__header--light">
                     <div>
                         <h3 class="chart-panel__title">Evolução da taxa de conformidade (%)</h3>
-                        <p class="chart-panel__subtitle">Acompanhe a evolução da conformidade e a meta definida.</p>
+                        <p class="chart-panel__subtitle">Percentual de conformes sobre os itens avaliados em cada mês.</p>
                     </div>
                 </div>
                 <div class="chart-panel__body">
@@ -152,15 +152,15 @@
                 </div>
             </article>
 
+
+
             <article class="chart-panel chart-panel--executive-side">
-                <div class="chart-panel__header chart-panel__header--light">
-                    <div>
-                        <h3 class="chart-panel__title">Teia de meta x resultado</h3>
-                        <p class="chart-panel__subtitle">Conecta meta, taxa real, conformidades e volume avaliado no recorte atual.</p>
-                    </div>
-                </div>
-                <div class="chart-panel__body">
-                    <div id="conformidadeRadarChart" class="chart-panel__canvas chart-container"></div>
+                <div class="chart-panel__header chart-panel__header--light"><div>
+                    <h3 class="chart-panel__title">Teia de indicadores de conformidade</h3>
+                    <p class="chart-panel__subtitle">Taxa real, conformes, controle de NC, cobertura mensal e resultado global.</p>
+                </div></div>
+                <div class="chart-panel__body"><div id="conformidadeRadarChart" class="chart-panel__canvas chart-container"></div>
+                    <p class="conf-chart-note">Referência visual do modelo: 98%, com 100% para cobertura mensal. Cobertura mensal = média de itens avaliados por mês ÷ maior volume mensal. Não é cobertura de respostas.</p>
                 </div>
             </article>
 
@@ -191,18 +191,13 @@
     </section>
 
     <section class="dashboard-block" id="bloco-diagnostico-acoes" data-dashboard-panel="bloco-diagnostico-acoes" role="tabpanel" hidden>
-        <header class="dashboard-block__header">
-            <div>
-                <h2 class="dashboard-block__title">Diagnóstico e Ações</h2>
-                <p class="dashboard-block__subtitle">Camada analítica com causas, distribuição, recorrência, prioridades e acompanhamento operacional.</p>
-            </div>
-        </header>
+
 
         <section class="dashboard-grid-reference">
             <article class="chart-panel">
                 <div class="chart-panel__header chart-panel__header--light">
                     <div>
-                        <h3 class="chart-panel__title">Pareto - principais causas</h3>
+                        <h3 class="chart-panel__title">Concentração por categoria</h3>
                         <p class="chart-panel__subtitle">Ranking das categorias com maior concentração de não conformidades.</p>
                     </div>
                 </div>
@@ -211,16 +206,19 @@
                 </div>
             </article>
 
+
+
             <article class="chart-panel">
-                <div class="chart-panel__header chart-panel__header--light">
-                    <div>
-                        <h3 class="chart-panel__title">Distribuição por categoria</h3>
-                        <p class="chart-panel__subtitle">Proporção das não conformidades por categoria de erro.</p>
-                    </div>
-                </div>
-                <div class="chart-panel__body">
+                <div class="chart-panel__header chart-panel__header--light"><div>
+                    <h3 class="chart-panel__title">Distribuição por categoria</h3>
+                    <p class="chart-panel__subtitle">Todas as categorias do recorte, identificadas com quantidade e participação nas NC.</p>
+                </div></div>
+                <div class="chart-panel__body"><div class="conf-category-layout">
                     <div id="naoConformidadesCategoriaChart" class="chart-panel__canvas chart-container"></div>
-                </div>
+                    <div class="conf-category-list"><div class="conf-category-list__header"><span>Categoria</span><span>Itens NC</span><span>%</span></div>
+                        <div id="confCategoryLegend" class="conf-category-legend" role="list" aria-label="Todas as categorias de não conformidades"></div>
+                    </div>
+                </div></div>
             </article>
 
             <article class="chart-panel chart-panel--full">
@@ -248,69 +246,20 @@
             </article>
         </section>
 
-        <section class="dashboard-bottom-grid">
-            <article class="content-card dashboard-recurrence-card">
-                <div class="content-card__header">
-                    <div>
-                        <h2 class="content-card__title">Recorrência de não conformidades</h2>
-                        <p class="content-card__subtitle">Leitura rápida da reincidência e do peso das causas mais frequentes.</p>
-                    </div>
-                </div>
-                <div class="content-card__body dashboard-recurrence-card__body">
-                    <div id="recorrenciaNcChart" class="chart-panel__canvas chart-container dashboard-mini-chart"></div>
-                    <div class="dashboard-alert-card">
-                        <span class="dashboard-alert-card__eyebrow">Alerta de recorrência</span>
-                        <strong id="recorrenciaTitulo">Carregando...</strong>
-                        <p id="recorrenciaResumo">Aguardando leitura das categorias críticas.</p>
-                    </div>
-                </div>
-            </article>
 
-            <article class="content-card dashboard-priority-card">
-                <div class="content-card__header">
-                    <div>
-                        <h2 class="content-card__title">Prioridades do período</h2>
-                        <p class="content-card__subtitle">Principais pontos que demandam atenção e ação imediata.</p>
-                    </div>
-                </div>
-                <div class="content-card__body">
-                    <div class="dashboard-priority-list" id="dashboardPriorityList">
-                        <div class="dashboard-priority-row dashboard-priority-row--empty">Carregando prioridades...</div>
-                    </div>
-                </div>
+        <section class="dashboard-bottom-grid dashboard-conf-followup">
+            <article class="content-card">
+                <div class="content-card__header"><div><h2 class="content-card__title">Incidência de não conformidades</h2><p class="content-card__subtitle">Checklists avaliados com e sem NC. A base exclui avaliações sem respostas aplicáveis.</p></div></div>
+                <div class="content-card__body"><div id="recorrenciaNcChart" class="chart-panel__canvas chart-container"></div></div>
             </article>
-
-            <article class="content-card dashboard-actions-card">
-                <div class="content-card__header">
-                    <div>
-                        <h2 class="content-card__title">Efetividade das ações</h2>
-                        <p class="content-card__subtitle">Acompanhamento sintético das ações corretivas e preventivas.</p>
-                    </div>
-                </div>
-                <div class="content-card__body">
-                    <div class="dashboard-actions-grid">
-                        <article class="dashboard-action-metric">
-                            <span class="dashboard-action-metric__label">Ações abertas</span>
-                            <strong class="dashboard-action-metric__value" id="acoesAbertasValor">0</strong>
-                            <span class="dashboard-action-metric__meta" id="acoesAbertasMeta">Em acompanhamento</span>
-                        </article>
-                        <article class="dashboard-action-metric">
-                            <span class="dashboard-action-metric__label">Ações concluídas</span>
-                            <strong class="dashboard-action-metric__value" id="acoesConcluidasValor">0</strong>
-                            <span class="dashboard-action-metric__meta" id="acoesConcluidasMeta">No período</span>
-                        </article>
-                        <article class="dashboard-action-metric">
-                            <span class="dashboard-action-metric__label">Taxa de eficácia</span>
-                            <strong class="dashboard-action-metric__value" id="acoesEficaciaValor">0%</strong>
-                            <span class="dashboard-action-metric__meta" id="acoesEficaciaMeta">Indicador sintético</span>
-                        </article>
-                        <article class="dashboard-action-metric">
-                            <span class="dashboard-action-metric__label">Tempo médio</span>
-                            <strong class="dashboard-action-metric__value" id="acoesTempoMedioValor">0 dias</strong>
-                            <span class="dashboard-action-metric__meta" id="acoesTempoMedioMeta">Estimativa operacional</span>
-                        </article>
-                    </div>
-                </div>
+            <article class="content-card">
+                <div class="content-card__header"><div><h2 class="content-card__title">Situação dos ajustes</h2><p class="content-card__subtitle">Confirmações registradas nos checklists com NC deste recorte.</p></div></div>
+                <div class="content-card__body"><div class="dashboard-actions-grid">
+                    <article class="dashboard-action-metric"><span class="dashboard-action-metric__label">Checklists com NC</span><strong id="acoesComNcValor">—</strong></article>
+                    <article class="dashboard-action-metric"><span class="dashboard-action-metric__label">Sem confirmação de ajustes</span><strong id="acoesAbertasValor">—</strong></article>
+                    <article class="dashboard-action-metric"><span class="dashboard-action-metric__label">Com confirmação de ajustes</span><strong id="acoesConcluidasValor">—</strong></article>
+                    <article class="dashboard-action-metric"><span class="dashboard-action-metric__label">Percentual com confirmação</span><strong id="acoesConfirmacaoValor">—</strong></article>
+                </div><p class="dashboard-filter__hint">A confirmação é do checklist. As NC originais permanecem no histórico; esse percentual não mede eficácia de ações individuais.</p></div>
             </article>
         </section>
     </section>
@@ -498,6 +447,9 @@
         dashboardState.evolucaoData = [];
         dashboardState.modalidadesData = [];
         dashboardState.topCategoriasData = [];
+        dashboardState.categoriasData = [];
+        dashboardState.checklistsData = [];
+        dashboardState.ajustesData = null;
     }
 
     async function carregarFiltrosConf() {
@@ -521,79 +473,23 @@
         persistFiltersInUrl();
         atualizarResumoFiltros();
         renderActiveFilterChips();
-        const results = await Promise.allSettled([
-            fetchEvolucaoConformidade(),
-            fetchChecklistPorMes(),
-            fetchTaxaConformidade(),
-            fetchTopCategoriasNaoConformidades()
+        await Promise.allSettled([
+            fetchEvolucaoConformidade(requestId),
+            fetchChecklistPorMes(requestId),
+            fetchTaxaConformidade(requestId),
+            fetchTopCategoriasNaoConformidades(requestId)
         ]);
 
         if (requestId !== confRequestId) return;
 
-        if (results.every(result => result.status === 'rejected')) {
-            setText('totalChecklists', '0');
-            setText('totalAvaliados', '0');
-            setText('totalNaoConformidades', '0');
-            setText('taxaConformidade', '0%');
-        }
+        updateExecutiveDirection();
+        renderConfComplementos();
     }
 
-    function ensureMetricCardShells() {
-        const cards = Array.from(document.querySelectorAll('.dashboard-metrics .metric-card'));
-        const configs = [
-            { cls: 'metric-card--spark metric-card--violet', icon: 'fa-chart-line', sparkId: 'sparkChecklists', footer: 'Volume diário' },
-            { cls: 'metric-card--spark metric-card--cyan', icon: 'fa-wave-square', sparkId: 'sparkConformidades', footer: 'Tendência positiva' },
-            { cls: 'metric-card--spark metric-card--indigo', icon: 'fa-chart-column', sparkId: 'sparkNaoConformes', footer: 'Desvios mapeados' },
-            { cls: 'metric-card--spark metric-card--slim', icon: 'fa-bullseye', sparkId: 'sparkTaxa', footer: 'Eficiência atual', bars: true }
-        ];
 
-        cards.forEach((card, index) => {
-            const title = card.querySelector('.metric-card__title');
-            const meta = card.querySelector('.metric-card__meta');
-            if (!title || card.querySelector('.metric-card__header')) {
-                return;
-            }
-
-            const config = configs[index];
-            card.className = `metric-card ${config.cls}`;
-            title.insertAdjacentHTML('beforebegin', `<div class="metric-card__header"></div>`);
-            const header = card.querySelector('.metric-card__header');
-            header.appendChild(title);
-            header.insertAdjacentHTML('beforeend', `<span class="metric-card__chip"><i class="fas ${config.icon}"></i></span>`);
-            meta.insertAdjacentHTML('afterend', `<div id="${config.sparkId}" class="metric-card__spark ${config.bars ? 'metric-card__spark--bars' : ''}"></div><span class="metric-card__footer">${config.footer}</span>`);
-        });
-    }
-
-    function renderMetricSpark(targetId, series, color, type) {
-        const target = document.getElementById(targetId);
-        if (!target) {
-            return;
-        }
-
-        destroyChart(target);
-        target.innerHTML = '';
-
-        renderApexChart(target, {
-            chart: {
-                type: type || 'area',
-                height: type === 'bar' ? 46 : 58,
-                sparkline: { enabled: true },
-                toolbar: { show: false }
-            },
-            series: [{ data: series }],
-            colors: [color],
-            stroke: { curve: 'smooth', width: type === 'bar' ? 0 : 3 },
-            fill: {
-                type: type === 'bar' ? 'solid' : 'gradient',
-                gradient: { shadeIntensity: 0.35, opacityFrom: 0.55, opacityTo: 0.08, stops: [0, 100] }
-            },
-            plotOptions: { bar: { columnWidth: '48%', borderRadius: 3 } },
-            tooltip: { enabled: false },
-            dataLabels: { enabled: false }
-        });
-    }
 
     function destroyChart(target) {
+        if (target) target.__apexChartOptions = null;
         if (target && target.__apexChartInstance) {
             try {
                 target.__apexChartInstance.destroy();
@@ -607,10 +503,44 @@
         if (!target) return null;
         destroyChart(target);
         target.innerHTML = '';
-        const chart = new ApexCharts(target, options);
-        target.__apexChartInstance = chart;
-        chart.render();
-        return chart;
+        options.chart = { fontFamily: 'Inter Tight, Segoe UI, sans-serif', fontSize: '13px', ...options.chart };
+        target.__apexChartOptions = options;
+        if (target.closest('[data-dashboard-panel]')?.hidden) return null;
+        if (typeof ApexCharts !== 'function') {
+            target.textContent = 'Não foi possível carregar a biblioteca de gráficos. Atualize a página para tentar novamente.';
+            return null;
+        }
+        try {
+            const chart = new ApexCharts(target, options);
+            target.__apexChartInstance = chart;
+            Promise.resolve(chart.render()).catch(error => {
+                if (target.__apexChartInstance !== chart) return;
+                console.error('Erro ao desenhar gráfico:', error);
+                destroyChart(target);
+                target.textContent = 'Não foi possível desenhar o gráfico. Atualize a página para tentar novamente.';
+            });
+            return chart;
+        } catch (error) {
+            console.error('Erro ao criar gráfico:', error);
+            destroyChart(target);
+            target.textContent = 'Não foi possível desenhar o gráfico. Atualize a página para tentar novamente.';
+            return null;
+        }
+    }
+
+    function renderVisibleConfCharts() {
+        document.querySelectorAll('[data-dashboard-panel]:not([hidden]) .chart-container, [data-dashboard-panel]:not([hidden]) .metric-card__spark').forEach(target => {
+            if (target.__apexChartOptions && !target.__apexChartInstance) renderApexChart(target, target.__apexChartOptions);
+        });
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    function mostrarFalhaGrafico(id) {
+        const target = document.getElementById(id);
+        if (!target) return;
+        destroyChart(target);
+        target.__apexChartOptions = null;
+        target.textContent = 'Não foi possível carregar estes dados. Tente aplicar os filtros novamente.';
     }
 
     function formatarMesGrafico(valor) {
@@ -665,84 +595,12 @@
         setText(idMeta, meta);
     }
 
-    function renderRadarConformidadeChart(data) {
-        const chartElement = document.querySelector('#conformidadeRadarChart');
-        if (!chartElement) return;
-
-        destroyChart(chartElement);
-
-        if (!Array.isArray(data) || data.length === 0) {
-            chartElement.innerHTML = '<div style="text-align:center;color:#888;padding:40px 0;">Sem dados para exibir</div>';
-            return;
-        }
-
-        const totalAvaliados = data.reduce((acc, curr) => acc + (curr.avaliados || 0), 0);
-        const totalConformes = data.reduce((acc, curr) => acc + (curr.conformes || 0), 0);
-        const totalNaoConformes = data.reduce((acc, curr) => acc + (curr.nao_conformes || 0), 0);
-        const taxaMedia = data.length ? data.reduce((acc, curr) => acc + (curr.taxa_conformidade || 0), 0) / data.length : 0;
-        const picoAvaliado = Math.max(...data.map(item => item.avaliados || 0), 0);
-        const mediaAvaliada = data.length ? totalAvaliados / data.length : 0;
-        const conformesPercent = totalAvaliados > 0 ? (totalConformes / totalAvaliados) * 100 : 0;
-        const naoConformesPercent = totalAvaliados > 0 ? (totalNaoConformes / totalAvaliados) * 100 : 0;
-        const coberturaPercent = picoAvaliado > 0 ? (mediaAvaliada / picoAvaliado) * 100 : 0;
-        const controleNcPercent = Math.max(0, 100 - naoConformesPercent);
-
-        renderApexChart(chartElement, {
-            chart: { type: 'radar', height: 338, toolbar: { show: false } },
-            series: [
-                {
-                    name: 'Resultado real',
-                    data: [
-                        Number(taxaMedia.toFixed(1)),
-                        Number(conformesPercent.toFixed(1)),
-                        Number(controleNcPercent.toFixed(1)),
-                        Number(coberturaPercent.toFixed(1)),
-                        Number(Math.max(0, 100 - ((totalNaoConformes / Math.max(totalAvaliados, 1)) * 100)).toFixed(1))
-                    ]
-                },
-                {
-                    name: 'Meta / referência',
-                    data: [98, 98, 98, 100, 98]
-                }
-            ],
-            labels: ['Taxa real', 'Conformes', 'Controle de NC', 'Cobertura', 'Meta global'],
-            colors: ['#2f80ed', '#ff6b6b'],
-            stroke: { width: 2 },
-            fill: { opacity: 0.18 },
-            markers: { size: 4, hover: { size: 5 } },
-            yaxis: {
-                min: 0,
-                max: 100,
-                tickAmount: 5,
-                labels: {
-                    formatter: value => `${formatarNumeroGrafico(value)}%`,
-                    style: { colors: [getChartFontColor()] }
-                }
-            },
-            xaxis: {
-                labels: {
-                    style: {
-                        fontSize: '12px',
-                        colors: Array(5).fill(getChartFontColor())
-                    }
-                }
-            },
-            tooltip: {
-                ...getTooltipTheme(),
-                y: {
-                    formatter: value => `${formatarNumeroGrafico(value, 1)}%`
-                }
-            },
-            legend: { position: 'bottom', horizontalAlign: 'center' },
-            noData: { text: 'Sem dados para exibir' }
-        });
-    }
 
     function updateKpiCards() {
         if (dashboardState.totalChecklists !== null) setText('totalChecklists', dashboardState.totalChecklists);
         if (dashboardState.totalAvaliados !== null) setText('totalAvaliados', dashboardState.totalAvaliados);
         if (dashboardState.totalNaoConformidades !== null) setText('totalNaoConformidades', dashboardState.totalNaoConformidades);
-        if (dashboardState.taxaConformidade !== null) setText('taxaConformidade', `${dashboardState.taxaConformidade.toFixed(2)}%`);
+        if (dashboardState.taxaConformidade !== null) setText('taxaConformidade', dashboardState.totalAvaliados > 0 ? `${dashboardState.taxaConformidade.toFixed(2)}%` : '—');
 
         if (dashboardState.totalAvaliados !== null) {
             const totalAvaliados = dashboardState.totalAvaliados;
@@ -760,12 +618,13 @@
         }
     }
 
-    async function fetchEvolucaoConformidade() {
+    async function fetchEvolucaoConformidade(requestId = confRequestId) {
         try {
             const response = await fetch(`/api/evolucao-conformidade${buildFilterQuery(confFilters)}`);
             if (!response.ok) throw new Error('Erro ao buscar dados de evolução');
 
             const data = await response.json();
+            if (requestId !== confRequestId) return;
             if (!Array.isArray(data)) throw new Error('Formato de dados inválido');
             dashboardState.evolucaoData = data;
 
@@ -797,6 +656,8 @@
                     'briefMesCriticoMeta',
                     `Pico mensal em ${formatarMesGrafico(mesCritico.nome)} com ${formatarNumeroGrafico(mesCritico.volume)} não conformidades e taxa de ${formatarNumeroGrafico(mesCritico.taxa, 1)}%.`
                 );
+            } else {
+                setExecutiveBrief('briefMesCritico', 'Sem evolução mensal neste recorte', 'briefMesCriticoMeta', 'Não há checklists com data no período selecionado.');
             }
 
             const chartElement = document.querySelector('#evolucaoChart');
@@ -805,13 +666,11 @@
             destroyChart(chartElement);
 
             const taxaSeries = data.map(item => item.taxa_conformidade || 0);
-            const metaSeries = data.map(() => 98);
 
             const options = {
                 chart: { type: 'line', height: 292, id: 'evolucaoChart', toolbar: { show: false }, zoom: { enabled: false } },
                 series: [
-                    { name: 'Taxa de conformidade (%)', type: 'line', data: taxaSeries },
-                    { name: 'Meta: 98%', type: 'line', data: metaSeries }
+                    { name: 'Taxa de conformidade (%)', type: 'line', data: taxaSeries }
                 ],
                 xaxis: {
                     categories: data.map(item => formatarMesGrafico(item.mes || '')),
@@ -820,7 +679,7 @@
                 yaxis: [
                     {
                         title: { text: 'Taxa (%)' },
-                        min: 90,
+                        min: 0,
                         max: 100,
                         tickAmount: 5,
                         labels: {
@@ -829,12 +688,12 @@
                         }
                     }
                 ],
-                stroke: { curve: 'smooth', width: [3, 2], dashArray: [0, 6] },
+                stroke: { curve: 'straight', width: 3 },
                 fill: {
                     type: ['gradient', 'solid'],
                     gradient: { shadeIntensity: 0.25, opacityFrom: 0.45, opacityTo: 0.05, stops: [0, 100] }
                 },
-                colors: ['#2f80ed', '#ff6b6b'],
+                colors: ['#2f80ed'],
                 dataLabels: { enabled: false },
                 tooltip: { ...getTooltipTheme(), shared: true, intersect: false },
                 markers: { size: [4, 0], strokeWidth: 0, hover: { sizeOffset: 2 } },
@@ -845,17 +704,13 @@
 
             renderApexChart(chartElement, options);
             renderEvolucaoResumoChart(data);
-            renderRadarConformidadeChart(data);
+
         } catch (error) {
+            if (requestId !== confRequestId) return;
             console.error('Erro ao carregar evolução de conformidades:', error);
-            setText('totalConformidades', 'Erro');
-            setText('totalNaoConformidades', 'Erro');
-            setText('conformidadesMudanca', 'Erro ao carregar dados');
-            setText('naoConformidadesMudanca', 'Erro ao carregar dados');
-            const resumoChart = document.querySelector('#evolucaoResumoChart');
-            if (resumoChart) resumoChart.innerHTML = '<div style="text-align:center;color:#888;padding:40px 0;">Sem dados para exibir</div>';
-            const radarChart = document.querySelector('#conformidadeRadarChart');
-            if (radarChart) radarChart.innerHTML = '<div style="text-align:center;color:#888;padding:40px 0;">Sem dados para exibir</div>';
+            mostrarFalhaGrafico('evolucaoChart');
+            mostrarFalhaGrafico('evolucaoResumoChart');
+
         }
     }
 
@@ -915,20 +770,25 @@
         renderApexChart(chartElement, options);
     }
 
-    async function fetchChecklistPorMes() {
+    async function fetchChecklistPorMes(requestId = confRequestId) {
+        const query = buildFilterQuery(confFilters);
         try {
-            const response = await fetch(`/api/checklist-por-mes${buildFilterQuery(confFilters)}`);
+            const response = await fetch(`/api/checklist-por-mes${query}`);
             if (!response.ok) throw new Error('Erro ao buscar checklists por mês');
 
             const data = await response.json();
+            if (requestId !== confRequestId) return;
+            if (!Array.isArray(data)) throw new Error('Formato inválido de checklists por mês');
+            dashboardState.checklistsData = data;
             const total = Array.isArray(data) ? data.reduce((acc, curr) => acc + (curr.total || 0), 0) : 0;
             dashboardState.totalChecklists = total;
             updateKpiCards();
 
-            const modalidadesResponse = await fetch(`/api/nao-conformidades-por-modalidade${buildFilterQuery(confFilters)}`);
+            const modalidadesResponse = await fetch(`/api/nao-conformidades-por-modalidade${query}`);
             if (!modalidadesResponse.ok) throw new Error('Erro ao buscar modalidades');
 
             const modalidadesData = await modalidadesResponse.json();
+            if (requestId !== confRequestId) return;
             dashboardState.modalidadesData = Array.isArray(modalidadesData) ? modalidadesData : [];
             const pieTarget = document.querySelector('#naoConformidadesPieChart');
             if (pieTarget) destroyChart(pieTarget);
@@ -944,6 +804,8 @@
                     'briefModalidadeCriticaMeta',
                     `${modalidadeCritica.nao_conformes || 0} nao conformidades registradas nessa frente.`
                 );
+            } else {
+                setExecutiveBrief('briefModalidadeCritica', 'Sem NC por modalidade neste recorte', 'briefModalidadeCriticaMeta', 'Não há apontamentos para distribuir.');
             }
 
             const modalidadeSeries = Array.isArray(modalidadesData) ? modalidadesData.map(item => item.nao_conformes || 0) : [];
@@ -996,19 +858,22 @@
                 grid: { borderColor: getGridColor(), strokeDashArray: 4 },
                 legend: { show: false },
                 noData: { text: 'Sem dados para exibir' }
-            }).render();
+            });
         } catch (error) {
+            if (requestId !== confRequestId) return;
             console.error('Erro ao carregar total de checklists:', error);
-            setText('totalChecklists', '0');
+            if (dashboardState.totalChecklists === null) setText('totalChecklists', '—');
+            mostrarFalhaGrafico('naoConformidadesPieChart');
         }
     }
 
-    async function fetchTaxaConformidade() {
+    async function fetchTaxaConformidade(requestId = confRequestId) {
         try {
             const response = await fetch(`/api/taxa-conformidade${buildFilterQuery(confFilters)}`);
             if (!response.ok) throw new Error('Erro ao buscar taxa de conformidade');
 
             const data = await response.json();
+            if (requestId !== confRequestId) return;
             if (typeof data.taxa !== 'number' || typeof data.total_avaliados !== 'number' || typeof data.conformes !== 'number' || typeof data.nao_conformes !== 'number') {
                 throw new Error('Formato de dados inválido');
             }
@@ -1017,23 +882,27 @@
             dashboardState.totalAvaliados = data.total_avaliados;
             dashboardState.totalConformidades = data.conformes;
             dashboardState.totalNaoConformidades = data.nao_conformes;
+            dashboardState.ajustesData = data;
             updateKpiCards();
         } catch (error) {
+            if (requestId !== confRequestId) return;
             console.error('Erro ao carregar taxa de conformidade:', error);
             setText('taxaConformidade', 'Erro');
             setText('taxaConformidadeMudanca', 'Erro ao carregar dados');
         }
     }
 
-    async function fetchTopCategoriasNaoConformidades() {
+    async function fetchTopCategoriasNaoConformidades(requestId = confRequestId) {
         try {
-            const query = buildFilterQuery({ ...confFilters, top: '10' });
+            const query = buildFilterQuery({ ...confFilters, top: '10', todas: 'true' });
             const response = await fetch(`/api/top-categorias-nao-conformidades${query}`);
             if (!response.ok) throw new Error('Erro ao buscar categorias com mais não conformidades');
 
             const data = await response.json();
+            if (requestId !== confRequestId) return;
             const categorias = Array.isArray(data) ? [...data] : [];
             categorias.sort((a, b) => (b.total_nao_conformidades || 0) - (a.total_nao_conformidades || 0));
+            dashboardState.categoriasData = categorias;
             const topCategorias = categorias.slice(0, 10);
             dashboardState.topCategoriasData = topCategorias;
 
@@ -1045,140 +914,23 @@
                     'briefCategoriaCriticaMeta',
                     `${principal.total_nao_conformidades || 0} NC, equivalente a ${(principal.percentual_total_nc || 0).toFixed(1)}% do total do período.`
                 );
+            } else {
+                setExecutiveBrief('briefCategoriaCritica', 'Sem categorias de NC neste recorte', 'briefCategoriaCriticaMeta', 'Não há apontamentos para priorizar.');
             }
 
             renderTopCategoriasChart(topCategorias);
             renderTopCategoriasTable(topCategorias);
-            renderCategoriasDonut(topCategorias);
-            renderSupplementaryCards();
+
         } catch (error) {
+            if (requestId !== confRequestId) return;
             console.error('Erro ao carregar categorias com mais não conformidades:', error);
+            mostrarFalhaGrafico('topCategoriasChart');
         }
     }
 
-    function renderSupplementaryCards() {
-        renderRecorrenciaChart();
-        renderPriorityList();
-        renderActionMetrics();
-    }
 
-    function renderRecorrenciaChart() {
-        const target = document.querySelector('#recorrenciaNcChart');
-        if (!target) return;
 
-        destroyChart(target);
 
-        const topCategorias = Array.isArray(dashboardState.topCategoriasData) ? dashboardState.topCategoriasData.slice(0, 3) : [];
-        if (!topCategorias.length) {
-            target.innerHTML = '<div style="text-align:center;color:#888;padding:32px 0;">Sem dados para exibir</div>';
-            setText('recorrenciaTitulo', 'Sem recorrência crítica');
-            setText('recorrenciaResumo', 'Não há categorias suficientes para calcular a recorrência no período.');
-            return;
-        }
-
-        const totalNc = topCategorias.reduce((acc, item) => acc + (item.total_nao_conformidades || 0), 0);
-        const series = topCategorias.map(item => item.total_nao_conformidades || 0);
-        const labels = topCategorias.map((item, index) => `${index + 1}ª ocorrência`);
-
-        renderApexChart(target, {
-            chart: {
-                type: 'donut',
-                height: 220,
-                toolbar: { show: false }
-            },
-            series,
-            labels,
-            colors: ['#ff5b6e', '#ff9b2f', '#f4c542'],
-            legend: {
-                position: 'right',
-                fontSize: '12px',
-                labels: { colors: getChartFontColor() }
-            },
-            plotOptions: {
-                pie: {
-                    donut: {
-                        size: '62%',
-                        labels: {
-                            show: true,
-                            total: {
-                                show: true,
-                                label: 'Total NC',
-                                color: getChartFontColor(),
-                                formatter: function () {
-                                    return formatarNumeroGrafico(totalNc);
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            dataLabels: {
-                enabled: true,
-                formatter: function (_value, opts) {
-                    const atual = series[opts.seriesIndex] || 0;
-                    const percentual = totalNc > 0 ? (atual / totalNc) * 100 : 0;
-                    return `${percentual.toFixed(1)}%`;
-                }
-            },
-            tooltip: { ...getTooltipTheme(), y: { formatter: val => `${formatarNumeroGrafico(val)} não conformidades` } },
-            stroke: { width: 3, colors: ['#ffffff'] }
-        }).render();
-
-        const principal = topCategorias[0];
-        const percentualPrincipal = totalNc > 0 ? ((principal.total_nao_conformidades || 0) / totalNc) * 100 : 0;
-        setText('recorrenciaTitulo', principal?.categoria || 'Sem categoria');
-        setText('recorrenciaResumo', `${principal?.total_nao_conformidades || 0} não conformidades (${percentualPrincipal.toFixed(1)}%) concentradas na principal causa do período.`);
-    }
-
-    function renderPriorityList() {
-        const container = document.getElementById('dashboardPriorityList');
-        if (!container) return;
-
-        const prioridades = (dashboardState.topCategoriasData || []).slice(0, 4);
-        if (!prioridades.length) {
-            container.innerHTML = '<div class="dashboard-priority-row dashboard-priority-row--empty">Sem prioridades calculadas.</div>';
-            return;
-        }
-
-        container.innerHTML = prioridades.map((item, index) => {
-            const taxa = item.percentual_total_nc || 0;
-            const nivel = index === 0 ? 'Alta' : (index === 1 ? 'Média' : 'Atenção');
-            const tendencia = taxa >= 10 ? '↑' : (taxa >= 5 ? '→' : '↓');
-            const tendenciaClasse = taxa >= 10 ? 'danger' : (taxa >= 5 ? 'warning' : 'success');
-
-            return `
-                <div class="dashboard-priority-row">
-                    <span class="dashboard-priority-row__badge dashboard-priority-row__badge--${index === 0 ? 'danger' : (index === 1 ? 'warning' : 'neutral')}">${nivel}</span>
-                    <div class="dashboard-priority-row__content">
-                        <strong>${item.categoria || 'Sem categoria'}</strong>
-                        <span>${item.total_nao_conformidades || 0} NC, representando ${taxa.toFixed(1)}% do total</span>
-                    </div>
-                    <div class="dashboard-priority-row__trend dashboard-priority-row__trend--${tendenciaClasse}">
-                        ${tendencia} ${taxa.toFixed(1)}%
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    function renderActionMetrics() {
-        const totalNc = dashboardState.totalNaoConformidades || 0;
-        const totalConformes = dashboardState.totalConformidades || 0;
-        const categoriasCriticas = (dashboardState.topCategoriasData || []).slice(0, 4);
-        const abertas = categoriasCriticas.reduce((acc, item) => acc + Math.ceil((item.total_nao_conformidades || 0) / 12), 0);
-        const concluidas = Math.max(0, Math.round(abertas * ((dashboardState.taxaConformidade || 0) / 100)));
-        const eficacia = totalNc + totalConformes > 0 ? (totalConformes / (totalConformes + totalNc)) * 100 : 0;
-        const tempoMedio = categoriasCriticas.length ? Math.max(3, Math.round(30 / categoriasCriticas.length)) : 0;
-
-        setText('acoesAbertasValor', String(abertas));
-        setText('acoesAbertasMeta', abertas > 0 ? 'Demandas em acompanhamento' : 'Sem ações pendentes');
-        setText('acoesConcluidasValor', String(concluidas));
-        setText('acoesConcluidasMeta', 'Estimativa com base na estabilidade atual');
-        setText('acoesEficaciaValor', `${eficacia.toFixed(1)}%`);
-        setText('acoesEficaciaMeta', 'Indicador sintético de resposta');
-        setText('acoesTempoMedioValor', `${tempoMedio} dias`);
-        setText('acoesTempoMedioMeta', 'Janela média projetada');
-    }
 
     function renderTopCategoriasChart(data) {
         const chartElement = document.querySelector('#topCategoriasChart');
@@ -1193,11 +945,10 @@
 
         const categorias = data.map(item => item.categoria || 'Sem categoria');
         const volumes = data.map(item => item.total_nao_conformidades || 0);
-        const acumuladoTotal = volumes.reduce((acc, value) => acc + value, 0);
         let acumuladoAtual = 0;
-        const serieAcumulada = volumes.map(value => {
-            acumuladoAtual += value;
-            return acumuladoTotal > 0 ? (acumuladoAtual / acumuladoTotal) * 100 : 0;
+        const serieAcumulada = data.map(item => {
+            acumuladoAtual += Number(item.percentual_total_nc) || 0;
+            return Math.min(100, acumuladoAtual);
         });
 
         renderApexChart(chartElement, {
@@ -1222,7 +973,8 @@
             yaxis: [
                 {
                     title: { text: 'Não conformidades' },
-                    labels: { style: { fontSize: '12px', colors: [getChartFontColor()] } }
+                    min: 0,
+                    labels: { formatter: value => formatarNumeroGrafico(value), style: { fontSize: '12px', colors: [getChartFontColor()] } }
                 },
                 {
                     opposite: true,
@@ -1278,80 +1030,96 @@
         });
     }
 
-    function renderCategoriasDonut(data) {
-        const chartElement = document.querySelector('#naoConformidadesCategoriaChart');
-        if (!chartElement) return;
 
-        destroyChart(chartElement);
+    function emptyConfChart(id, message = 'Sem dados válidos neste recorte.') {
+        const target = document.getElementById(id);
+        if (!target) return;
+        destroyChart(target); target.__apexChartOptions = null; target.textContent = message;
+    }
 
-        if (!Array.isArray(data) || data.length === 0) {
-            chartElement.innerHTML = '<div style="text-align:center;color:#888;padding:40px 0;">Sem dados para exibir</div>';
-            return;
+    function renderConfComplementos() {
+        const metrics = window.CIDashboardMetrics;
+        if (!metrics) return;
+        const sparks = [
+            ['sparkChecklists', metrics.monthly(dashboardState.checklistsData, 'total'), chartPalette.violet],
+            ['sparkConformidades', metrics.monthly(dashboardState.evolucaoData, 'avaliados'), chartPalette.cyan],
+            ['sparkNaoConformes', metrics.monthly(dashboardState.evolucaoData, 'nao_conformes'), chartPalette.indigo]
+        ];
+        for (const [id, serie, color] of sparks) {
+            if (!serie.values.length) { emptyConfChart(id, 'Sem série mensal neste recorte.'); continue; }
+            renderApexChart(document.getElementById(id), {
+                chart: { type: 'area', height: 58, sparkline: { enabled: true }, toolbar: { show: false } },
+                series: [{ name: id === 'sparkChecklists' ? 'Checklists' : id === 'sparkConformidades' ? 'Itens avaliados' : 'Itens NC', data: serie.values }],
+                xaxis: { categories: serie.months.map(formatarMesGrafico) },
+                colors: [color], stroke: { width: 2, curve: 'smooth' }, fill: { opacity: .15 },
+                tooltip: { ...getTooltipTheme(), y: { formatter: value => formatarNumeroGrafico(value) } }
+            });
         }
+        if (dashboardState.totalAvaliados > 0 && Number.isFinite(dashboardState.taxaConformidade)) {
+            renderApexChart(document.getElementById('sparkTaxa'), {
+                chart: { type: 'radialBar', height: 84, sparkline: { enabled: true } }, series: [dashboardState.taxaConformidade],
+                colors: [chartPalette.blue], plotOptions: { radialBar: { hollow: { size: '58%' }, dataLabels: { name: { show: false }, value: { offsetY: 4, fontSize: '12px', formatter: value => `${formatarNumeroGrafico(value, 1)}%` } } } }
+            });
+        } else emptyConfChart('sparkTaxa', 'Sem base avaliada.');
 
-        const series = data.map(item => item.total_nao_conformidades || 0);
-        const labels = data.map(item => item.categoria || 'Sem categoria');
-
-        renderApexChart(chartElement, {
-            chart: {
-                type: 'donut',
-                height: 292,
-                toolbar: { show: false },
-                events: {
-                    dataPointSelection: function (_event, _chartContext, config) {
-                        const categoriaSelecionada = data?.[config.dataPointIndex]?.categoria || '';
-                        if (!categoriaSelecionada) return;
-                        confFilters.categoria = categoriaSelecionada === confFilters.categoria ? '' : categoriaSelecionada;
-                        recarregarDashboardConf();
-                    }
-                }
-            },
-            series,
-            labels,
-            legend: {
-                position: 'right',
-                fontSize: '12px',
-                labels: { colors: getChartFontColor() }
-            },
-            colors: ['#8b5fd3', '#b58adf', '#ffb340', '#6ec24a', '#3b82f6', '#9fb6ff', '#ef4444', '#14b8a6'],
-            plotOptions: {
-                pie: {
-                    donut: {
-                        size: '68%',
-                        labels: {
-                            show: true,
-                            total: {
-                                show: true,
-                                label: 'Total NC',
-                                color: getChartFontColor(),
-                                formatter: function () {
-                                    return formatarNumeroGrafico(series.reduce((acc, value) => acc + value, 0));
-                                }
-                            },
-                            value: {
-                                color: getChartFontColor(),
-                                formatter: function (value) {
-                                    return formatarNumeroGrafico(value);
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            dataLabels: {
-                enabled: true,
-                formatter: function (_value, opts) {
-                    const total = series.reduce((acc, value) => acc + value, 0);
-                    const atual = series[opts.seriesIndex] || 0;
-                    const percentual = total > 0 ? (atual / total) * 100 : 0;
-                    return `${percentual.toFixed(1)}%`;
-                },
-                style: { fontSize: '11px', fontWeight: 700 }
-            },
-            tooltip: { ...getTooltipTheme(), y: { formatter: val => `${formatarNumeroGrafico(val)} não conformidades` } },
-            stroke: { width: 3, colors: ['#ffffff'] },
-            noData: { text: 'Sem dados para exibir' }
+        const radar = metrics.radar(dashboardState.ajustesData, dashboardState.evolucaoData);
+        if (!radar) emptyConfChart('conformidadeRadarChart');
+        else renderApexChart(document.getElementById('conformidadeRadarChart'), {
+            chart: { type: 'radar', height: 338, toolbar: { show: false } },
+            series: [{ name: 'Resultado real', data: radar.values }, { name: 'Referência do modelo', data: radar.reference }],
+            labels: radar.labels,
+            xaxis: { categories: radar.labels, labels: { style: { colors: getChartFontColor(), fontSize: '12px' } } },
+            yaxis: { min: 0, max: 100, tickAmount: 5, labels: { formatter: value => `${formatarNumeroGrafico(value)}%` } },
+            colors: [chartPalette.blue, chartPalette.red], stroke: { width: 2 }, fill: { opacity: .12 }, markers: { size: 4 },
+            plotOptions: { radar: { polygons: { strokeColors: getGridColor(), connectorColors: getGridColor() } } },
+            dataLabels: { enabled: false }, tooltip: { ...getTooltipTheme(), y: { formatter: value => value === null ? 'Sem base mensal' : `${formatarNumeroGrafico(value, 2)}%` } },
+            legend: { position: 'bottom' }
         });
+
+        function donut(id, labels, values, unit, colors) {
+            const total = values.reduce((sum, v) => sum + v, 0);
+            if (!total) { emptyConfChart(id); return; }
+            renderApexChart(document.getElementById(id), {
+                chart: { type: 'donut', height: 292, toolbar: { show: false } }, labels, series: values,
+                colors: colors || [chartPalette.violet, chartPalette.cyan, chartPalette.blue, chartPalette.orange, chartPalette.indigo, '#94a3b8'],
+                dataLabels: { enabled: id !== 'naoConformidadesCategoriaChart', formatter: value => value < 4 ? '' : `${formatarNumeroGrafico(value, 1)}%`, style: { colors: ['#fff'] }, dropShadow: { enabled: false } },
+                legend: { show: id !== 'naoConformidadesCategoriaChart', position: 'bottom', fontSize: '12px' }, stroke: { width: 2 },
+                plotOptions: { pie: { donut: { size: '66%', labels: { show: true, total: { show: true, label: `Total ${unit}`, formatter: () => formatarNumeroGrafico(total) } } } } },
+                tooltip: { ...getTooltipTheme(), y: { formatter: value => `${formatarNumeroGrafico(value)} ${unit}` } }
+            });
+        }
+        const categorias = dashboardState.categoriasData || [];
+        const totalNc = categorias[0]?.total_nc_recorte ?? dashboardState.totalNaoConformidades;
+        const distribuicao = metrics.categories(categorias, totalNc);
+        const categoryColors = ['#8064a2', '#289ab2', '#3d7fc4', '#d38336', '#4c7c62', '#a85463', '#516e9a', '#9c8638', '#8c5d92', '#377f84', '#b3754c', '#657698', '#8d815c', '#6d9973', '#a16480'];
+        const legend = document.getElementById('confCategoryLegend');
+        legend?.replaceChildren();
+        if (distribuicao) {
+            const colors = distribuicao.labels.map((_, index) => categoryColors[index % categoryColors.length]);
+            donut('naoConformidadesCategoriaChart', distribuicao.labels, distribuicao.values, 'NC', colors);
+            distribuicao.labels.forEach((name, index) => {
+                const row = document.createElement('div'); row.className = 'conf-category-legend__row'; row.setAttribute('role', 'listitem');
+                const label = document.createElement('span'); label.className = 'conf-category-legend__name';
+                const swatch = document.createElement('i'); swatch.style.backgroundColor = colors[index]; swatch.setAttribute('aria-hidden', 'true');
+                const copy = document.createElement('span'); copy.textContent = name; label.append(swatch, copy);
+                const count = document.createElement('strong'); count.textContent = formatarNumeroGrafico(distribuicao.values[index]);
+                const share = document.createElement('span'); share.className = 'conf-category-legend__share'; share.textContent = `${formatarNumeroGrafico(100 * distribuicao.values[index] / distribuicao.total, 2)}%`;
+                row.append(label, count, share); legend?.append(row);
+            });
+        }
+        else emptyConfChart('naoConformidadesCategoriaChart');
+
+        const incidencia = metrics.incidence(dashboardState.ajustesData);
+        if (incidencia) {
+            donut('recorrenciaNcChart', ['Com não conformidades', 'Sem não conformidades'], [incidencia.withNc, incidencia.withoutNc], 'checklists');
+            setText('acoesComNcValor', formatarNumeroGrafico(incidencia.withNc));
+            setText('acoesAbertasValor', formatarNumeroGrafico(incidencia.pending));
+            setText('acoesConcluidasValor', formatarNumeroGrafico(incidencia.confirmed));
+            setText('acoesConfirmacaoValor', incidencia.confirmationPercent === null ? '—' : `${formatarNumeroGrafico(incidencia.confirmationPercent, 1)}%`);
+        } else {
+            emptyConfChart('recorrenciaNcChart');
+            ['acoesComNcValor', 'acoesAbertasValor', 'acoesConcluidasValor', 'acoesConfirmacaoValor'].forEach(id => setText(id, '—'));
+        }
     }
 
     function updateExecutiveDirection() {
@@ -1359,23 +1127,15 @@
             return;
         }
 
-        if (dashboardState.taxaConformidade >= 95 && dashboardState.totalNaoConformidades <= 3) {
-            setExecutiveBrief('briefDirecao', 'Cenario controlado', 'briefDirecaoMeta', 'Qualidade alta, com baixo volume de desvios e boa estabilidade operacional.');
-            return;
-        }
-
-        if (dashboardState.taxaConformidade >= 90) {
-            setExecutiveBrief('briefDirecao', 'Atencao moderada', 'briefDirecaoMeta', 'A base segue saudavel, mas ja existe concentracao de desvios que pede ajuste fino.');
-            return;
-        }
-
-        setExecutiveBrief('briefDirecao', 'Intervencao recomendada', 'briefDirecaoMeta', 'A taxa atual indica necessidade de atuar nas causas-raiz e nas frentes com maior recorrencia.');
+        const base = (dashboardState.totalConformidades || 0) + dashboardState.totalNaoConformidades;
+        setExecutiveBrief('briefDirecao', base ? `${dashboardState.taxaConformidade.toFixed(1)}% de conformidade` : 'Sem itens avaliados',
+            'briefDirecaoMeta', `${formatarNumeroGrafico(dashboardState.totalNaoConformidades)} itens NC em ${formatarNumeroGrafico(base)} avaliados. Não se aplica fica fora da taxa.`);
     }
 
     document.addEventListener('DOMContentLoaded', async function () {
         hydrateFiltersFromUrl();
-        ensureMetricCardShells();
-        await carregarFiltrosConf();
+        try { await carregarFiltrosConf(); }
+        catch (error) { console.error('Erro ao carregar opções dos filtros; os indicadores serão carregados separadamente:', error); }
         syncFiltersToInputs();
         document.getElementById('confAplicarFiltros')?.addEventListener('click', function () {
             syncInputsToFilters();
@@ -1402,124 +1162,11 @@
         await recarregarDashboardConf();
     });
 
-    document.addEventListener('DOMContentLoaded', function () {
-        const p = chartPalette;
-        renderMetricSpark('sparkChecklists', [18, 24, 22, 30, 27, 33, 29], p.violet, 'area');
-        renderMetricSpark('sparkConformidades', [32, 38, 36, 42, 46, 44, 48], p.cyan, 'area');
-        renderMetricSpark('sparkNaoConformes', [9, 12, 11, 14, 10, 13, 8], p.indigo, 'area');
-        renderMetricSpark('sparkTaxa', [42, 58, 54, 67, 61], p.blue, 'bar');
-    });
+
     </script>
 
     <script>
     (function () {
-        const originalRenderMetricSpark = window.renderMetricSpark;
-        const originalUpdateKpiCards = window.updateKpiCards;
-
-        window.ensureMetricCardShells = function () {
-            const cards = Array.from(document.querySelectorAll('.dashboard-metrics .metric-card'));
-            const configs = [
-                { cls: 'metric-card--spark metric-card--violet', icon: 'fa-chart-line', sparkId: 'sparkChecklists', footer: 'Volume diário' },
-                { cls: 'metric-card--spark metric-card--cyan', icon: 'fa-wave-square', sparkId: 'sparkConformidades', footer: 'Tendência positiva' },
-                { cls: 'metric-card--spark metric-card--indigo', icon: 'fa-chart-line', sparkId: 'sparkNaoConformes', footer: 'Desvios mapeados' },
-                { cls: 'metric-card--spark metric-card--slim', icon: 'fa-bullseye', sparkId: 'sparkTaxa', footer: 'Eficiência atual', radial: true }
-            ];
-
-            cards.forEach((card, index) => {
-                const title = card.querySelector('.metric-card__title');
-                const meta = card.querySelector('.metric-card__meta');
-                if (!title || !meta || card.querySelector('.metric-card__header')) {
-                    return;
-                }
-
-                const config = configs[index];
-                const sparkClass = config?.radial
-                    ? 'metric-card__spark--radial'
-                    : (config?.bars ? 'metric-card__spark--bars' : '');
-
-                card.className = `metric-card ${config.cls}`;
-                title.insertAdjacentHTML('beforebegin', '<div class="metric-card__header"></div>');
-                const header = card.querySelector('.metric-card__header');
-                header.appendChild(title);
-                header.insertAdjacentHTML('beforeend', `<span class="metric-card__chip"><i class="fas ${config.icon}"></i></span>`);
-                meta.insertAdjacentHTML('afterend', `<div id="${config.sparkId}" class="metric-card__spark ${sparkClass}"></div><span class="metric-card__footer">${config.footer}</span>`);
-            });
-        };
-
-        window.renderMetricSpark = function (targetId, series, color, type) {
-            if (type !== 'radial') {
-                return originalRenderMetricSpark(targetId, series, color, type);
-            }
-
-            const target = document.getElementById(targetId);
-            if (!target) {
-                return;
-            }
-
-            if (typeof destroyChart === 'function') {
-                destroyChart(target);
-            }
-
-            target.innerHTML = '';
-
-            const rawValue = Array.isArray(series) && series.length ? Number(series[0]) : 0;
-            const percent = Number.isFinite(rawValue) ? Math.max(0, Math.min(100, rawValue)) : 0;
-            const palette = typeof getActivePalette === 'function' ? chartPalette : null;
-            const labelColor = '#14213d';
-            const trackColor = 'rgba(148, 163, 184, 0.22)';
-
-            renderApexChart(target, {
-                chart: {
-                    type: 'radialBar',
-                    height: 78,
-                    sparkline: { enabled: true },
-                    toolbar: { show: false }
-                },
-                series: [percent],
-                colors: [color || palette?.blue || '#4facfe'],
-                plotOptions: {
-                    radialBar: {
-                        startAngle: -110,
-                        endAngle: 110,
-                        hollow: { size: '58%' },
-                        track: { background: trackColor, strokeWidth: '96%' },
-                        dataLabels: {
-                            name: { show: false },
-                            value: {
-                                offsetY: 4,
-                                fontSize: '0.8rem',
-                                fontWeight: 700,
-                                color: labelColor,
-                                formatter: function (value) {
-                                    return `${Math.round(value)}%`;
-                                }
-                            }
-                        }
-                    }
-                },
-                stroke: { lineCap: 'round' },
-                tooltip: { enabled: false }
-            });
-        };
-
-        window.updateKpiCards = function () {
-            originalUpdateKpiCards();
-            updateExecutiveDirection();
-
-            if (dashboardState.taxaConformidade !== null && dashboardState.taxaConformidade !== undefined) {
-                const palette = typeof getActivePalette === 'function' ? chartPalette : null;
-                window.renderMetricSpark('sparkTaxa', [dashboardState.taxaConformidade], palette?.blue || '#4facfe', 'radial');
-            }
-        };
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const palette = typeof getActivePalette === 'function' ? chartPalette : null;
-            window.renderMetricSpark('sparkChecklists', [18, 24, 22, 30, 27, 33, 29], palette?.violet || '#c158ff', 'area');
-            window.renderMetricSpark('sparkConformidades', [32, 38, 36, 42, 46, 44, 48], palette?.cyan || '#2ad6ff', 'area');
-            window.renderMetricSpark('sparkNaoConformes', [5, 9, 8, 11, 7, 10, 4], palette?.indigo || '#8b93ff', 'area');
-            window.renderMetricSpark('sparkTaxa', [dashboardState.taxaConformidade ?? 0], palette?.blue || '#4facfe', 'radial');
-        });
-
         document.addEventListener('DOMContentLoaded', function () {
             const storageKey = 'dashboard-conf-active-tab';
             const navLinks = Array.from(document.querySelectorAll('[data-dashboard-tab]'));
@@ -1541,6 +1188,7 @@
                     panel.classList.toggle('is-active', isActive);
                     panel.hidden = !isActive;
                 });
+                requestAnimationFrame(renderVisibleConfCharts);
 
                 try {
                     localStorage.setItem(storageKey, tabId);

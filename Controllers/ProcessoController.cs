@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -27,10 +27,14 @@ namespace versaoCsharp.Controllers
             _logger = logger;
         }
 
-        [HttpGet("/")]
-        public IActionResult Index()
+        [HttpGet("/api/processos/funcionarios")]
+        public async Task<IActionResult> ListarFuncionarios()
         {
-            return View("~/Views/Dashboard/DASHBOARD-CONF.cshtml");
+            var funcionarios = await _db.OrganogramaFuncionarios.AsNoTracking()
+                .OrderBy(f => f.Nome)
+                .Select(f => new { nome = f.Nome, email = f.Email, area = f.UnidadeNome })
+                .ToListAsync();
+            return Json(new { success = true, funcionarios });
         }
 
         [HttpGet("/api/processos/areas")]
@@ -87,6 +91,7 @@ namespace versaoCsharp.Controllers
                 {
                     id = p.Id,
                     numero_processo = p.Numero,
+                    numero_siga = p.NumeroSiga,
                     objeto = p.Objeto,
                     modalidade = p.Modalidade,
                     data_abertura = p.DataAbertura,
@@ -127,6 +132,7 @@ namespace versaoCsharp.Controllers
                     var termo = busca.Trim();
                     query = query.Where(p =>
                         p.Numero.Contains(termo) ||
+                        (p.NumeroSiga != null && p.NumeroSiga.Contains(termo)) ||
                         p.Objeto.Contains(termo) ||
                         p.Modalidade.Contains(termo) ||
                         p.Competencia.Contains(termo) ||
@@ -154,6 +160,7 @@ namespace versaoCsharp.Controllers
                     {
                         id = p.Id,
                         numero_processo = p.Numero,
+                    numero_siga = p.NumeroSiga,
                         objeto = p.Objeto,
                         modalidade = p.Modalidade,
                         data_abertura = p.DataAbertura,
@@ -190,6 +197,7 @@ namespace versaoCsharp.Controllers
                 {
                     id = processo.Id,
                     numero_processo = processo.Numero,
+                    numero_siga = processo.NumeroSiga,
                     objeto = processo.Objeto,
                     modalidade = processo.Modalidade,
                     status = "Em andamento",
@@ -223,6 +231,7 @@ namespace versaoCsharp.Controllers
             var payload = new Dictionary<string, string?>
             {
                 ["numero"] = dados.Numero.Trim(),
+                ["numero_siga"] = dados.NumeroSiga?.Trim(),
                 ["objeto"] = dados.Objeto.Trim(),
                 ["data_abertura"] = dados.DataAbertura.Trim(),
                 ["modalidade"] = dados.Modalidade.Trim(),
@@ -268,6 +277,7 @@ namespace versaoCsharp.Controllers
                     {
                         id = processo.Id,
                         numero = processo.Numero,
+                        numero_siga = processo.NumeroSiga,
                         objeto = processo.Objeto,
                         data_abertura = processo.DataAbertura,
                         modalidade = processo.Modalidade,
@@ -314,6 +324,7 @@ namespace versaoCsharp.Controllers
                 var dadosAtualizacao = new Dictionary<string, string?>
                 {
                     ["numero"] = dados.Numero,
+                    ["numero_siga"] = dados.NumeroSiga,
                     ["objeto"] = dados.Objeto,
                     ["data_abertura"] = dados.DataAbertura,
                     ["modalidade"] = dados.Modalidade,
@@ -331,6 +342,7 @@ namespace versaoCsharp.Controllers
                     {
                         id = processo.Id,
                         numero = processo.Numero,
+                        numero_siga = processo.NumeroSiga,
                         objeto = processo.Objeto,
                         data_abertura = processo.DataAbertura,
                         modalidade = processo.Modalidade,
@@ -426,6 +438,7 @@ namespace versaoCsharp.Controllers
                     success = true,
                     id = processo.Id,
                     numero = processo.Numero,
+                        numero_siga = processo.NumeroSiga,
                     objeto = processo.Objeto,
                     modalidade = processo.Modalidade,
                     competencia = processo.Competencia

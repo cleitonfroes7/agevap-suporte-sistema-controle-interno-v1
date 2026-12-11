@@ -50,7 +50,7 @@ namespace versaoCsharp.Controllers
                 return Json(new { success = false, message = "E-mail ou senha inválidos" });
             }
 
-            var principal = CriarPrincipal(usuario);
+            var principal = UsuarioPrincipalFactory.Criar(usuario);
 
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
@@ -268,11 +268,15 @@ namespace versaoCsharp.Controllers
 
                 var u = await _authService.AtualizarUsuarioAsync(id, dadosAtualizacao);
 
-                if (IsCurrentUser(id))
+                if (IsCurrentUser(id) && !u.Ativo)
+                {
+                    await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                }
+                else if (IsCurrentUser(id))
                 {
                     await HttpContext.SignInAsync(
                         CookieAuthenticationDefaults.AuthenticationScheme,
-                        CriarPrincipal(u),
+                        UsuarioPrincipalFactory.Criar(u),
                         new AuthenticationProperties
                         {
                             // A atualização de perfil não deve transformar uma sessão comum em "lembrar acesso".
@@ -354,23 +358,6 @@ namespace versaoCsharp.Controllers
                 Response.StatusCode = 404;
                 return Json(new { success = false, message = ex.Message });
             }
-        }
-
-        private static ClaimsPrincipal CriarPrincipal(Usuario usuario)
-        {
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
-                new Claim(ClaimTypes.Name, usuario.Name),
-                new Claim("login", usuario.Login),
-                new Claim(ClaimTypes.Email, usuario.Email),
-                new Claim("perfil", usuario.Perfil),
-                new Claim("empresa", usuario.Empresa),
-                new Claim(ClaimTypes.Role, usuario.Perfil)
-            };
-
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            return new ClaimsPrincipal(identity);
         }
 
         private int? GetCurrentUserId()

@@ -1699,10 +1699,9 @@
     <section class="org-card-surface org-hero">
         <div class="org-hero__top">
             <div>
-                <h1 class="org-hero__title">Organograma institucional interativo</h1>
+                <h2 class="org-hero__title">Estrutura e colaboradores</h2>
                 <p class="org-hero__text">
-                    Esta área transforma o organograma em uma leitura viva do sistema. Você pode navegar pela estrutura completa,
-                    destacar blocos estratégicos e entender rapidamente o que já está implantado e o que ainda está previsto na arquitetura institucional.
+                    Selecione uma unidade para consultar sua posição na estrutura e manter os colaboradores vinculados.
                 </p>
             </div>
 
@@ -1744,7 +1743,7 @@
         <div class="org-panel__header org-panel__header--stack">
             <div>
                 <h2>Leitura do organograma</h2>
-                <p>Mantive a leitura em duas frentes: o organograma completo e o bloco explorável, preservando a mesma lógica de navegação institucional.</p>
+                <p>Consulte a estrutura completa ou selecione uma unidade para ver seus colaboradores.</p>
             </div>
 
             <div class="org-tabs" role="tablist" aria-label="Áreas de navegação do organograma">
@@ -1888,52 +1887,6 @@
         </div>
     </section>
 
-    @if (isAdmin)
-    {
-        <section class="org-admin">
-            <div class="org-admin__header">
-                <div>
-                    <h2>Funcionalidades ADM para próxima fase</h2>
-                    <p>Deixei aqui uma proposta prática do que vale evoluir depois desta entrega, caso você queira transformar o organograma em uma central operacional de pessoas.</p>
-                </div>
-            </div>
-
-            <div class="org-admin__grid">
-                <article class="org-admin__card">
-                    <span class="org-admin__label">Cadastro por área</span>
-                    <p>Ao selecionar uma unidade, o ADM pode abrir um atalho para adicionar ou remover colaboradores vinculados àquela área.</p>
-                    <ul class="org-admin__list">
-                        <li>Nome do colaborador</li>
-                        <li>Cargo</li>
-                        <li>Telefone</li>
-                        <li>E-mail institucional</li>
-                    </ul>
-                </article>
-
-                <article class="org-admin__card">
-                    <span class="org-admin__label">Gestão rápida</span>
-                    <p>Além do cadastro, faz sentido ter ações simples direto no card da área para manter a informação viva e útil no dia a dia.</p>
-                    <ul class="org-admin__list">
-                        <li>Definir responsável da unidade</li>
-                        <li>Marcar colaborador como ativo ou inativo</li>
-                        <li>Registrar substituto interino</li>
-                        <li>Exportar lista de contatos da área</li>
-                    </ul>
-                </article>
-
-                <article class="org-admin__card">
-                    <span class="org-admin__label">Governança e histórico</span>
-                    <p>Se você quiser elevar o nível do módulo, estes controles deixam tudo mais confiável para operação e auditoria interna.</p>
-                    <ul class="org-admin__list">
-                        <li>Histórico de alterações por usuário</li>
-                        <li>Data da última atualização da área</li>
-                        <li>Campo de observações internas</li>
-                        <li>Permissões específicas por perfil</li>
-                    </ul>
-                </article>
-            </div>
-        </section>
-    }
 </div>
 
     <div class="org-modal" id="orgFocusModal" hidden>
@@ -2027,52 +1980,7 @@
     <script>
         (() => {
             const canManageEmployees = @isAdmin.ToString().ToLowerInvariant();
-            const nodes = [
-                { id: 'assembleia', title: 'Assembleia Geral', type: 'governanca', status: 'institucional', role: 'Instância máxima', description: 'Instância superior de deliberação institucional.', summary: 'Ponto máximo da hierarquia institucional.', parent: null },
-                { id: 'conselho-admin', title: 'Conselho de Administração', type: 'governanca', status: 'institucional', role: 'Governança estratégica', description: 'Conduz a governança administrativa da estrutura institucional.', summary: 'Conecta a instância máxima à gestão executiva.', parent: 'assembleia' },
-                { id: 'conselho-fiscal', title: 'Conselho Fiscal', type: 'governanca', status: 'institucional', role: 'Controle fiscal', description: 'Órgão colegiado de acompanhamento e fiscalização.', summary: 'Atua como apoio de controle na estrutura superior.', parent: 'conselho-admin' },
-                { id: 'controladoria', title: 'Controladoria', type: 'presidencia', status: 'institucional', role: 'Controle central', description: 'Unidade vinculada à alta governança com papel de controle e supervisão.', summary: 'Sustenta o monitoramento institucional.', parent: 'conselho-admin' },
-                { id: 'presidencia', title: 'Presidência', type: 'presidencia', status: 'institucional', role: 'Chefia máxima executiva', description: 'Centro executivo do organograma, conectando governança superior, assessorias e diretorias.', summary: 'Articula conselhos, diretorias e operação institucional.', parent: 'conselho-admin' },
-                { id: 'assessoria-presidencia', title: 'Assessoria', type: 'presidencia', status: 'institucional', role: 'Apoio da presidência', description: 'Assessoria direta da presidência para suporte institucional e técnico.', summary: 'Unidade de apoio imediato da presidência.', parent: 'presidencia' },
-
-                { id: 'dir-gestao', title: 'Diretoria de Gestão', type: 'diretoria', status: 'institucional', role: 'Diretoria executiva', description: 'Diretoria responsável pela gestão institucional e pelas superintendências regionais vinculadas.', summary: 'Concentra a coordenação da gestão e das superintendências.', parent: 'presidencia' },
-                { id: 'dir-adm-fin', title: 'Diretoria Administrativo-Financeira', type: 'diretoria', status: 'institucional', role: 'Diretoria executiva', description: 'Diretoria com foco administrativo, financeiro e de suporte operacional.', summary: 'Coordena administração, finanças e rotinas de suporte.', parent: 'presidencia' },
-                { id: 'dir-obras', title: 'Diretoria de Obras, Projetos e Estudos', type: 'diretoria', status: 'institucional', role: 'Diretoria executiva', description: 'Diretoria responsável por obras, projetos técnicos e estudos especializados.', summary: 'Agrupa as frentes técnicas de obras e projetos.', parent: 'presidencia' },
-                { id: 'dir-planejamento', title: 'Diretoria de Planejamento e Ações Estratégicas', type: 'diretoria', status: 'institucional', role: 'Diretoria executiva', description: 'Diretoria dedicada ao planejamento institucional e às ações estratégicas.', summary: 'Lidera planejamento e ações estruturantes.', parent: 'presidencia' },
-
-                { id: 'assessoria-gestao', title: 'Assessoria', type: 'planejada', status: 'planejada', role: 'Apoio da diretoria', description: 'Assessoria prevista para a Diretoria de Gestão.', summary: 'Mantida no desenho como estrutura futura.', parent: 'dir-gestao' },
-                { id: 'assessoria-adm-fin', title: 'Assessoria', type: 'planejada', status: 'planejada', role: 'Apoio da diretoria', description: 'Assessoria prevista para a Diretoria Administrativo-Financeira.', summary: 'Mantida no desenho como estrutura futura.', parent: 'dir-adm-fin' },
-                { id: 'assessoria-obras', title: 'Assessoria', type: 'implementada', status: 'implementada', role: 'Apoio da diretoria', description: 'Assessoria vinculada à Diretoria de Obras, Projetos e Estudos.', summary: 'Apoio técnico direto da diretoria.', parent: 'dir-obras' },
-                { id: 'assessoria-planejamento', title: 'Assessoria', type: 'implementada', status: 'implementada', role: 'Apoio da diretoria', description: 'Assessoria vinculada à Diretoria de Planejamento e Ações Estratégicas.', summary: 'Apoio próximo às ações estratégicas.', parent: 'dir-planejamento' },
-
-                { id: 'super-agevap', title: 'Superintendência Regional AGEVAP', type: 'planejada', status: 'planejada', role: 'Superintendência regional', description: 'Estrutura regional AGEVAP mapeada e mantida visível como unidade ainda não implantada.', summary: 'Superintendência prevista na arquitetura institucional.', parent: 'dir-gestao' },
-                { id: 'super-agedoce', title: 'Superintendência Regional AGEDOCE', type: 'implementada', status: 'implementada', role: 'Superintendência regional', description: 'Superintendência regional AGEDOCE atualmente implantada.', summary: 'Estrutura regional ativa no desenho institucional.', parent: 'dir-gestao' },
-                { id: 'super-agegrande', title: 'Superintendência Regional AGEGRANDE', type: 'implementada', status: 'implementada', role: 'Superintendência regional', description: 'Superintendência regional AGEGRANDE atualmente implantada.', summary: 'Estrutura regional ativa no desenho institucional.', parent: 'dir-gestao' },
-                { id: 'super-agegoias', title: 'Superintendência Regional AGEGOIÁS', type: 'implementada', status: 'implementada', role: 'Superintendência regional', description: 'Superintendência regional AGEGOIÁS atualmente implantada.', summary: 'Estrutura regional ativa no desenho institucional.', parent: 'dir-gestao' },
-
-                { id: 'ger-comunicacao', title: 'Gerência de Comunicação', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência de comunicação vinculada diretamente à Presidência.', summary: 'Frente institucional de comunicação.', parent: 'presidencia' },
-                { id: 'ger-ceivap', title: 'Gerência CEIVAP', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência vinculada à estrutura regional AGEVAP.', summary: 'Unidade operacional já implantada.', parent: 'super-agevap' },
-                { id: 'ger-cbhs', title: 'Gerência CBHs', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência vinculada à estrutura regional AGEVAP.', summary: 'Unidade operacional já implantada.', parent: 'super-agevap' },
-                { id: 'ger-guandu-big', title: 'Gerência Guandu-BIG', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência vinculada à estrutura regional AGEVAP.', summary: 'Unidade operacional já implantada.', parent: 'super-agevap' },
-                { id: 'ger-bg', title: 'Gerência BG', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência vinculada à estrutura regional AGEVAP.', summary: 'Unidade operacional já implantada.', parent: 'super-agevap' },
-                { id: 'ger-ps1-ps2', title: 'Gerência PS1/PS2', type: 'planejada', status: 'planejada', role: 'Gerência', description: 'Gerência prevista na estrutura regional AGEVAP.', summary: 'Mantida visível como unidade ainda não implantada.', parent: 'super-agevap' },
-
-                { id: 'ger-comites-agedoce', title: 'Gerência de Atendimento aos Comitês - AGEDOCE', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência vinculada à estrutura regional AGEDOCE.', summary: 'Atendimento institucional aos comitês.', parent: 'super-agedoce' },
-                { id: 'ger-comites-agegrande', title: 'Gerência de Atendimento aos Comitês - AGEGRANDE', type: 'planejada', status: 'planejada', role: 'Gerência', description: 'Gerência prevista para a estrutura regional AGEGRANDE.', summary: 'Área mapeada para implantação futura.', parent: 'super-agegrande' },
-                { id: 'ger-fundos-rh', title: 'Gerência de Fundos e Recursos Hídricos', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência vinculada à estrutura regional AGEGOIÁS.', summary: 'Coordena fundos e recursos hídricos.', parent: 'super-agegoias' },
-                { id: 'ger-fundos-ambientais', title: 'Gerência de Fundos Ambientais', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência vinculada à estrutura regional AGEGOIÁS.', summary: 'Coordena fundos ambientais.', parent: 'super-agegoias' },
-
-                { id: 'ger-administrativa', title: 'Gerência Administrativa', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência administrativa vinculada à Diretoria Administrativo-Financeira.', summary: 'Suporte administrativo central.', parent: 'dir-adm-fin' },
-                { id: 'ger-financeira', title: 'Gerência Financeira', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência financeira vinculada à Diretoria Administrativo-Financeira.', summary: 'Coordena a frente financeira executiva.', parent: 'dir-adm-fin' },
-
-                { id: 'ger-recursos-hidricos', title: 'Gerência de Recursos Hídricos', type: 'planejada', status: 'planejada', role: 'Gerência', description: 'Gerência prevista na Diretoria de Obras, Projetos e Estudos.', summary: 'Unidade ainda não implantada.', parent: 'dir-obras' },
-                { id: 'ger-meio-ambiente', title: 'Gerência de Meio Ambiente', type: 'planejada', status: 'planejada', role: 'Gerência', description: 'Gerência prevista na Diretoria de Obras, Projetos e Estudos.', summary: 'Unidade ainda não implantada.', parent: 'dir-obras' },
-                { id: 'ger-obras', title: 'Gerência de Obras', type: 'implementada', status: 'implementada', role: 'Gerência', description: 'Gerência de obras vinculada à Diretoria de Obras, Projetos e Estudos.', summary: 'Unidade operacional implantada.', parent: 'dir-obras' },
-                { id: 'ger-projetos', title: 'Gerência de Projetos', type: 'planejada', status: 'planejada', role: 'Gerência', description: 'Gerência prevista na Diretoria de Obras, Projetos e Estudos.', summary: 'Unidade ainda não implantada.', parent: 'dir-obras' },
-
-                { id: 'ger-planejamento', title: 'Gerência de Planejamento', type: 'planejada', status: 'planejada', role: 'Gerência', description: 'Gerência prevista na Diretoria de Planejamento e Ações Estratégicas.', summary: 'Unidade ainda não implantada.', parent: 'dir-planejamento' },
-                { id: 'ger-acoes-estrategicas', title: 'Gerência de Ações Estratégicas', type: 'planejada', status: 'planejada', role: 'Gerência', description: 'Gerência prevista na Diretoria de Planejamento e Ações Estratégicas.', summary: 'Unidade ainda não implantada.', parent: 'dir-planejamento' }
-            ];
+            const nodes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(versaoCsharp.Services.OrganogramaEstruturaCatalog.Nos, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
 
             const boardRows = [
                 ['assembleia'],
@@ -2313,7 +2221,7 @@
                 if (!boardEl || !boardSvgEl) return;
 
                 boardSvgEl.innerHTML = '';
-                const boardRect = boardEl.getBoundingClientRect();
+                const boardRect = CIViewport.rect(boardEl);
                 if (!boardRect.width || !boardRect.height) return;
                 boardSvgEl.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
 
@@ -2324,8 +2232,8 @@
                     const to = boardEl.querySelector(`[data-org-node-id="${CSS.escape(node.id)}"]`);
                     if (!from || !to) return;
 
-                    const fromRect = from.getBoundingClientRect();
-                    const toRect = to.getBoundingClientRect();
+                    const fromRect = CIViewport.rect(from);
+                    const toRect = CIViewport.rect(to);
                     const sameRow = from.closest('.org-row') === to.closest('.org-row');
                     const startX = (sameRow && fromRect.left <= toRect.left ? fromRect.right : fromRect.left + (fromRect.width / 2)) - boardRect.left + boardEl.scrollLeft;
                     const startY = (sameRow ? fromRect.top + (fromRect.height / 2) : fromRect.bottom) - boardRect.top + boardEl.scrollTop;
@@ -2534,7 +2442,7 @@
                 if (!focusTreeEl || !focusTreeSvgEl) return;
 
                 focusTreeSvgEl.innerHTML = '';
-                const treeRect = focusTreeEl.getBoundingClientRect();
+                const treeRect = CIViewport.rect(focusTreeEl);
                 if (!treeRect.width || !treeRect.height) return;
                 focusTreeSvgEl.setAttribute('viewBox', `0 0 ${treeRect.width} ${treeRect.height}`);
 
@@ -2550,8 +2458,8 @@
                     const to = focusTreeEl.querySelector(`[data-org-focus-node-id="${CSS.escape(node.id)}"]`);
                     if (!from || !to) return;
 
-                    const fromRect = from.getBoundingClientRect();
-                    const toRect = to.getBoundingClientRect();
+                    const fromRect = CIViewport.rect(from);
+                    const toRect = CIViewport.rect(to);
                     const sameRow = from.closest('.org-row') === to.closest('.org-row');
                     const startX = (sameRow && fromRect.left <= toRect.left ? fromRect.right : fromRect.left + (fromRect.width / 2)) - treeRect.left + focusTreeEl.scrollLeft;
                     const startY = (sameRow ? fromRect.top + (fromRect.height / 2) : fromRect.bottom) - treeRect.top + focusTreeEl.scrollTop;

@@ -46,6 +46,7 @@ namespace versaoCsharp.Data
                 entity.HasIndex(e => e.Modalidade).HasDatabaseName("ix_processo_modalidade");
                 entity.Property(e => e.Id).HasColumnName("id");
                 entity.Property(e => e.Numero).HasColumnName("numero").HasMaxLength(20).IsRequired();
+                entity.Property(e => e.NumeroSiga).HasColumnName("numero_siga").HasMaxLength(200);
                 entity.Property(e => e.Objeto).HasColumnName("objeto").HasColumnType("text").IsRequired();
                 entity.Property(e => e.DataAbertura).HasColumnName("data_abertura").HasMaxLength(20).IsRequired();
                 entity.Property(e => e.Modalidade).HasColumnName("modalidade").HasMaxLength(20).IsRequired();
@@ -112,6 +113,11 @@ namespace versaoCsharp.Data
                 entity.Property(e => e.Analise).HasColumnName("analise").HasMaxLength(2000);
                 entity.Property(e => e.Categoria).HasColumnName("categoria").HasMaxLength(100);
                 entity.Property(e => e.Justificativa).HasColumnName("justificativa").HasMaxLength(10000);
+                entity.Property(e => e.ApontamentoOrigemId).HasColumnName("apontamento_origem_id");
+                entity.HasIndex(e => e.ApontamentoOrigemId).HasDatabaseName("ix_item_apontamento_origem");
+                entity.HasOne(e => e.ApontamentoOrigem).WithMany()
+                    .HasForeignKey(e => e.ApontamentoOrigemId).OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_item_apontamento_origem");
 
                 entity.HasOne(i => i.Elemento)
                     .WithMany(e => e.Itens)

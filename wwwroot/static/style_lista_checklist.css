@@ -687,7 +687,7 @@
 
 #tabelaChecklists th:nth-child(2),
 #tabelaChecklists td:nth-child(2) {
-    width: 15%;
+    width: 16%;
     white-space: normal;
     word-break: break-word;
 }
@@ -721,13 +721,12 @@
 #tabelaChecklists td:nth-child(7) {
     width: 14%;
     white-space: normal;
-    word-break: break-word;
-
+    overflow-wrap: anywhere;
 }
 
-#tabelaChecklists th:nth-child(8),
-#tabelaChecklists td:nth-child(8) {
-    width: 10%;
+#tabelaChecklists th:last-child,
+#tabelaChecklists td:last-child {
+    width: 9%;
     white-space: normal;
     word-break: normal;
     line-height: 1.45;
@@ -997,14 +996,8 @@
     background: rgba(37, 99, 235, 0.08);
 }
 /* Ajustes de largura para colunas da listagem */
-.content-table th:nth-child(7),
-.content-table td:nth-child(7) {
-    width: 150px;
-}
-
-.content-table th:nth-child(8),
-.content-table td:nth-child(8) {
-    width: 150px;
+#tabelaChecklists th:last-child,
+#tabelaChecklists td:last-child {
     white-space: nowrap;
     overflow: visible;
     position: relative;

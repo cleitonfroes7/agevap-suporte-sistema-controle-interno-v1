@@ -100,7 +100,7 @@ namespace versaoCsharp.Controllers
                 return Json(new { success = false, message = erro });
             }
 
-            var funcionario = await _db.OrganogramaFuncionarios.FirstOrDefaultAsync(f => f.Id == id);
+            var funcionario = await _db.OrganogramaFuncionarios.AsTracking().FirstOrDefaultAsync(f => f.Id == id);
             if (funcionario == null)
             {
                 Response.StatusCode = 404;

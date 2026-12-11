@@ -1,0 +1,126 @@
+@model versaoCsharp.Services.RelatorioDocumento
+@using System.Globalization
+@using versaoCsharp.Services
+@{
+    Layout = null;
+    var d = Model.Dados;
+    var s = d.Resumo;
+    var a = d.Executivo.Analises;
+    var processosNc = d.Processos.Count(p => p.ItensNc > 0);
+    var processosPendentes = d.Processos.Count(p => p.Pendencias > 0);
+    var confirmados = d.Executivo.Registros.Count(r => r.NaoConformes > 0 && r.AjustesConfirmados);
+    var areasNc = a.Areas.Where(r => r.ItensNc > 0).ToList();
+    var contratosNc = a.Contratos.Where(r => r.ItensNc > 0).OrderByDescending(r => r.ItensNc).ThenBy(r => r.Grupo).ToList();
+    var secoes = s.Checklists == 0 ? new[] { "resumo" } : Model.Tipo == "geral" ? new[] { "resumo", "nc", "tempo" }
+        : new[] { "resumo", Model.Tipo == "nao-conformidades" ? "nc" : "tempo" };
+    string N(double? v) => v?.ToString("N0", CultureInfo.GetCultureInfo("pt-BR")) ?? "—";
+    string Dias(double? v) => v.HasValue ? v.Value.ToString("0.#", CultureInfo.GetCultureInfo("pt-BR")) + " d" : "—";
+    string Taxa(double? v) => v.HasValue ? v.Value.ToString("0.##", CultureInfo.GetCultureInfo("pt-BR")) + "%" : "—";
+    string PercentStyle(double? v) => (v ?? 0).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    var periodo = d.TodoPeriodo ? "Todo o histórico" : $"{d.Inicio:dd/MM/yyyy} a {d.Fim:dd/MM/yyyy}";
+}
+<article class="ci-report" aria-label="Relatório de acompanhamento das contratações">
+@foreach (var secao in secoes)
+{
+    var titulo = secao == "nc" ? "Onde estão as não conformidades" : secao == "tempo" ? "Tempo registrado e acompanhamento" : Model.Titulo;
+    <section class="ci-report__sheet" aria-label="@titulo">
+        <header class="ci-report__header">
+            <div class="ci-report__logos">
+                @foreach (var logo in Model.Logos) { <img src="@logo.DataUri" alt="@logo.Nome" width="120" height="40"> }
+            </div>
+            <div class="ci-report__heading">
+                <div><p class="ci-report__eyebrow">Controle Interno / Relatório de acompanhamento</p><h1>@titulo</h1></div>
+                <span class="ci-report__edition">@d.GeradoEm.ToString("dd.MM.yyyy")<small>@d.GeradoEm.ToString("HH:mm") · Brasília</small></span>
+            </div>
+            <p class="ci-report__scope"><strong>@periodo</strong> · @d.ModalidadeFiltro · @d.AreaFiltro · @d.ContratoFiltro</p>
+        </header>
+
+        @if (secao == "resumo")
+        {
+            <p class="ci-report__lead">Panorama das avaliações de conformidade e dos tempos registrados nas contratações acompanhadas.</p>
+            <div class="ci-report__metrics">
+                <div><span>Contratações acompanhadas</span><strong>@N(s.Processos)</strong><small>@N(s.Checklists) checklists no recorte</small></div>
+                <div class="is-danger"><span>Itens não conformes</span><strong>@N(s.NaoConformes)</strong><small>Em @N(processosNc) contratações</small></div>
+                <div class="is-warning"><span>Contratações com NC sem confirmação</span><strong>@N(processosPendentes)</strong><small>@N(d.Executivo.Resumo.ComPendencias) checklists sem confirmação de ajustes</small></div>
+                <div><span>Conformidade dos itens</span><strong>@Taxa(d.Executivo.Resumo.TaxaConformidade)</strong><small>@N(s.Conformes) conformes / @N(s.ItensAvaliados) avaliados</small></div>
+                <div><span>Tempo mediano do checklist</span><strong>@Dias(a.MedianaDias)</strong><small>@N(a.ChecklistsComTempo) checklists com janela válida</small></div>
+                <div><span>Tempo P90 do checklist</span><strong>@Dias(a.P90Dias)</strong><small>90% das janelas válidas até esse valor</small></div>
+            </div>
+            @if (s.Checklists == 0)
+            {
+                <div class="ci-report__empty">Nenhum checklist encontrado para os filtros selecionados. Amplie o período ou altere o recorte.</div>
+            }
+            else
+            {
+                <div class="ci-report__reading">
+                    <h2>Leitura do recorte</h2>
+                    <p><strong>@N(s.Concluidos) checklists concluídos</strong> e @N(s.EmPreenchimento) em preenchimento. A situação se refere à avaliação do Controle Interno; não comprova conclusão da contratação.</p>
+                    <p><strong>@N(a.ChecklistsComNc) checklists com NC</strong>, dos quais @N(confirmados) têm confirmação de ajustes. Os @N(s.NaoConformes) apontamentos originais permanecem no histórico.</p>
+                    @if (a.Fases.Count > 0)
+                    { var fase = a.Fases[0]; <p>Maior P90 entre as fases: <strong>@fase.Fase</strong>, com @Dias(fase.P90Dias) em @N(fase.Medicoes) medições. Esse valor não representa atraso contratual.</p> }
+                    else { <p>Não há duração de fase válida neste recorte para comparar tempos.</p> }
+                </div>
+                <div class="ci-report__section-title"><h2>Distribuição por modalidade</h2><span>Base: checklists do recorte</span></div>
+                <table>
+                    <thead><tr><th>Modalidade</th><th class="num">Contratações</th><th class="num">Checklists</th><th class="num">Itens NC</th><th class="num">Taxa NC</th></tr></thead>
+                    <tbody>@foreach (var m in d.Modalidades) { <tr><td>@m.Modalidade</td><td class="num">@N(m.Processos)</td><td class="num">@N(m.Checklists)</td><td class="num nc">@N(m.NaoConformes)</td><td class="num">@(m.ItensAvaliados > 0 ? Taxa(m.TaxaNaoConformidade) : "—")</td></tr> }</tbody>
+                </table>
+                <p class="ci-report__note">Uma contratação pode aparecer em mais de uma modalidade. O total geral conta processos distintos.</p>
+            }
+            <div class="ci-report__quality">
+                <h2>Qualidade e alcance dos dados</h2>
+                <p>@N(d.Executivo.Resumo.SemArea) checklists sem área · @N(d.Executivo.Resumo.SemContrato) sem contrato de gestão · @N(d.Executivo.Resumo.SemData) sem data de criação · @N(a.SemJanelaValida) sem janela de tempo válida.</p>
+                <p>O período filtra a criação dos checklists. “Todo o histórico” inclui registros sem data. Taxas usam conformes + NC; respostas em branco e “não se aplica” ficam fora dessa base.</p>
+            </div>
+        }
+        else if (secao == "nc")
+        {
+            <div class="ci-report__ribbon"><strong>@N(s.NaoConformes) itens NC</strong><span>@N(a.ChecklistsComNc) checklists com apontamentos</span><span>@N(processosPendentes) contratações sem confirmação de ajustes</span></div>
+            <div class="ci-report__columns">
+                <div>
+                    <div class="ci-report__section-title"><h2>Categorias mais frequentes</h2><span>@Math.Min(6, a.Categorias.Count) de @a.Categorias.Count</span></div>
+                    <table><thead><tr><th>Categoria</th><th class="num">Itens NC</th><th class="num">Participação</th></tr></thead>
+                        <tbody>@foreach (var c in a.Categorias.Take(6)) { <tr><td>@c.Categoria<div class="ci-report__bar"><i style="width:@PercentStyle(c.Participacao)"></i></div></td><td class="num nc">@N(c.ItensNc)</td><td class="num">@Taxa(c.Participacao)</td></tr> }</tbody>
+                    </table>
+                    @if (a.Categorias.Count == 0) { <p class="ci-report__empty">Nenhuma não conformidade registrada.</p> }
+                    <p class="ci-report__note">Participação sobre todos os itens NC do recorte. Cada item contribui uma vez para sua categoria.</p>
+                </div>
+                <div>
+                    <div class="ci-report__section-title"><h2>Áreas com mais apontamentos</h2><span>@Math.Min(6, areasNc.Count) de @areasNc.Count com NC</span></div>
+                    <table><thead><tr><th>Área</th><th class="num">Itens NC</th><th class="num">Base / taxa NC</th></tr></thead>
+                        <tbody>@foreach (var ar in areasNc.Take(6)) { <tr><td>@ar.Grupo</td><td class="num nc">@N(ar.ItensNc)</td><td class="num">@N(ar.ItensAvaliados)<small>@Taxa(ar.TaxaNc)</small></td></tr> }</tbody>
+                    </table>
+                    <p class="ci-report__note">A base avaliada acompanha a taxa. Volume de apontamentos não classifica sozinho o desempenho da área.</p>
+                </div>
+            </div>
+            <div class="ci-report__section-title"><h2>Contratos de gestão com mais apontamentos</h2><span>@Math.Min(5, contratosNc.Count) de @contratosNc.Count com NC</span></div>
+            <table><thead><tr><th>Contrato / fonte</th><th class="num">Checklists</th><th class="num">Itens avaliados</th><th class="num">Itens NC</th><th class="num">Taxa NC</th></tr></thead>
+                <tbody>@foreach (var c in contratosNc.Take(5)) { <tr><td>@c.Grupo</td><td class="num">@N(c.Checklists)</td><td class="num">@N(c.ItensAvaliados)</td><td class="num nc">@N(c.ItensNc)</td><td class="num">@Taxa(c.TaxaNc)</td></tr> }</tbody>
+            </table>
+            <p class="ci-report__note">Um checklist pode atender a vários contratos; as linhas por contrato não devem ser somadas. O total geral permanece deduplicado.</p>
+            <div class="ci-report__reading ci-report__reading--compact"><h2>Registro de ajustes</h2><p>@N(confirmados) checklists com NC têm confirmação de ajustes e @N(d.Executivo.Resumo.ComPendencias) ainda não têm essa confirmação. A confirmação é do checklist e não transforma as respostas NC originais em conformes.</p></div>
+        }
+        else
+        {
+            <div class="ci-report__ribbon"><strong>Mediana @Dias(a.MedianaDias)</strong><span>P90 @Dias(a.P90Dias)</span><span>@N(a.ChecklistsComTempo) checklists com tempo válido</span></div>
+            <div class="ci-report__section-title"><h2>Fases com maior P90</h2><span>@Math.Min(6, a.Fases.Count) de @a.Fases.Count fases</span></div>
+            <table class="ci-report__phases"><thead><tr><th>Fase registrada</th><th class="num">Medições</th><th class="num">Mediana</th><th class="num">P90</th><th class="num">Média</th></tr></thead>
+                <tbody>@foreach (var f in a.Fases.Take(6)) { <tr><td>@f.Fase</td><td class="num">@N(f.Medicoes)</td><td class="num">@Dias(f.MedianaDias)</td><td class="num">@Dias(f.P90Dias)</td><td class="num">@Dias(f.MediaDias)</td></tr> }</tbody>
+            </table>
+            @if (a.Fases.Count == 0) { <p class="ci-report__empty">Não há fases com duração válida neste recorte.</p> }
+            <p class="ci-report__note">Dias corridos. A janela do checklist vai do primeiro início ao último fim válidos. As fases podem se sobrepor e não são somadas para obter essa janela. Zero dia é válido; @N(a.FasesSemDuracao) marcos não têm duração válida.</p>
+            <div class="ci-report__section-title"><h2>Contratações para acompanhamento</h2><span>@Math.Min(8, d.Processos.Count) de @d.Processos.Count</span></div>
+            <p class="ci-report__note">Ordem: NC sem confirmação de ajustes, quantidade de NC e maior janela registrada. A ordenação orienta acompanhamento; não indica descumprimento de prazo.</p>
+            <table class="ci-report__tracking"><thead><tr><th>Processo / área</th><th class="num">Checklists</th><th class="num">Itens NC</th><th class="num">Janela</th><th>Situação dos registros</th></tr></thead>
+                <tbody>@foreach (var p in d.Processos.Take(8)) { <tr><td><strong>@p.Numero</strong><small>@p.Area</small></td><td class="num">@N(p.Checklists)<small>@N(p.EmPreenchimento) em preench.</small></td><td class="num nc">@N(p.ItensNc)</td><td class="num">@Dias(p.JanelaDias)</td><td>@p.Situacao</td></tr> }</tbody>
+            </table>
+            <p class="ci-report__note">A janela por processo reúne os marcos válidos dos checklists selecionados. Não mede a idade de uma fase aberta nem o prazo total de execução do contrato. Ausência de dados é indicada por “—”.</p>
+            @if (d.Confirmacoes.Count > 0)
+            {
+                <p class="ci-report__note">Há @N(d.Confirmacoes.Sum(c => c.Confirmacoes)) confirmações de ajustes com intervalo válido entre criação e confirmação do checklist. Esse intervalo não mede o tempo de correção de cada item.</p>
+            }
+        }
+        <footer class="ci-report__footer"><span>Emitido por @Model.Emitente · @Model.Usuario</span><span>Fonte: registros do Controle Interno · @d.GeradoEm.ToString("dd/MM/yyyy HH:mm")</span></footer>
+    </section>
+}
+</article>

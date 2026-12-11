@@ -1,4 +1,4 @@
-@{
+﻿@{
     Layout = "~/Views/Shared/_InternalLayout.cshtml";
     ViewData["Title"] = "Gerenciamento de Checklists";
     ViewData["ActiveNav"] = "checklists";
@@ -45,7 +45,7 @@
                         <th>Status</th>
                         <th>Resultado</th>
                         <th>Data</th>
-                        <th>Competências</th>
+                        <th title="Usuário registrado na criação do checklist">Responsável CI</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
@@ -117,7 +117,7 @@
                     <input type="date" id="data" name="data" required>
                 </div>
                 <div class="form-group modal-form__grid-full">
-                    <label for="competencias">Competências</label>
+                    <label for="competencias">Contratos de gestão / fontes</label>
                     <input type="text" id="competencias" name="competencias" required>
                 </div>
             </div>

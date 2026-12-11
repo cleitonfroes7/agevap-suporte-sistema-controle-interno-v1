@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
@@ -74,6 +74,10 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ProcessoService>();
 builder.Services.AddScoped<ChecklistService>();
 builder.Services.AddScoped<ChecklistPdfService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<RelatorioService>();
+builder.Services.AddScoped<RelatorioDocumentoService>();
+builder.Services.AddScoped<ExecutivoService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -87,6 +91,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.Events = new CookieAuthenticationEvents
         {
+            OnValidatePrincipal = UsuarioCookieValidator.ValidarAsync,
             OnRedirectToLogin = context =>
             {
                 if (context.Request.Path.StartsWithSegments("/api"))
@@ -248,6 +253,7 @@ using (var scope = app.Services.CreateScope())
     if (initOptions.RunCompatibilityPatches)
     {
         GarantirCompatibilidadeSchema(db, startupLogger, adminBootstrapOptions);
+        await CadastroProcessoAtualizacao.AplicarAsync(db);
     }
 
     var checklistService = scope.ServiceProvider.GetRequiredService<ChecklistService>();
@@ -360,6 +366,17 @@ LIMIT 1;");
         {
             db.Database.ExecuteSqlRaw("ALTER TABLE `processo` ADD COLUMN `gestor` VARCHAR(100) NULL;");
             logger.LogInformation("Schema compat: coluna processo.gestor criada.");
+        }
+
+        if (!ColunaExiste(db, "processo", "numero_siga"))
+        {
+            db.Database.ExecuteSqlRaw("ALTER TABLE `processo` ADD COLUMN `numero_siga` VARCHAR(200) NULL;");
+            logger.LogInformation("Schema compat: coluna processo.numero_siga criada.");
+        }
+
+        if (TabelaExiste(db, "item") && !ColunaExiste(db, "item", "apontamento_origem_id"))
+        {
+            db.Database.ExecuteSqlRaw("ALTER TABLE `item` ADD COLUMN `apontamento_origem_id` INT NULL, ADD INDEX `ix_item_apontamento_origem` (`apontamento_origem_id`), ADD CONSTRAINT `fk_item_apontamento_origem` FOREIGN KEY (`apontamento_origem_id`) REFERENCES `item` (`id`) ON DELETE RESTRICT;");
         }
 
         var processosParaNormalizar = db.Processos

@@ -15,6 +15,12 @@ namespace versaoCsharp.Services
             "Superintendência Regional AGEDOCE",
             "Superintendência Regional AGEGRANDE",
             "Superintendência Regional AGEGOIÁS",
+            "AGEDOCE - Gerência Técnica",
+            "AGEDOCE - Coordenação Técnica",
+            "AGEDOCE - Gerência de Apoio aos CBHs",
+            "AGEDOCE - Coordenação de Apoio aos CBHs",
+            "AGEDOCE - Gerência Administrativa",
+            "AGEDOCE - Coordenação Administrativa",
             "Gerência Administrativa",
             "Gerência Financeira",
             "Gerência de Comunicação",
@@ -163,7 +169,8 @@ namespace versaoCsharp.Services
                 [NormalizarChave("AGEDOCE")] = "Superintendência Regional AGEDOCE",
                 [NormalizarChave("AGEGRANDE")] = "Superintendência Regional AGEGRANDE",
                 [NormalizarChave("AGEGOIAS")] = "Superintendência Regional AGEGOIÁS",
-                [NormalizarChave("Planejamento e Ações Estratégicas")] = "Diretoria de Planejamento e Ações Estratégicas"
+                [NormalizarChave("Planejamento e Ações Estratégicas")] = "Diretoria de Planejamento e Ações Estratégicas",
+                [NormalizarChave("DIPLAE")] = "Diretoria de Planejamento e Ações Estratégicas"
             };
 
             foreach (var area in AreasOficiais)
@@ -187,7 +194,7 @@ namespace versaoCsharp.Services
                 "Superintendência Regional AGEDOCE" => ["AGEDOCE"],
                 "Superintendência Regional AGEGRANDE" => ["AGEGRANDE"],
                 "Superintendência Regional AGEGOIÁS" => ["AGEGOIAS"],
-                "Diretoria de Planejamento e Ações Estratégicas" => ["Planejamento e Ações Estratégicas"],
+                "Diretoria de Planejamento e Ações Estratégicas" => ["Planejamento e Ações Estratégicas", "DIPLAE"],
                 _ => [areaCanonica]
             };
         }

@@ -776,6 +776,30 @@ html {
     margin-top: 2px;
 }
 
+.dashboard-conf-v2 .metric-card__spark { margin-top: 8px; min-height: 58px; }
+.dashboard-conf-v2 .metric-card__spark--radial { min-height: 84px; }
+.dashboard-conf-v2 .dashboard-conf-followup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dashboard-conf-followup .dashboard-action-metric strong { font-size: 24px; color: var(--foreground); }
+.app-layout .metric-card__title { font-size: .75rem; }
+.app-layout .metric-card__value { font-size: 1.7rem; }
+.app-layout :is(.metric-card__meta,.metric-card__footer) { font-size: .85rem; }
+.app-layout .chart-panel__title { font-size: 1.05rem; }
+.app-layout .chart-panel__subtitle { font-size: .9rem; }
+.conf-chart-note { margin: 8px 0 0; color: var(--ink-dim); font: .85rem/1.5 var(--font-base); }
+.conf-category-layout { display: grid; grid-template-columns: minmax(175px,.85fr) minmax(0,1.15fr); gap: 12px; align-items: center; }
+.conf-category-list { min-width: 0; }
+.conf-category-list__header,.conf-category-legend__row { display: grid; grid-template-columns: minmax(0,1fr) 48px 65px; align-items: center; gap: 10px; }
+.conf-category-list__header { padding: 8px 4px; border-bottom: 1px solid var(--border); font: 600 .8rem/1.4 var(--font-mono); color: var(--ink-dim); }
+.conf-category-list__header > :not(:first-child) { text-align: right; }
+.conf-category-legend { max-height: 338px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
+.conf-category-legend__row { padding: 9px 4px; border-bottom: 1px solid var(--border); font: 1rem/1.35 var(--font-base); }
+.conf-category-legend__name { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.conf-category-legend__name i { width: 10px; height: 10px; border-radius: 2px; flex: 0 0 10px; }
+.conf-category-legend__row > strong,.conf-category-legend__share { text-align: right; font: 600 1rem/1.35 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--foreground); }
+.conf-category-legend__share { font-weight: 400; font-size: .9rem; }
+@media (max-width: 640px) { .conf-category-layout { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 900px) { .dashboard-conf-v2 .dashboard-conf-followup { grid-template-columns: minmax(0, 1fr); } }
+
 .metric-card__spark--bars {
     min-height: 46px;
 }

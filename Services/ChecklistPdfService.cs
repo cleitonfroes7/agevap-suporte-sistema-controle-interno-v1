@@ -49,7 +49,7 @@ namespace versaoCsharp.Services
             IReadOnlyList<ChecklistPdfItem> Itens);
 
         public sealed record ChecklistPdfElemento(int Id, string Nome, string DataElemento, string Nup);
-        public sealed record ChecklistPdfItem(int ElementoId, string Pergunta, string Analise, string? Justificativa);
+        public sealed record ChecklistPdfItem(int ElementoId, string Pergunta, string Analise, string? Justificativa, string? Categoria = null);
 
         public async Task<byte[]> GerarChecklistPdfAsync(
             ChecklistPdfRequest request,
@@ -102,7 +102,8 @@ namespace versaoCsharp.Services
                     item.ElementoId,
                     item.Pergunta,
                     Analise = NormalizarAnalise(item.Analise),
-                    item.Justificativa
+                    item.Justificativa,
+                    item.Categoria
                 })
                 .ToList();
 
@@ -139,6 +140,7 @@ namespace versaoCsharp.Services
                     <div class="nc-card">
                       <div class="nc-title">{{Html(nomeElemento)}}</div>
                       <div class="nc-just">{{apontamento}}</div>
+                      <div class="nc-just"><strong>Categoria:</strong> {{Html(item.Categoria ?? "Não informada")}}</div>
                     </div>
                     """;
                 }));

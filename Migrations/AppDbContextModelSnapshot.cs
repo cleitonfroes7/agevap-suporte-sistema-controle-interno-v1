@@ -195,6 +195,8 @@ namespace versaoCsharp.Migrations
                 b.HasIndex("Analise").HasDatabaseName("ix_item_analise");
                 b.HasIndex("Categoria").HasDatabaseName("ix_item_categoria");
                 b.HasIndex("ChecklistId").HasDatabaseName("ix_item_checklist_id");
+                b.Property<int?>("ApontamentoOrigemId").HasColumnType("int").HasColumnName("apontamento_origem_id");
+                b.HasIndex("ApontamentoOrigemId").HasDatabaseName("ix_item_apontamento_origem");
                 b.HasIndex("ElementoId").HasDatabaseName("ix_item_elemento_id");
                 b.ToTable("item");
             });
@@ -248,6 +250,11 @@ namespace versaoCsharp.Migrations
                 b.HasKey("Id");
                 b.HasIndex("Area").HasDatabaseName("ix_processo_area");
                 b.HasIndex("Modalidade").HasDatabaseName("ix_processo_modalidade");
+                b.Property<string>("NumeroSiga")
+                    .HasMaxLength(200)
+                    .HasColumnType("varchar(200)")
+                    .HasColumnName("numero_siga");
+
                 b.HasIndex("Numero").IsUnique().HasDatabaseName("ix_processo_numero");
                 b.ToTable("processo");
             });
@@ -353,6 +360,9 @@ namespace versaoCsharp.Migrations
                     .IsRequired();
 
                 b.Navigation("Checklist");
+                b.HasOne("versaoCsharp.Models.Item", "ApontamentoOrigem").WithMany()
+                    .HasForeignKey("ApontamentoOrigemId").OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_item_apontamento_origem");
+                b.Navigation("ApontamentoOrigem");
                 b.Navigation("Elemento");
             });
         }

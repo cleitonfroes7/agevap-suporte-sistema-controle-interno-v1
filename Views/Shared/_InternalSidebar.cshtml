@@ -15,10 +15,10 @@
 
     var logoPath = empresa switch
     {
-        "AGEDOCE" => "/static/logo_agedoce.png",
-        "AGEGRANDE" => "/static/logo_agegrande.png",
-        "AGEGOIAS" => "/static/logo_agegoias.png",
-        _ => "/static/logo_agevap.jpeg"
+        "AGEDOCE" => "/static/brand/logo-agedoce.svg",
+        "AGEGRANDE" => "/static/brand/logo-agegrande.png",
+        "AGEGOIAS" => "/static/brand/logo-agegoias.png",
+        _ => "/static/brand/logo-agevap.png"
     };
     var logoAlt = empresa switch
     {
@@ -30,14 +30,15 @@
 
     string NavClass(string key) => activeNav == key ? "sidebar__nav-link active" : "sidebar__nav-link";
 }
-<aside class="sidebar">
+<div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+<aside class="sidebar" id="workspaceSidebar" aria-label="Menu do Controle Interno">
     <div class="sidebar__topbar">
         <div class="sidebar__logo">
             <a href="https://www.agevap.org.br/" target="_blank" rel="noopener">
                 <img src="@logoPath" alt="@logoAlt">
             </a>
         </div>
-        <button type="button" class="sidebar__menu-button" id="sidebarToggle" aria-label="Alternar menu" aria-expanded="true">
+        <button type="button" class="sidebar__menu-button" id="sidebarToggle" aria-label="Recolher menu lateral" aria-controls="workspaceSidebar" aria-expanded="true">
             <i class="fas fa-chevron-left"></i>
         </button>
     </div>
@@ -46,13 +47,15 @@
             <span class="sidebar__brand-icon" aria-hidden="true">
                 <i class="fas fa-shield-halved"></i>
             </span>
-            <span class="sidebar__eyebrow">Controle Interno</span>
+            <span class="sidebar__eyebrow">CONTROLE INTERNO</span>
         </div>
     </div>
-    <nav class="sidebar__nav">
+    <nav class="sidebar__nav" aria-label="Navegação principal">
         @if (canViewFluxoArvore)
         {
-            <div class="sidebar__section-label">Operação</div>
+            <details class="sidebar__group" data-sidebar-group="operacao">
+            <summary title="Operação"><i class="fas fa-folder-open" aria-hidden="true"></i><span>Operação</span><i class="fas fa-chevron-down sidebar__group-chevron" aria-hidden="true"></i></summary>
+            <div class="sidebar__submenu">
             @if (canOperate)
             {
                 <a href="/TELA-LISTA-PROCESSO" class="@NavClass("processos")" title="Processos">
@@ -69,16 +72,13 @@
                 <i class="fas fa-code-branch"></i>
                 <span>Fluxo Árvore</span>
             </a>
-            @if (isAdmin)
-            {
-                <a href="/Organograma" class="@NavClass("organograma")" title="Organograma">
-                    <i class="fas fa-building-columns"></i>
-                    <span>Organograma</span>
-                </a>
-            }
+            </div>
+            </details>
         }
 
-        <div class="sidebar__section-label">Análise</div>
+        <details class="sidebar__group" data-sidebar-group="analise">
+        <summary title="Análise"><i class="fas fa-chart-line" aria-hidden="true"></i><span>Análise</span><i class="fas fa-chevron-down sidebar__group-chevron" aria-hidden="true"></i></summary>
+        <div class="sidebar__submenu">
         <a href="/DASHBOARD-CONF" class="@NavClass("dashboard-conf")" title="Dashboard Análise CI">
             <i class="fas fa-chart-line"></i>
             <span>Dashboard Análise CI</span>
@@ -87,17 +87,37 @@
             <i class="fas fa-chart-column"></i>
             <span>Dashboard Cronoanálise</span>
         </a>
+        <a href="/DASHBOARD-EXECUTIVO" class="@NavClass("dashboard-executivo")" title="Dashboard Executivo">
+            <i class="fas fa-diagram-project"></i>
+            <span>Dashboard Executivo</span>
+        </a>
+        <a href="/TELA-RELATORIO" class="@NavClass("relatorios")" title="Relatórios">
+            <i class="fas fa-file-lines"></i>
+            <span>Relatórios</span>
+        </a>
+        </div>
+        </details>
 
         @if (isAdmin)
         {
-            <div class="sidebar__section-label">Administração</div>
+            <details class="sidebar__group" data-sidebar-group="administracao">
+            <summary title="Administração"><i class="fas fa-user-shield" aria-hidden="true"></i><span>Administração</span><i class="fas fa-chevron-down sidebar__group-chevron" aria-hidden="true"></i></summary>
+            <div class="sidebar__submenu">
+            <a href="/Organograma" class="@NavClass("organograma")" title="Organograma">
+                <i class="fas fa-building-columns"></i>
+                <span>Organograma</span>
+            </a>
             <a href="/novo-usuario" class="@NavClass("usuarios")" title="Usuários">
                 <i class="fas fa-user-shield"></i>
                 <span>Usuários</span>
             </a>
+            </div>
+            </details>
         }
 
-        <div class="sidebar__section-label">Suporte</div>
+        <details class="sidebar__group" data-sidebar-group="suporte">
+        <summary title="Suporte"><i class="fas fa-circle-question" aria-hidden="true"></i><span>Suporte</span><i class="fas fa-chevron-down sidebar__group-chevron" aria-hidden="true"></i></summary>
+        <div class="sidebar__submenu">
         <a href="/meu-perfil" class="@NavClass("perfil")" title="Meu Perfil">
             <i class="fas fa-user-gear"></i>
             <span>Meu Perfil</span>
@@ -106,11 +126,38 @@
             <i class="fas fa-book-open"></i>
             <span>Guia do Usuário</span>
         </a>
+        </div>
+        </details>
         <a href="/logout" class="sidebar__nav-link" title="Sair" id="sidebarLogoutLink">
             <i class="fas fa-arrow-right-from-bracket"></i>
             <span>Sair</span>
         </a>
     </nav>
+    <div class="sidebar__appearance">
+        <label for="ciPalette">Tema visual</label>
+        <div class="sidebar__appearance-controls">
+            <select id="ciPalette" aria-label="Paleta de cores">
+                <option value="original">Original · Índigo</option>
+                <option value="oceano">Oceano · Azul e cobre</option>
+                <option value="floresta">Floresta · Verde e ocre</option>
+                <option value="ameixa">Ameixa · Violeta e dourado</option>
+                <option value="terracota">Terracota · Argila e petróleo</option>
+                <option value="ardosia">Ardósia · Azul e malva</option>
+                <option value="aurora">Aurora · Rosa e azul</option>
+                <option value="safira">Safira · Anil e âmbar</option>
+                <option value="oliva">Oliva · Verde e cerâmica</option>
+                <option value="lago">Lago · Turquesa e framboesa</option>
+                <option value="rubi">Rubi · Carmim e areia</option>
+                <option value="lavanda">Lavanda · Lilás e sálvia</option>
+                <option value="cerrado">Cerrado · Dourado e verde</option>
+                <option value="brisa">Brisa · Azul e coral</option>
+                <option value="cacau">Cacau · Castanho e menta</option>
+                <option value="boreal">Boreal · Esmeralda e violeta</option>
+            </select>
+            <button type="button" id="ciThemeToggle" aria-label="Ativar modo escuro" title="Ativar modo escuro"><i class="fas fa-moon" aria-hidden="true"></i></button>
+        </div>
+        <div class="sidebar__swatches" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
     <div class="sidebar-footer">
         <p>&copy; 2026 Controle Interno</p>
     </div>

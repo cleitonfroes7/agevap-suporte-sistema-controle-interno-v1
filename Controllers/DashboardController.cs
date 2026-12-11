@@ -252,6 +252,12 @@ namespace versaoCsharp.Controllers
                 var itensNaoConformes = await itensQuery.CountAsync(i => i.Analise == "nao_conforme");
                 var itensNaoSeAplica = await itensQuery.CountAsync(i => i.Analise == "nao_se_aplica");
                 var totalAvaliados = itensConformes + itensNaoConformes;
+                var checklistsAvaliados = await itensQuery.Where(i => i.Analise == "conforme" || i.Analise == "nao_conforme")
+                    .Select(i => i.ChecklistId).Distinct().CountAsync();
+                var checklistsNc = itensQuery.Where(i => i.Analise == "nao_conforme").Select(i => i.ChecklistId).Distinct();
+                var checklistsComNc = await checklistsNc.CountAsync();
+                var checklistsComConfirmacao = await _db.Checklists.AsNoTracking()
+                    .CountAsync(c => checklistsNc.Contains(c.Id) && c.AjustesConfirmados);
 
                 var taxa = totalAvaliados > 0 ? (double)itensConformes / totalAvaliados * 100.0 : 0.0;
 
@@ -262,7 +268,11 @@ namespace versaoCsharp.Controllers
                     total_avaliados = totalAvaliados,
                     conformes = itensConformes,
                     nao_conformes = itensNaoConformes,
-                    nao_se_aplica = itensNaoSeAplica
+                    nao_se_aplica = itensNaoSeAplica,
+                    checklists_avaliados = checklistsAvaliados,
+                    checklists_com_nc = checklistsComNc,
+                    checklists_com_confirmacao = checklistsComConfirmacao,
+                    checklists_sem_confirmacao = checklistsComNc - checklistsComConfirmacao
                 });
             }
             catch (Exception e)
@@ -398,6 +408,7 @@ namespace versaoCsharp.Controllers
                     .Select(c => new
                     {
                         c.ChecklistId,
+                        ProcessoId = c.Checklist != null ? c.Checklist.ProcessoId : 0,
                         c.Fase,
                         c.DataInicio,
                         c.DataFim,
@@ -443,6 +454,7 @@ namespace versaoCsharp.Controllers
                     .Select(g => new
                     {
                         ChecklistId = g.Key,
+                        ProcessoId = g.First().ProcessoId,
                         Inicio = g.Min(x => x.DataInicio),
                         Fim = g.Max(x => x.DataFim),
                         Area = g.Select(x => x.Area).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x))
@@ -451,6 +463,7 @@ namespace versaoCsharp.Controllers
                     .Select(x => new
                     {
                         x.ChecklistId,
+                        x.ProcessoId,
                         x.Inicio,
                         x.Fim,
                         x.Area,
@@ -460,7 +473,7 @@ namespace versaoCsharp.Controllers
                     .ToList();
 
                 var leadTimes = leadTimePorChecklist.Select(x => x.Duracao).ToList();
-                var totalProcessos = leadTimes.Count;
+                var totalProcessos = leadTimePorChecklist.Select(c => c.ProcessoId).Distinct().Count();
                 var leadTimeMedio = leadTimes.Count > 0 ? leadTimes.Average() : 0.0;
                 var leadTimeP50 = Percentile(leadTimes, 0.5);
                 var leadTimeP90 = Percentile(leadTimes, 0.9);
@@ -495,7 +508,8 @@ namespace versaoCsharp.Controllers
                             Mes = g.Key.Month,
                             Total = valores.Count,
                             LeadTimeMedio = valores.Count > 0 ? valores.Average() : 0.0,
-                            LeadTimeP90 = Percentile(valores, 0.9)
+                            LeadTimeP90 = Percentile(valores, 0.9),
+                            MaiorTempo = valores.Count > 0 ? valores.Max() : 0.0
                         };
                     })
                     .OrderBy(x => x.Ano)
@@ -505,6 +519,7 @@ namespace versaoCsharp.Controllers
                 return Json(new
                 {
                     total_processos = totalProcessos,
+                    total_checklists = leadTimes.Count,
                     lead_time_medio = Math.Round(leadTimeMedio, 2),
                     lead_time_p50 = Math.Round(leadTimeP50, 2),
                     lead_time_p90 = Math.Round(leadTimeP90, 2),
@@ -539,7 +554,8 @@ namespace versaoCsharp.Controllers
                         mes = $"{e.Ano}-{e.Mes:00}",
                         total = e.Total,
                         lead_time_medio = Math.Round(e.LeadTimeMedio, 2),
-                        lead_time_p90 = Math.Round(e.LeadTimeP90, 2)
+                        lead_time_p90 = Math.Round(e.LeadTimeP90, 2),
+                        maior_tempo = Math.Round(e.MaiorTempo, 2)
                     })
                 });
             }
@@ -587,7 +603,7 @@ namespace versaoCsharp.Controllers
 
         [HttpGet("/api/top-categorias-nao-conformidades")]
         [HttpGet("/api/top10-processos-nao-conformidades")]
-        public async Task<IActionResult> TopCategoriasNaoConformidades([FromQuery] int top = 10, [FromQuery] string? competencia = null, [FromQuery] string? area = null, [FromQuery] string? modalidade = null, [FromQuery] string? categoria = null, [FromQuery] DateTime? dataInicio = null, [FromQuery] DateTime? dataFim = null)
+        public async Task<IActionResult> TopCategoriasNaoConformidades([FromQuery] int top = 10, [FromQuery] string? competencia = null, [FromQuery] string? area = null, [FromQuery] string? modalidade = null, [FromQuery] string? categoria = null, [FromQuery] DateTime? dataInicio = null, [FromQuery] DateTime? dataFim = null, [FromQuery] bool todas = false)
         {
             try
             {
@@ -598,19 +614,19 @@ namespace versaoCsharp.Controllers
 
                 var totalNaoConformidades = await naoConformes.CountAsync();
 
-                var agregados = await naoConformes
+                var categoriasQuery = naoConformes
                     .GroupBy(i => string.IsNullOrWhiteSpace(i.Categoria) ? "Sem categoria" : i.Categoria!.Trim())
                     .Select(g => new
                     {
                         categoria = g.Key,
                         total_nao_conformidades = g.Count()
                     })
-                    .OrderByDescending(x => x.total_nao_conformidades)
-                    .Take(limite)
-                    .ToListAsync();
+                    .OrderByDescending(x => x.total_nao_conformidades);
+                var agregados = await (todas ? categoriasQuery : categoriasQuery.Take(limite)).ToListAsync();
 
                 var payload = agregados.Select(x => new
                 {
+                    total_nc_recorte = totalNaoConformidades,
                     categoria = string.IsNullOrWhiteSpace(x.categoria) ? "Sem categoria" : x.categoria.Trim(),
                     x.total_nao_conformidades,
                     percentual_total_nc = totalNaoConformidades > 0
@@ -667,10 +683,10 @@ namespace versaoCsharp.Controllers
 
             if (!string.IsNullOrWhiteSpace(competencia))
             {
-                var competenciaFiltro = competencia.Trim();
-                query = query.Where(c =>
-                    c.Competencia.Contains(competenciaFiltro) ||
-                    (c.Processo != null && c.Processo.Competencia.Contains(competenciaFiltro)));
+                var competenciaFiltro = "," + versaoCsharp.Services.ContratoGestaoCatalog.Normalizar(competencia) + ",";
+                query = query.Where(c => !string.IsNullOrEmpty(c.Competencia.Trim())
+                    ? ("," + c.Competencia.Replace(" ", "").Replace(";", ",").ToUpper() + ",").Contains(competenciaFiltro)
+                    : c.Processo != null && ("," + c.Processo.Competencia.Replace(" ", "").Replace(";", ",").ToUpper() + ",").Contains(competenciaFiltro));
             }
 
             if (!string.IsNullOrWhiteSpace(categoria))
@@ -710,11 +726,12 @@ namespace versaoCsharp.Controllers
 
             if (!string.IsNullOrWhiteSpace(competencia))
             {
-                var competenciaFiltro = competencia.Trim();
+                var competenciaFiltro = "," + versaoCsharp.Services.ContratoGestaoCatalog.Normalizar(competencia) + ",";
                 query = query.Where(i =>
                     i.Checklist != null &&
-                    (i.Checklist.Competencia.Contains(competenciaFiltro) ||
-                     (i.Checklist.Processo != null && i.Checklist.Processo.Competencia.Contains(competenciaFiltro))));
+                    (!string.IsNullOrEmpty(i.Checklist.Competencia.Trim())
+                        ? ("," + i.Checklist.Competencia.Replace(" ", "").Replace(";", ",").ToUpper() + ",").Contains(competenciaFiltro)
+                        : i.Checklist.Processo != null && ("," + i.Checklist.Processo.Competencia.Replace(" ", "").Replace(";", ",").ToUpper() + ",").Contains(competenciaFiltro)));
             }
 
             if (!string.IsNullOrWhiteSpace(categoria))
@@ -754,11 +771,12 @@ namespace versaoCsharp.Controllers
 
             if (!string.IsNullOrWhiteSpace(competencia))
             {
-                var competenciaFiltro = competencia.Trim();
+                var competenciaFiltro = "," + versaoCsharp.Services.ContratoGestaoCatalog.Normalizar(competencia) + ",";
                 query = query.Where(c =>
                     c.Checklist != null &&
-                    (c.Checklist.Competencia.Contains(competenciaFiltro) ||
-                     (c.Checklist.Processo != null && c.Checklist.Processo.Competencia.Contains(competenciaFiltro))));
+                    (!string.IsNullOrEmpty(c.Checklist.Competencia.Trim())
+                        ? ("," + c.Checklist.Competencia.Replace(" ", "").Replace(";", ",").ToUpper() + ",").Contains(competenciaFiltro)
+                        : c.Checklist.Processo != null && ("," + c.Checklist.Processo.Competencia.Replace(" ", "").Replace(";", ",").ToUpper() + ",").Contains(competenciaFiltro)));
             }
 
             if (!string.IsNullOrWhiteSpace(categoria))
@@ -915,17 +933,8 @@ namespace versaoCsharp.Controllers
 
         private static int? ResolverDuracaoCrono(int? duracao, DateTime? inicio, DateTime? fim)
         {
-            var duracaoCalculada = DataCronoValida(inicio) && DataCronoValida(fim)
-                ? CalcularDuracao(inicio, fim)
-                : null;
-
-            if (duracaoCalculada.HasValue && duracaoCalculada.Value >= 0 && duracaoCalculada.Value <= 3650)
-                return duracaoCalculada;
-
-            if (duracao.HasValue && duracao.Value >= 0 && duracao.Value <= 3650)
-                return duracao.Value;
-
-            return null;
+            var fase = versaoCsharp.Services.ExecutivoMetricas.Fase("Fase", inicio, fim, duracao);
+            return fase.Dias.HasValue ? (int)fase.Dias.Value : null;
         }
 
         private static double Percentile(IReadOnlyList<double> valores, double percentil)

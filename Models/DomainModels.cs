@@ -38,6 +38,7 @@ namespace versaoCsharp.Models
     {
         public int Id { get; set; }
         public string Numero { get; set; } = string.Empty;
+        public string? NumeroSiga { get; set; }
         public string Objeto { get; set; } = string.Empty;
         public string DataAbertura { get; set; } = string.Empty;
         public string Modalidade { get; set; } = string.Empty;
@@ -91,6 +92,8 @@ namespace versaoCsharp.Models
         public string? Analise { get; set; }
         public string? Categoria { get; set; }
         public string? Justificativa { get; set; }
+        public int? ApontamentoOrigemId { get; set; }
+        public Item? ApontamentoOrigem { get; set; }
 
         public Elemento? Elemento { get; set; }
         public Checklist? Checklist { get; set; }

@@ -18,11 +18,14 @@ namespace versaoCsharp.Services
 
         public async Task<Processo> CriarProcessoAsync(Dictionary<string, string?> dados)
         {
+            ValidarNumeroSigad(dados.GetValueOrDefault("numero"));
+            ValidarNumeroSiga(dados.GetValueOrDefault("numero_siga"));
             var areaNormalizada = AreaOrganogramaCatalog.NormalizarArea(dados.GetValueOrDefault("area"));
 
             var processo = new Processo
             {
-                Numero = dados.GetValueOrDefault("numero") ?? string.Empty,
+                Numero = dados.GetValueOrDefault("numero")?.Trim() ?? string.Empty,
+                NumeroSiga = dados.GetValueOrDefault("numero_siga")?.Trim(),
                 Objeto = dados.GetValueOrDefault("objeto") ?? string.Empty,
                 DataAbertura = dados.GetValueOrDefault("data_abertura") ?? string.Empty,
                 Modalidade = dados.GetValueOrDefault("modalidade") ?? string.Empty,
@@ -79,6 +82,9 @@ namespace versaoCsharp.Services
 
             if (dados.TryGetValue("numero", out var novoNumero) && !string.IsNullOrWhiteSpace(novoNumero))
             {
+                novoNumero = novoNumero.Trim();
+                dados["numero"] = novoNumero;
+                if (novoNumero != processo.Numero) ValidarNumeroSigad(novoNumero);
                 var duplicado = await _db.Processos.AnyAsync(p => p.Numero == novoNumero && p.Id != id);
                 if (duplicado)
                 {
@@ -92,6 +98,12 @@ namespace versaoCsharp.Services
                     setter(val);
             }
 
+            if (dados.TryGetValue("numero_siga", out var siga) && siga != null)
+            {
+                ValidarNumeroSiga(siga);
+                processo.NumeroSiga = string.IsNullOrWhiteSpace(siga) ? null : siga.Trim();
+            }
+
             SetIfPresent("numero", v => processo.Numero = v!);
             SetIfPresent("objeto", v => processo.Objeto = v!);
             SetIfPresent("data_abertura", v => processo.DataAbertura = v!);
@@ -99,7 +111,7 @@ namespace versaoCsharp.Services
             SetIfPresent("competencia", v => processo.Competencia = v!);
             SetIfPresent("gestor", v => processo.Gestor = v);
 
-            if (dados.ContainsKey("area"))
+            if (dados.GetValueOrDefault("area") != null)
             {
                 var areaNormalizada = AreaOrganogramaCatalog.NormalizarArea(dados.GetValueOrDefault("area"));
                 if (string.IsNullOrWhiteSpace(areaNormalizada) || !AreaOrganogramaCatalog.EhAreaOficial(areaNormalizada))
@@ -112,6 +124,18 @@ namespace versaoCsharp.Services
 
             await _db.SaveChangesAsync();
             return processo;
+        }
+
+        public static void ValidarNumeroSigad(string? numero)
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(numero?.Trim() ?? "", @"^[0-9]{5}\.[0-9]{6}/[0-9]{4}$"))
+                throw new InvalidOperationException("Informe o número SIGAD no formato 00000.000000/0000.");
+        }
+
+        private static void ValidarNumeroSiga(string? numero)
+        {
+            if (numero?.Trim().Length > 200)
+                throw new InvalidOperationException("O número SIGA deve ter no máximo 200 caracteres.");
         }
 
         public async Task DeletarProcessoAsync(int id)

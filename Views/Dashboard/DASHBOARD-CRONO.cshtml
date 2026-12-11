@@ -1,7 +1,7 @@
 ﻿@{
     Layout = "~/Views/Shared/_InternalLayout.cshtml";
     ViewData["Title"] = "Dashboard Cronoanálise";
-    ViewData["PageDescription"] = "Análise temporal, desempenho dos processos e composição das fases.";
+    ViewData["PageDescription"] = "Janelas de tempo dos checklists e duração registrada por fase.";
     ViewData["ActiveNav"] = "dashboard-crono";
 }
 
@@ -28,17 +28,7 @@
 }
 
 <section class="dashboard-shell dashboard-crono">
-    <header class="page-header">
-        <div>
-            <h1 class="page-header__title">Dashboard Cronoanálise</h1>
-            <p class="page-header__subtitle">Análise temporal, desempenho dos processos e composição das fases.</p>
-            <div class="page-header__meta">
-                <span class="stat-badge">Lead time</span>
-                <span class="stat-badge">Leitura executiva</span>
-                <span class="stat-badge stat-badge--warning">Gargalos prioritários</span>
-            </div>
-        </div>
-    </header>
+
 
     <nav class="dashboard-section-nav" aria-label="Navegação do dashboard" role="tablist">
         <button type="button" class="dashboard-section-nav__link is-active" data-dashboard-tab="bloco-crono-resumo" role="tab" aria-selected="true">Resumo Executivo</button>
@@ -49,7 +39,7 @@
         <div class="content-card__header">
             <div>
                 <h2 class="content-card__title">Filtros analíticos</h2>
-                <p class="content-card__subtitle">Cruze tempo, gargalos e volume por competência, área e modalidade.</p>
+                <p class="content-card__subtitle">Filtre as medições por contrato de gestão, área e modalidade.</p>
             </div>
         </div>
         <div class="content-card__body">
@@ -89,12 +79,7 @@
 
 
     <section class="dashboard-block is-active" id="bloco-crono-resumo" data-dashboard-panel="bloco-crono-resumo" role="tabpanel">
-        <header class="dashboard-block__header">
-            <div>
-                <h2 class="dashboard-block__title">Resumo Executivo</h2>
-                <p class="dashboard-block__subtitle">Leitura rápida do período, comportamento do lead time e sinais mais relevantes da operação.</p>
-            </div>
-        </header>
+
 
         <section class="content-card">
             <div class="content-card__header">
@@ -107,59 +92,28 @@
                 <section class="dashboard-overview-grid">
                     <div class="dashboard-metrics dashboard-metrics--reference">
                         <article class="metric-card">
-                            <span class="metric-card__title">Processos analisados</span>
+                            <span class="metric-card__title">Checklists com tempo</span>
                             <span class="metric-card__value" id="totalProcessos">Carregando...</span>
                             <span class="metric-card__meta">Base consolidada do período filtrado</span>
                         </article>
                         <article class="metric-card">
-                            <span class="metric-card__title">Tempo médio de processo</span>
+                            <span class="metric-card__title">Janela média registrada</span>
                             <span class="metric-card__value" id="leadTimeMedio">Carregando...</span>
-                            <span class="metric-card__meta">Ritmo médio da operação</span>
+                            <span class="metric-card__meta">Do primeiro início ao último fim válido</span>
                         </article>
                         <article class="metric-card metric-card--warning-soft">
-                            <span class="metric-card__title">Tempo alto de processo (P90)</span>
+                            <span class="metric-card__title">Janela registrada (P90)</span>
                             <span class="metric-card__value" id="leadTimeP90">Carregando...</span>
-                            <span class="metric-card__meta">Casos mais lentos do conjunto</span>
+                            <span class="metric-card__meta">90% das medições ficam até este valor</span>
                         </article>
                         <article class="metric-card metric-card--danger-soft">
-                            <span class="metric-card__title">Fase gargalo (P90)</span>
+                            <span class="metric-card__title">Fase com maior P90</span>
                             <span class="metric-card__value" id="faseGargalo">Carregando...</span>
                             <span class="metric-card__meta">Etapa com maior pressão de tempo</span>
                         </article>
                     </div>
 
-                    <aside class="dashboard-insights-card">
-                        <div class="dashboard-insights-card__header">
-                            <h2>Leitura executiva</h2>
-                        </div>
-                        <div class="dashboard-insights-card__body">
-                            <div class="dashboard-insight-item dashboard-insight-item--accent">
-                                <span class="dashboard-insight-item__dot"></span>
-                                <div>
-                                    <strong>Lead time médio</strong>
-                                    <p>Mostra o comportamento normal da operação no período selecionado.</p>
-                                </div>
-                            </div>
-                            <div class="dashboard-insight-item dashboard-insight-item--warning">
-                                <span class="dashboard-insight-item__dot"></span>
-                                <div>
-                                    <strong>P90 de tempo</strong>
-                                    <p>Expõe os processos mais lentos e ajuda a localizar atrasos relevantes.</p>
-                                </div>
-                            </div>
-                            <div class="dashboard-insight-item dashboard-insight-item--danger">
-                                <span class="dashboard-insight-item__dot"></span>
-                                <div>
-                                    <strong>Fase gargalo</strong>
-                                    <p>Aponta onde priorizar análise e ação corretiva.</p>
-                                </div>
-                            </div>
-                            <div class="dashboard-insight-link">
-                                <span>Leitura rápida</span>
-                                <small>Se a média cair e o P90 subir, poucos processos estão travando muito.</small>
-                            </div>
-                        </div>
-                    </aside>
+
                 </section>
             </div>
         </section>
@@ -177,7 +131,7 @@
                         <div class="chart-panel__header chart-panel__header--light">
                             <div>
                                 <h3 class="chart-panel__title">Evolução do tempo do processo</h3>
-                                <p class="chart-panel__subtitle">Lead time total e leitura mensal do comportamento dos processos.</p>
+                                <p class="chart-panel__subtitle">Janela entre os marcos válidos dos checklists, agrupada por mês.</p>
                             </div>
                         </div>
                         <div class="chart-panel__body">
@@ -199,7 +153,7 @@
                         <div class="chart-panel__header chart-panel__header--light">
                             <div>
                                 <h3 class="chart-panel__title">Tempo alto por fase (P90)</h3>
-                                <p class="chart-panel__subtitle">Fases com maior concentração de atrasos extremos.</p>
+                                <p class="chart-panel__subtitle">Compare o P90 com a mediana e a quantidade de medições.</p>
                             </div>
                         </div>
                         <div class="chart-panel__body">
@@ -212,12 +166,7 @@
     </section>
 
     <section class="dashboard-block" id="bloco-crono-diagnostico" data-dashboard-panel="bloco-crono-diagnostico" role="tabpanel" hidden>
-        <header class="dashboard-block__header">
-            <div>
-                <h2 class="dashboard-block__title">Diagnóstico de Gargalos</h2>
-                <p class="dashboard-block__subtitle">Camada analítica para localizar pressão por fase, composição do tempo e impacto do volume mensal.</p>
-            </div>
-        </header>
+
 
         <section class="content-card">
             <div class="content-card__header">
@@ -242,7 +191,7 @@
                     <article class="chart-panel">
                         <div class="chart-panel__header chart-panel__header--light">
                             <div>
-                                <h3 class="chart-panel__title">Volume de processos por mês</h3>
+                                <h3 class="chart-panel__title">Checklists com tempo por mês</h3>
                                 <p class="chart-panel__subtitle">Ajuda a relacionar carga mensal e variação do tempo.</p>
                             </div>
                         </div>
@@ -750,17 +699,17 @@
 
             const data = await response.json();
             if (requestId !== cronoRequestId) return;
-            const totalProcessos = typeof data.total_processos === 'number' && !isNaN(data.total_processos) ? data.total_processos : 0;
+            const totalProcessos = typeof data.total_checklists === 'number' && !isNaN(data.total_checklists) ? data.total_checklists : 0;
             const leadTimeMedio = typeof data.lead_time_medio === 'number' && !isNaN(data.lead_time_medio) ? Math.round(data.lead_time_medio) : 0;
             const leadTimeP90 = typeof data.lead_time_p90 === 'number' && !isNaN(data.lead_time_p90) ? Math.round(data.lead_time_p90) : 0;
             const maiorTempoRegistrado = typeof data.maior_tempo_registrado === 'number' && !isNaN(data.maior_tempo_registrado) ? Math.round(data.maior_tempo_registrado) : 0;
 
             document.getElementById('totalProcessos').textContent = totalProcessos.toString();
-            document.getElementById('leadTimeMedio').textContent = `${leadTimeMedio} dias`;
-            document.getElementById('leadTimeP90').textContent = `${leadTimeP90} dias`;
+            document.getElementById('leadTimeMedio').textContent = totalProcessos ? `${leadTimeMedio} dias` : '—';
+            document.getElementById('leadTimeP90').textContent = totalProcessos ? `${leadTimeP90} dias` : '—';
             document.getElementById('faseGargalo').textContent = data.fase_gargalo ? limparNomeFase(data.fase_gargalo) : 'N/A';
             const maiorTempoEl = document.getElementById('maiorTempoRegistrado');
-            if (maiorTempoEl) maiorTempoEl.textContent = `${maiorTempoRegistrado} dias`;
+            if (maiorTempoEl) maiorTempoEl.textContent = totalProcessos ? `${maiorTempoRegistrado} dias` : '—';
 
             if (Array.isArray(data.tempo_por_fase) && data.tempo_por_fase.length > 0) {
                 carregarGraficoTempoMedioFase(data.tempo_por_fase);
@@ -774,15 +723,24 @@
             renderCronoInsightStrip(data, totalProcessos, leadTimeMedio, leadTimeP90, maiorTempoRegistrado);
             renderTempoPorArea(data.tempo_por_area || []);
             renderCronoResumoDesempenho(data, leadTimeMedio, leadTimeP90, maiorTempoRegistrado);
+            const series = Array.isArray(data.evolucao) ? data.evolucao : [];
+            const p = palette();
+            renderCronoSpark('sparkProcessos', series.map(m => m.total), p.blue);
+            renderCronoSpark('sparkLead', series.map(m => m.lead_time_medio), p.blue);
+            renderCronoSpark('sparkP90', series.map(m => m.lead_time_p90), p.orange);
+            renderCronoSpark('sparkMaximo', series.map(m => m.maior_tempo), p.orange);
+            if (document.getElementById('sparkGargalo')) document.getElementById('sparkGargalo').hidden = true;
+            if (!(data.tempo_por_fase || []).length && !series.length) clearCronoCharts('Sem dados para este recorte.');
         } catch (error) {
             if (requestId !== cronoRequestId) return;
             console.error('Erro ao carregar dados do dashboard:', error);
-            document.getElementById('totalProcessos').textContent = '0';
-            document.getElementById('leadTimeMedio').textContent = '0 dias';
-            document.getElementById('leadTimeP90').textContent = '0 dias';
+            document.getElementById('totalProcessos').textContent = '—';
+            document.getElementById('leadTimeMedio').textContent = '—';
+            document.getElementById('leadTimeP90').textContent = '—';
             document.getElementById('faseGargalo').textContent = 'N/A';
             const maiorTempoEl = document.getElementById('maiorTempoRegistrado');
-            if (maiorTempoEl) maiorTempoEl.textContent = '0 dias';
+            if (maiorTempoEl) maiorTempoEl.textContent = '—';
+            clearCronoCharts('Dados indisponíveis. Tente novamente.');
         }
     }
 
@@ -790,17 +748,21 @@
         const el = document.getElementById(id);
         if (el) el.textContent = value;
     }
+    function clearCronoCharts(message) {
+        const containers = new Set([...document.querySelectorAll('.apexcharts-canvas')].map(c => c.parentElement));
+        containers.forEach(target => { destroyChart(target); target.textContent = message; });
+    }
 
     function renderCronoInsightStrip(data, totalProcessos, leadTimeMedio, leadTimeP90, maiorTempoRegistrado) {
         setCronoText('cronoInsightP90Titulo', `P90 em ${leadTimeP90} dias`);
-        setCronoText('cronoInsightP90Texto', `10% dos processos levam mais de ${leadTimeP90} dias para concluir.`);
+        setCronoText('cronoInsightP90Texto', `P90 da janela registrada nos checklists: ${leadTimeP90} dias; não comprova a conclusão do processo.`);
         setCronoText('cronoInsightMediaTitulo', `Média atual: ${leadTimeMedio} dias`);
-        setCronoText('cronoInsightMediaTexto', `${totalProcessos} processos compõem a leitura média do recorte atual.`);
+        setCronoText('cronoInsightMediaTexto', `${totalProcessos} checklists com datas válidas compõem a média do recorte.`);
         setCronoText('cronoInsightFaseTitulo', data.fase_gargalo ? limparNomeFase(data.fase_gargalo) : 'Sem fase crítica');
         setCronoText('cronoInsightFaseTexto', data.fase_gargalo ? 'Essa fase concentra o maior impacto no tempo extremo (P90).' : 'Não foi possível identificar gargalo no período.');
         const ultimoVolume = Array.isArray(data.evolucao) && data.evolucao.length ? (data.evolucao[data.evolucao.length - 1]?.total || 0) : 0;
         setCronoText('cronoInsightVolumeTitulo', `Maior tempo: ${maiorTempoRegistrado} dias`);
-        setCronoText('cronoInsightVolumeTexto', `${ultimoVolume} processos concluídos no último mês visível da série.`);
+        setCronoText('cronoInsightVolumeTexto', `${ultimoVolume} checklists com último marco no mês final da série.`);
     }
 
     function renderTempoPorArea(dados) {
@@ -830,27 +792,27 @@
     function renderCronoResumoDesempenho(data, leadTimeMedio, leadTimeP90, maiorTempoRegistrado) {
         const container = document.getElementById('cronoResumoDesempenho');
         if (!container) return;
-        const processos = typeof data.total_processos === 'number' ? data.total_processos : 0;
+        const processos = typeof data.total_checklists === 'number' ? data.total_checklists : 0;
         const fase = data.fase_gargalo ? limparNomeFase(data.fase_gargalo) : 'N/A';
         container.innerHTML = `
             <div class="dashboard-summary-row">
-                <div><strong>Tempo médio do processo</strong><span>Leitura base do período atual</span></div>
-                <div class="dashboard-summary-row__value">${leadTimeMedio} dias</div>
+                <div><strong>Janela média registrada</strong><span>Intervalo entre os marcos válidos</span></div>
+                <div class="dashboard-summary-row__value">${processos ? `${leadTimeMedio} dias` : '—'}</div>
             </div>
             <div class="dashboard-summary-row">
-                <div><strong>Tempo médio P90</strong><span>Faixa dos processos mais lentos</span></div>
-                <div class="dashboard-summary-row__value">${leadTimeP90} dias</div>
+                <div><strong>Janela registrada (P90)</strong><span>90% das medições ficam até este valor</span></div>
+                <div class="dashboard-summary-row__value">${processos ? `${leadTimeP90} dias` : '—'}</div>
             </div>
             <div class="dashboard-summary-row">
-                <div><strong>Processos concluídos</strong><span>Total considerado no cálculo</span></div>
+                <div><strong>Checklists com tempo</strong><span>Base de datas válidas, independente da conclusão</span></div>
                 <div class="dashboard-summary-row__value">${processos}</div>
             </div>
             <div class="dashboard-summary-row">
                 <div><strong>Maior tempo registrado</strong><span>Pico extremo do recorte</span></div>
-                <div class="dashboard-summary-row__value">${maiorTempoRegistrado} dias</div>
+                <div class="dashboard-summary-row__value">${processos ? `${maiorTempoRegistrado} dias` : '—'}</div>
             </div>
             <div class="dashboard-summary-row">
-                <div><strong>Fase gargalo (P90)</strong><span>Principal etapa a ser atacada</span></div>
+                <div><strong>Fase com maior P90</strong><span>Compare a base e o contexto antes de priorizar</span></div>
                 <div class="dashboard-summary-row__value">${fase}</div>
             </div>
         `;
@@ -1016,8 +978,8 @@
             const options = {
                 chart: { type: 'line', height: 276, toolbar: { show: false }, zoom: { enabled: false } },
                 series: [
-                    { name: 'Lead time médio', data: dados.map(item => Math.round(item.lead_time_medio)) },
-                    { name: 'Lead time P90', data: dados.map(item => Math.round(item.lead_time_p90)) }
+                    { name: 'Janela média', data: dados.map(item => Math.round(item.lead_time_medio)) },
+                    { name: 'Janela P90', data: dados.map(item => Math.round(item.lead_time_p90)) }
                 ],
                 xaxis: { categories: dados.map(item => item.mes) },
                 stroke: { curve: 'smooth', width: 5 },
@@ -1046,7 +1008,7 @@
         const cores = gerarCores(evolucao.length);
         const options = {
             chart: { type: 'bar', height: 248, toolbar: { show: false } },
-            series: [{ name: 'Processos concluídos', data: evolucao.map(item => item.total) }],
+            series: [{ name: 'Checklists com tempo', data: evolucao.map(item => item.total) }],
             xaxis: { categories: evolucao.map(item => item.mes), labels: { style: { fontSize: '13px' } } },
             plotOptions: { bar: { columnWidth: '55%', distributed: true, borderRadius: 6 } },
             colors: cores,
@@ -1176,8 +1138,8 @@
             renderApexChart(chartDiv, {
                 chart: { type: 'line', height: 276, toolbar: { show: false }, zoom: { enabled: false } },
                 series: [
-                    { name: 'Lead time médio', data: dados.map(item => Math.round(item.lead_time_medio)) },
-                    { name: 'Lead time P90', data: dados.map(item => Math.round(item.lead_time_p90)) }
+                    { name: 'Janela média', data: dados.map(item => Math.round(item.lead_time_medio)) },
+                    { name: 'Janela P90', data: dados.map(item => Math.round(item.lead_time_p90)) }
                 ],
                 xaxis: {
                     categories: dados.map(item => formatarMesGrafico(item.mes)),
@@ -1221,7 +1183,7 @@
 
         renderApexChart(chartDiv, {
             chart: { type: 'bar', height: 248, toolbar: { show: false } },
-            series: [{ name: 'Processos concluídos', data: evolucao.map(item => item.total) }],
+            series: [{ name: 'Checklists com tempo', data: evolucao.map(item => item.total) }],
             xaxis: {
                 categories: evolucao.map(item => formatarMesGrafico(item.mes)),
                 labels: { style: { fontSize: '13px', colors: p.text } }
@@ -1351,11 +1313,6 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         const p = palette();
-        renderCronoSpark('sparkProcessos', [12, 15, 18, 17, 21, 24, 22], p.blue);
-        renderCronoSpark('sparkLead', [34, 31, 29, 30, 27, 24, 22], p.blue);
-        renderCronoSpark('sparkP90', [45, 52, 48, 60, 56, 50, 47], p.orange);
-        renderCronoSpark('sparkGargalo', [20, 24, 21, 29, 27, 23, 19], p.violet || p.blue);
-        renderCronoSpark('sparkMaximo', [52, 58, 55, 67, 63, 61, 59], p.orange);
 
         const navLinks = Array.from(document.querySelectorAll('[data-dashboard-tab]'));
         const panels = Array.from(document.querySelectorAll('[data-dashboard-panel]'));

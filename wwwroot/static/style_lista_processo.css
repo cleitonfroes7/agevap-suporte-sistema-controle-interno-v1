@@ -605,13 +605,8 @@
     color: var(--success-color);
 }
 /* Ajustes de largura para colunas da listagem */
-.content-table th:nth-child(5),
-.content-table td:nth-child(5) {
-    width: 150px;
-}
-
-.content-table th:nth-child(8),
-.content-table td:nth-child(8) {
+#tabelaProcessos th:last-child,
+#tabelaProcessos td:last-child {
     width: 150px;
     white-space: nowrap;
     overflow: visible;
@@ -629,11 +624,11 @@
 #tabelaProcessos,
 #tabelaProcessos tbody,
 #tabelaProcessos tr,
-#tabelaProcessos td:nth-child(8) {
+#tabelaProcessos td:last-child {
     position: relative;
 }
 
-#tabelaProcessos td:nth-child(8) {
+#tabelaProcessos td:last-child {
     z-index: 6;
 }
 

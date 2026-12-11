@@ -1,4 +1,4 @@
-@{
+﻿@{
     Layout = "~/Views/Shared/_InternalLayout.cshtml";
     ViewData["Title"] = "Guia do Usuário";
     ViewData["ActiveNav"] = "guia";
@@ -463,17 +463,11 @@
     <header class="guide-hero">
         <div class="guide-hero__content">
             <div>
-                <h1 class="guide-hero__title">Guia do Usuário</h1>
+                <h2 class="guide-hero__title">Ajuda por módulo</h2>
                 <p class="guide-hero__text">
-                    Este guia foi reorganizado para refletir o sistema como ele está hoje. Aqui você encontra o que cada módulo faz,
-                    em que ordem usar, quais pontos exigem mais atenção e como interpretar as leituras visuais do portal.
+                    Consulte os módulos, as regras de acesso e os critérios de leitura dos indicadores.
                 </p>
-                <div class="guide-pill-row">
-                    <span class="guide-pill"><i class="fas fa-compass"></i> Navegação orientada</span>
-                    <span class="guide-pill"><i class="fas fa-list-check"></i> Fluxos de operação</span>
-                    <span class="guide-pill"><i class="fas fa-chart-line"></i> Leitura gerencial</span>
-                    <span class="guide-pill"><i class="fas fa-shield-halved"></i> Boas práticas</span>
-                </div>
+
                 <div class="guide-chip-row">
                     <a class="guide-chip" href="#modulo-processos">Processos</a>
                     <a class="guide-chip" href="#modulo-checklists">Checklists</a>
@@ -486,13 +480,7 @@
                 </div>
             </div>
 
-            <aside class="guide-hero__aside">
-                <div class="guide-callout">
-                    <div class="guide-callout__eyebrow"><i class="fas fa-route"></i> Ordem recomendada</div>
-                    <h2>Comece pela base</h2>
-                    <p>Use primeiro <strong>Processos</strong>, depois <strong>Checklists</strong> e só então consulte os <strong>Dashboards</strong>. Assim a leitura analítica reflete dados consistentes.</p>
-                </div>
-            </aside>
+
         </div>
     </header>
 
@@ -512,12 +500,12 @@
             <article class="guide-quick-card guide-quick-card--amber">
                 <span class="guide-quick-card__label">Entender estrutura</span>
                 <span class="guide-quick-card__value">Organograma e Fluxo Árvore</span>
-                <span class="guide-quick-card__text">Apoiam a leitura institucional e a visão macro das relações, sem substituir o dado operacional.</span>
+                <span class="guide-quick-card__text">O Fluxo Árvore fica em Operação. O Organograma fica em Administração e é exclusivo do administrador.</span>
             </article>
             <article class="guide-quick-card guide-quick-card--violet">
                 <span class="guide-quick-card__label">Acompanhar indicadores</span>
                 <span class="guide-quick-card__value">Dashboards</span>
-                <span class="guide-quick-card__text">Mostram tendências, não conformidades, recorrência, prazos, P90 e gargalos por recorte.</span>
+                <span class="guide-quick-card__text">Mostram conformidade, categorias de erro, volume e tempo por fase, com filtros de análise.</span>
             </article>
         </div>
     </section>
@@ -598,7 +586,7 @@
                 <details class="guide-accordion">
                     <summary>Como isso aparece nos dashboards</summary>
                     <div class="guide-accordion__content">
-                        <p>As respostas do checklist formam a base das taxas de conformidade, das categorias críticas, da recorrência e da leitura de gargalos. Um checklist incompleto ou classificado de forma inconsistente distorce o retrato gerencial.</p>
+                        <p>As respostas formam a base das taxas e categorias de NC. Considere a situação do checklist ao comparar avaliações: respostas parciais não representam uma análise concluída.</p>
                         <div class="guide-note guide-note--success"><strong>Dica:</strong> se um resultado parecer estranho no dashboard, valide primeiro o checklist e só depois interprete o indicador.</div>
                     </div>
                 </details>
@@ -638,12 +626,12 @@
         <article class="guide-module guide-module--organograma" id="modulo-organograma">
             <div class="guide-module__header">
                 <div>
-                    <div class="guide-module__eyebrow"><i class="fas fa-building-columns"></i> Estrutura institucional</div>
+                    <div class="guide-module__eyebrow"><i class="fas fa-building-columns"></i> Administração</div>
                     <h2 class="guide-module__title">Organograma</h2>
                 </div>
             </div>
             <div class="guide-module__body">
-                <p class="guide-module__intro">O organograma mostra a estrutura institucional de forma interativa. A navegação inicial começa pela camada superior de governança, ajudando a leitura correta das relações entre conselhos, presidência, diretorias, superintendências e gerências.</p>
+                <p class="guide-module__intro">Disponível em <strong>Administração → Organograma</strong>, exclusivamente para administradores. Tanto a consulta quanto a manutenção de colaboradores exigem esse perfil, inclusive pelo endereço direto ou pela API. A navegação mostra as relações entre conselhos, presidência, diretorias, superintendências e gerências.</p>
                 <div class="guide-module__grid">
                     <section class="guide-panel">
                         <h3>Como interpretar as cores</h3>
@@ -676,7 +664,7 @@
                 </div>
             </div>
             <div class="guide-module__body">
-                <p class="guide-module__intro">Este dashboard foi desenhado para leitura executiva e diagnóstica das não conformidades. Ele cruza área, modalidade e período para mostrar volume, taxa, recorrência e prioridades do momento.</p>
+                <p class="guide-module__intro">Filtre área, modalidade e período para comparar quantidade, taxa de conformidade e categorias de apontamentos.</p>
                 <div class="guide-module__grid">
                     <section class="guide-panel">
                         <h3>Resumo Executivo</h3>
@@ -688,20 +676,18 @@
                         </ul>
                     </section>
                     <section class="guide-panel">
-                        <h3>Diagnóstico e Ações</h3>
+                        <h3>Categorias de NC</h3>
                         <ul class="guide-list">
-                            <li>Categoria crítica do período.</li>
-                            <li>Recorrência das principais causas.</li>
-                            <li>Prioridades com faixas visuais por severidade.</li>
-                            <li>Indicadores sintéticos de ações abertas, concluídas e eficácia estimada.</li>
+                            <li>Quantidade de NC por categoria.</li>
+                            <li>Participação de cada categoria no total.</li>
+                            <li>Detalhes em tabela para conferir as quantidades.</li>
                         </ul>
                     </section>
                 </div>
                 <details class="guide-accordion">
-                    <summary>Como ler setas, cores e prioridades</summary>
+                    <summary>Como interpretar as categorias</summary>
                     <div class="guide-accordion__content">
-                        <p>Na lista de prioridades, a seta indica intensidade relativa do percentual: <strong>↑</strong> para peso alto, <strong>→</strong> para faixa intermediária e <strong>↓</strong> para menor participação. As cores ajudam a diferenciar criticidade.</p>
-                        <div class="guide-note guide-note--info"><strong>Leitura correta:</strong> o dashboard aponta concentração e tendência. Ele não substitui a investigação do processo ou checklist de origem.</div>
+                        <p>A frequência mostra onde os apontamentos se concentram. Ela não mede gravidade nem comprova reincidência da mesma pergunta ou eficácia de ações.</p>
                     </div>
                 </details>
             </div>
@@ -720,8 +706,8 @@
                     <section class="guide-panel">
                         <h3>O que observar primeiro</h3>
                         <ol class="guide-steps">
-                            <li>Quantidade de processos analisados no recorte.</li>
-                            <li>Lead time médio.</li>
+                            <li>Quantidade de checklists com datas válidas.</li>
+                            <li>Janela média entre os marcos registrados.</li>
                             <li>P90 de tempo.</li>
                             <li>Fase gargalo e maior tempo registrado.</li>
                         </ol>
@@ -729,8 +715,8 @@
                     <section class="guide-panel">
                         <h3>Leitura prática</h3>
                         <ul class="guide-list">
-                            <li>Se a média cai e o P90 sobe, poucos casos estão puxando o atraso.</li>
-                            <li>Se média e P90 sobem juntos, o problema tende a ser mais espalhado.</li>
+                            <li>Compare média e P90 com o número de medições e o contexto do recorte.</li>
+                            <li>Um tempo alto pede investigação; o painel não define atraso sem prazo de referência.</li>
                             <li>O recorte por área ajuda a localizar concentração operacional.</li>
                         </ul>
                     </section>

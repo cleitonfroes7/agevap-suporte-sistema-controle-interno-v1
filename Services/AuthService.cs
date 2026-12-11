@@ -26,6 +26,7 @@ namespace versaoCsharp.Services
                 return null;
 
             var usuario = await _db.Usuarios
+                .AsTracking()
                 .FirstOrDefaultAsync(u => u.Email == emailOuLogin || u.Login == emailOuLogin);
 
             if (usuario == null || !usuario.Ativo)
@@ -105,7 +106,7 @@ namespace versaoCsharp.Services
 
         public async Task<Usuario> AtualizarUsuarioAsync(int id, Dictionary<string, string?> dados)
         {
-            var usuario = await _db.Usuarios.FindAsync(id)
+            var usuario = await _db.Usuarios.AsTracking().FirstOrDefaultAsync(u => u.Id == id)
                           ?? throw new InvalidOperationException("Usuário não encontrado");
 
             var emailInformado = dados.TryGetValue("email", out var emailValor) ? emailValor?.Trim() : null;
@@ -159,29 +160,6 @@ namespace versaoCsharp.Services
             }
 
             await _db.SaveChangesAsync();
-
-            // Confirma diretamente no banco todos os campos permitidos na edição administrativa.
-            await _db.Usuarios
-                .Where(u => u.Id == id)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(u => u.Name, usuario.Name)
-                    .SetProperty(u => u.Login, usuario.Login)
-                    .SetProperty(u => u.Email, usuario.Email)
-                    .SetProperty(u => u.Perfil, usuario.Perfil)
-                    .SetProperty(u => u.Empresa, usuario.Empresa)
-                    .SetProperty(u => u.Ativo, usuario.Ativo)
-                    .SetProperty(u => u.Senha, usuario.Senha));
-
-            await _db.Entry(usuario).ReloadAsync();
-
-            if ((!string.IsNullOrWhiteSpace(nomeInformado) && !string.Equals(usuario.Name, nomeInformado, StringComparison.Ordinal)) ||
-                (!string.IsNullOrWhiteSpace(loginInformado) && !string.Equals(usuario.Login, loginInformado, StringComparison.Ordinal)) ||
-                (!string.IsNullOrWhiteSpace(emailInformado) && !string.Equals(usuario.Email, emailInformado, StringComparison.Ordinal)) ||
-                (perfilSelecionado != null && !string.Equals(usuario.Perfil, perfilSelecionado, StringComparison.Ordinal)) ||
-                (empresaSelecionada != null && !string.Equals(usuario.Empresa, empresaSelecionada, StringComparison.Ordinal)))
-            {
-                throw new InvalidOperationException("O banco de dados não confirmou todas as alterações do usuário.");
-            }
 
             return usuario;
         }

@@ -1,4 +1,4 @@
-﻿(function(){ window.__DEBUG__ = window.__DEBUG__ || false; const __origLog = console.log.bind(console); console.log = (...args)=>{ if(window.__DEBUG__) __origLog(...args); };})();
+(function(){ window.__DEBUG__ = window.__DEBUG__ || false; const __origLog = console.log.bind(console); console.log = (...args)=>{ if(window.__DEBUG__) __origLog(...args); };})();
 let paginaAtual = 1;
 let itensPorPagina = 15;
 let dadosChecklists = [];
@@ -308,7 +308,7 @@ function atualizarTabela() {
 
     if (dadosPagina.length === 0) {
         const tr = document.createElement('tr');
-        tr.innerHTML = '<td colspan="9" style="text-align:center;color:#888;">Nenhum checklist encontrado</td>';
+        tr.innerHTML = '<td colspan="8" style="text-align:center;color:#888;">Nenhum checklist encontrado</td>';
         tbody.appendChild(tr);
         return;
     }
@@ -351,7 +351,7 @@ function atualizarTabela() {
             <td><span class="status status-${formatarStatus(checklist.status)}">${escapeHtml(mapearResposta(checklist.status))}</span></td>
             <td>${renderResultadoChecklist(checklist)}</td>
             <td>${escapeHtml(dataFormatada)}</td>
-            <td>${escapeHtml(competenciasTexto)}</td>
+            <td>${escapeHtml(String(checklist.criado_por_nome || '').trim() || 'Não identificado')}</td>
             <td class="acoes"></td>
         `;
 
@@ -465,13 +465,13 @@ function abrirMenuAcoes(menu, trigger, dropdown) {
     dropdown.style.visibility = 'hidden';
     dropdown.style.display = 'block';
 
-    const triggerRect = trigger.getBoundingClientRect();
+    const triggerRect = CIViewport.rect(trigger);
     const dropdownWidth = dropdown.offsetWidth;
     const dropdownHeight = dropdown.offsetHeight;
     const margem = 12;
-    const espacoAbaixo = window.innerHeight - triggerRect.bottom;
+    const espacoAbaixo = CIViewport.height() - triggerRect.bottom;
     const abreAbaixo = espacoAbaixo >= dropdownHeight + margem || triggerRect.top < dropdownHeight + margem;
-    const left = Math.max(margem, Math.min(triggerRect.right - dropdownWidth, window.innerWidth - dropdownWidth - margem));
+    const left = Math.max(margem, Math.min(triggerRect.right - dropdownWidth, CIViewport.width() - dropdownWidth - margem));
     const top = abreAbaixo
         ? triggerRect.bottom + 10
         : Math.max(margem, triggerRect.top - dropdownHeight - 10);
@@ -1017,6 +1017,7 @@ async function visualizarChecklist(id) {
                                         ${itensDoElemento.filter(item => normalizaStatus(item.analise) === 'nao_conforme').map(item => {
                                             return `<div class='item-nao-conforme'>
                                                 <div class='campo'><label>ITEM:</label> ${item.pergunta || ''}</div>
+                                                <div class='campo'><label>CATEGORIA:</label> ${escapeHtml(item.categoria || 'Não informada')}</div>
                                                 <div class='campo'><label>JUSTIFICATIVA:</label> ${item.justificativa || ''}</div>
                                             </div>`;
                                         }).join('')}
@@ -1211,6 +1212,7 @@ async function visualizarChecklist(id) {
                     ${ (checklist.itens || []).filter(i => i.analise === 'nao_conforme').map((i,idx) => `
                       <div class="nc-item">
                         <h4 class="nc-title">${idx+1}. ${i.pergunta || 'Item'}</h4>
+                        <p class="nc-just"><strong>Categoria:</strong> ${escapeHtml(i.categoria || 'Não informada')}</p>
                         <p class="nc-just">${i.justificativa ? i.justificativa : 'Sem justificativa informada.'}</p>
                       </div>
                     `).join('') || '<div class="nc-item" style="border-color:#16a34a;background:#f0fdf4;border:1px solid #86efac;"><h4 class="nc-title" style="color:#166534;">Nenhuma não conformidade registrada.</h4></div>'}
@@ -1360,7 +1362,7 @@ async function imprimirChecklist() {
                 const apontamento = i.justificativa
                     ? `<strong>Apontamento:</strong> ${i.justificativa}`
                     : '<strong>Apontamento:</strong> Sem apontamento informado.';
-                return `<div class="nc-card"><div class="nc-h">${elementoNome}</div><div class="nc-j">${apontamento}</div></div>`;
+                return `<div class="nc-card"><div class="nc-h">${elementoNome}</div><div class="nc-j">${apontamento}<br><strong>Categoria:</strong> ${escapeHtml(i.categoria || 'Não informada')}</div></div>`;
             }).join('')) || '<div class="nc-card nc-ok">Nenhuma não conformidade registrada.</div>';
             const parecerTexto = naoR > 0
                 ? 'Recomendamos que o processo não prossiga neste momento, uma vez que foram identificadas não conformidades que demandam correção. Assim, será necessário realizar o ajuste do(s) apontamento(s) registrado(s) e, após a regularização, submeter novamente para nova verificação de conformidade e continuidade dos trâmites.'
@@ -2100,7 +2102,7 @@ function gerarHTMLImpressaoAGEVAP(ctx) {
         const apontamento = i.justificativa
             ? `<strong>Apontamento:</strong> ${i.justificativa}`
             : '<strong>Apontamento:</strong> Sem apontamento informado.';
-            return `<div class="nc-card"><div class="nc-title">${elementoNome}</div><div class="nc-just">${apontamento}</div></div>`;
+            return `<div class="nc-card"><div class="nc-title">${elementoNome}</div><div class="nc-just">${apontamento}<br><strong>Categoria:</strong> ${escapeHtml(i.categoria || 'Não informada')}</div></div>`;
           }).join('');
     const parecerTexto = itensPendentes.length > 0
         ? 'O checklist ainda está em preenchimento. Existem itens pendentes de resposta e o documento precisa ser concluído antes de representar um parecer final de conformidade.'

@@ -10,3 +10,13 @@ Logs
 .env
 .env.*
 backup_*.sql
+.git
+.venv
+venv
+tests
+scripts
+app5p*.sql
+*.tar.gz
+*.dockerbuild
+*.xlsx
+tmp_*.png

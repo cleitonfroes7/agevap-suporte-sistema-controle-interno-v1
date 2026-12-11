@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = "~/Views/Shared/_InternalLayout.cshtml";
     ViewData["Title"] = "Gerenciamento de Processos";
     ViewData["ActiveNav"] = "processos";
@@ -69,11 +69,10 @@
             <table id="tabelaProcessos" class="content-table">
                 <thead>
                     <tr>
-                        <th>Processo</th>
+                        <th>Processo SIGAD / SIGA</th>
                         <th>Descrição</th>
                         <th>Modalidade</th>
                         <th>Data</th>
-                        <th>Competências</th>
                         <th>Área</th>
                         <th>Gestor</th>
                         <th>Ações</th>
@@ -111,15 +110,19 @@
             <div>
                 <span class="process-modal__eyebrow">Cadastro orientado</span>
                 <h2>Novo processo</h2>
-                <p>Preencha os dados do processo e selecione as competências relacionadas.</p>
+                <p>Preencha os dados do processo e selecione os contratos de gestão ou fontes relacionados.</p>
             </div>
             <button type="button" class="process-modal__close" onclick="fecharModal()" aria-label="Fechar modal">&times;</button>
         </div>
         <form id="formNovoProcesso" class="modal-form">
             <div class="process-modal__grid">
             <div class="form-group">
-                <label for="numeroProcesso">Número do processo</label>
-                <input type="text" id="numeroProcesso" name="numeroProcesso" required>
+                <label for="numeroProcesso">Número do processo SIGAD</label>
+                <input type="text" id="numeroProcesso" name="numeroProcesso" maxlength="17" inputmode="numeric" placeholder="00000.000000/0000" required>
+            </div>
+            <div class="form-group">
+                <label for="NumeroSiga">Número do processo SIGA</label>
+                <input type="text" id="NumeroSiga" name="numero_siga" maxlength="200" placeholder="Número SIGA (opcional)">
             </div>
             <div class="form-group process-modal__field--full">
                 <label for="descricao">Descrição</label>
@@ -149,10 +152,10 @@
             </div>
             <div class="form-group">
                 <label for="gestor">Gestor</label>
-                <input type="text" id="gestor" name="gestor">
+                <input type="text" id="gestor" name="gestor" list="funcionariosProcesso" maxlength="100" placeholder="Selecione ou digite o nome do funcionário" autocomplete="off">
             </div>
             <div class="form-group competencia-selector process-modal__field--full">
-                <label>Competências</label>
+                <label>Contratos de gestão / fontes</label>
                 <input type="text" id="competencia" name="competencia" style="display:none;" required>
                 <div class="competencia-grid" id="competenciaList">
                     <label class="competencia-item ANA_036_25"><input type="checkbox" value="ANA_036_25"> ANA 036/25</label>
@@ -193,6 +196,10 @@
             <p id="modalDescricao"></p>
             <div class="detail-grid">
                 <div class="detail-grid__item">
+                    <span class="detail-grid__label">Número SIGA</span>
+                    <span class="detail-grid__value" id="modalNumeroSiga">-</span>
+                </div>
+                <div class="detail-grid__item">
                     <span class="detail-grid__label">Modalidade</span>
                     <span class="detail-grid__value" id="modalModalidade">-</span>
                 </div>
@@ -209,7 +216,7 @@
                     <span class="detail-grid__value" id="modalGestor">-</span>
                 </div>
                 <div class="detail-grid__item" style="grid-column: 1 / -1;">
-                    <span class="detail-grid__label">Competências</span>
+                    <span class="detail-grid__label">Contratos de gestão / fontes</span>
                     <span class="detail-grid__value" id="modalCompetencia">-</span>
                 </div>
             </div>
@@ -226,8 +233,12 @@
         <form id="formEditarProcesso" class="modal-form">
             <input type="hidden" id="editarProcessoId">
             <div class="form-group">
-                <label for="editarNumeroProcesso">Número do processo</label>
-                <input type="text" id="editarNumeroProcesso" name="editarNumeroProcesso" required>
+                <label for="editarNumeroProcesso">Número do processo SIGAD</label>
+                <input type="text" id="editarNumeroProcesso" name="editarNumeroProcesso" maxlength="17" inputmode="numeric" placeholder="00000.000000/0000" required>
+            </div>
+            <div class="form-group">
+                <label for="editarNumeroSiga">Número do processo SIGA</label>
+                <input type="text" id="editarNumeroSiga" name="numero_siga" maxlength="200" placeholder="Número SIGA (opcional)">
             </div>
             <div class="form-group">
                 <label for="editarDescricao">Descrição</label>
@@ -257,10 +268,10 @@
             </div>
             <div class="form-group">
                 <label for="editarGestor">Gestor</label>
-                <input type="text" id="editarGestor" name="editarGestor">
+                <input type="text" id="editarGestor" name="editarGestor" list="funcionariosProcesso" maxlength="100" placeholder="Selecione ou digite o nome do funcionário" autocomplete="off">
             </div>
             <div class="form-group competencia-selector">
-                <label>Competências</label>
+                <label>Contratos de gestão / fontes</label>
                 <input type="text" id="editarCompetencia" name="editarCompetencia" style="display:none;" required>
                 <div class="competencia-grid" id="editarCompetenciaList">
                     <label class="competencia-item ANA_036_25"><input type="checkbox" value="ANA_036_25"> ANA 036/25</label>
@@ -286,6 +297,9 @@
     </div>
 </div>
 
+<datalist id="funcionariosProcesso"></datalist>
+
 @section Scripts {
+    <script src="~/static/processo_campos.js" asp-append-version="true"></script>
     <script src="~/static/script_lista_processo.js" asp-append-version="true" charset="utf-8"></script>
 }
