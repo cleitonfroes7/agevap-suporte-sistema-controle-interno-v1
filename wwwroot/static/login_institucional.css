@@ -13,6 +13,12 @@
     box-shadow: 0 18px 32px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
+.login-page .login-brand h1 {
+    max-width: none;
+    white-space: nowrap;
+    font-size: clamp(1.25rem, 2.2vw, 2.05rem);
+}
+
 .login-brand__logos {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -20,12 +26,16 @@
     gap: 12px;
     padding: 0;
     background: transparent;
+    width: min(100%, 360px);
+    justify-self: center;
 }
 
 .login-brand__logos img {
     display: block;
     width: 100%;
-    height: 58px;
+    max-width: 80px;
+    height: 44px;
+    justify-self: center;
     object-fit: contain;
     /* Same treatment as the sidebar: preserve transparency and contrast on blue. */
     filter: brightness(0) invert(1);
@@ -84,5 +94,6 @@
     .login-brand__logos {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px 20px;
+        max-width: 260px;
     }
 }
