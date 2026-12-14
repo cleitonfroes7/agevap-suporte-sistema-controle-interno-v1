@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using versaoCsharp.Models;
 using versaoCsharp.Services;
 
 namespace versaoCsharp.Controllers;
 
-[Authorize]
+[Authorize(Roles = PerfisAcesso.UserAdm)]
 public sealed class RelatorioController(RelatorioService relatorios, RelatorioDocumentoService documentos,
     ILogger<RelatorioController> logger) : Controller
 {

@@ -36,8 +36,13 @@ public sealed class PermissoesTests(PermissoesAppFixture app) : IClassFixture<Pe
         Assert.Equal(administrador, administracao.Contains("href=\"/Organograma\""));
         Assert.Equal(administrador, administracao.Contains("href=\"/novo-usuario\""));
         Assert.Equal(administrador, html.Contains("href=\"/Organograma\""));
-        Assert.Contains("href=\"/DASHBOARD-EXECUTIVO\"", html);
-        Assert.Contains("href=\"/TELA-RELATORIO\"", html);
+        var analise = Regex.Match(html, "data-sidebar-group=\"analise\"[\\s\\S]*?</details>").Value;
+        foreach (var rota in new[] { "/DASHBOARD-EXECUTIVO", "/TELA-RELATORIO" })
+        {
+            Assert.DoesNotContain($"href=\"{rota}\"", analise);
+            Assert.Equal(administrador, administracao.Contains($"href=\"{rota}\""));
+            Assert.Equal(administrador, html.Contains($"href=\"{rota}\""));
+        }
         Assert.Equal(perfil != PerfisAcesso.UserPadrao, operacao.Contains("href=\"/TELA-LISTA-PROCESSO\""));
         Assert.Equal(perfil != PerfisAcesso.UserPadrao, operacao.Contains("href=\"/TELA-LISTA-CHECKLIST\""));
     }
@@ -111,7 +116,7 @@ public sealed class PermissoesTests(PermissoesAppFixture app) : IClassFixture<Pe
     public async Task DashboardsEOperacaoMantemSuasPermissoes(string perfil)
     {
         using var client = app.Client(perfil);
-        foreach (var rota in new[] { "/DASHBOARD-CONF", "/DASHBOARD-CRONO", "/DASHBOARD-EXECUTIVO", "/TELA-RELATORIO", "/FluxoArvore" })
+        foreach (var rota in new[] { "/DASHBOARD-CONF", "/DASHBOARD-CRONO", "/FluxoArvore" })
         {
             using var response = await client.GetAsync(rota);
             Assert.Equal(perfil == "anonimo" ? HttpStatusCode.Unauthorized : HttpStatusCode.OK, response.StatusCode);
@@ -123,6 +128,31 @@ public sealed class PermissoesTests(PermissoesAppFixture app) : IClassFixture<Pe
                 : perfil == PerfisAcesso.UserPadrao ? HttpStatusCode.Forbidden : HttpStatusCode.OK;
             Assert.True(response.StatusCode == esperado, $"{perfil}: GET {rota} retornou {response.StatusCode}");
         }
+    }
+
+    [Theory]
+    [InlineData(PerfisAcesso.UserAdm)]
+    [InlineData(PerfisAcesso.UserCi)]
+    [InlineData(PerfisAcesso.UserPadrao)]
+    [InlineData("anonimo")]
+    public async Task ExecutivoERelatoriosExigemAdmNasPaginasEApis(string perfil)
+    {
+        using var client = app.Client(perfil);
+        var esperado = perfil == "anonimo" ? HttpStatusCode.Unauthorized
+            : perfil == PerfisAcesso.UserAdm ? HttpStatusCode.OK : HttpStatusCode.Forbidden;
+        foreach (var rota in new[]
+        {
+            "/DASHBOARD-EXECUTIVO", "/TELA-RELATORIO", "/api/dashboard/executivo",
+            "/api/relatorios", "/api/relatorios/documento"
+        })
+        {
+            using var response = await client.GetAsync(rota);
+            Assert.True(response.StatusCode == esperado, $"{perfil}: GET {rota} retornou {response.StatusCode}");
+        }
+
+        // O periodo invalido testa a autorizacao do PDF sem iniciar o navegador.
+        using var pdf = await client.GetAsync("/api/relatorios/pdf?dias=-1");
+        Assert.Equal(perfil == PerfisAcesso.UserAdm ? HttpStatusCode.BadRequest : esperado, pdf.StatusCode);
     }
 
     [Theory]

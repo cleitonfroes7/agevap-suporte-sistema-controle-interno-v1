@@ -1,8 +1,10 @@
 # Dashboard Executivo
 
+Acesso exclusivo ao perfil `USER_ADM`. A restrição também se aplica à página por endereço direto e à API `/api/dashboard/executivo`.
+
 A análise das relações, os resultados da base e a varredura de erros estão em [Análise executiva e varredura](ANALISE-EXECUTIVA-E-VARREDURA.md).
 
-Disponível em `/DASHBOARD-EXECUTIVO`, no grupo **Análise**. Os dashboards Análise CI e Cronoanálise continuam nas rotas anteriores. A referência visual atual é o template compartilhado do SGQ/PCA em `APP-SGQ-NOVO`.
+Disponível em `/DASHBOARD-EXECUTIVO`, no grupo **Administração**. Os dashboards Análise CI e Cronoanálise continuam nas rotas anteriores. A referência visual atual é o template compartilhado do SGQ/PCA em `APP-SGQ-NOVO`.
 
 ## Dados e métricas
 

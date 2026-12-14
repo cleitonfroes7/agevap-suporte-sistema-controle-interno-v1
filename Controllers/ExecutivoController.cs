@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using versaoCsharp.Models;
 using versaoCsharp.Services;
 
 namespace versaoCsharp.Controllers;
 
-[Authorize]
+[Authorize(Roles = PerfisAcesso.UserAdm)]
 public sealed class ExecutivoController(ExecutivoService executivo) : Controller
 {
     [HttpGet("/DASHBOARD-EXECUTIVO")]

@@ -1,5 +1,7 @@
 # Relatórios de acompanhamento
 
+Acesso exclusivo ao perfil `USER_ADM`, no grupo **Administração** do menu. A restrição também se aplica à página por endereço direto e às APIs JSON, de prévia e de PDF.
+
 `/TELA-RELATORIO` gera uma síntese de não conformidades e cronoanálise. O tipo selecionado oferece a síntese completa ou o foco em NC/tempos. O padrão é todo o histórico; os períodos de 7, 30, 90 e 365 dias usam a criação do checklist, com corte no horário de Brasília. Há filtros por modalidade e área.
 
 ## Conteúdo e regras

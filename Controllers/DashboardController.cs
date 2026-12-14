@@ -39,6 +39,7 @@ namespace versaoCsharp.Controllers
         }
 
         [HttpGet("/TELA-RELATORIO")]
+        [Authorize(Roles = PerfisAcesso.UserAdm)]
         public IActionResult TelaRelatorio()
         {
             return View("TELA-RELATORIO");

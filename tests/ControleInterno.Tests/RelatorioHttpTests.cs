@@ -6,13 +6,10 @@ namespace ControleInterno.Tests;
 
 public sealed class RelatorioHttpTests(PermissoesAppFixture app) : IClassFixture<PermissoesAppFixture>
 {
-    [Theory]
-    [InlineData(PerfisAcesso.UserAdm)]
-    [InlineData(PerfisAcesso.UserCi)]
-    [InlineData(PerfisAcesso.UserPadrao)]
-    public async Task DocumentoMantemAcessoDosRelatoriosEEmbarcaAsQuatroLogos(string perfil)
+    [Fact]
+    public async Task AdmConsultaDocumentoComAsQuatroLogos()
     {
-        using var client = app.Client(perfil);
+        using var client = app.Client(PerfisAcesso.UserAdm);
         var response = await client.GetAsync("/api/relatorios/documento?todoPeriodo=true");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("no-store", response.Headers.CacheControl!.ToString());
