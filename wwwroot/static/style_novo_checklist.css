@@ -832,6 +832,8 @@ textarea {
 }
 
 .element-card__heading {
+    flex: 1;
+    min-width: 0;
     display: grid;
     grid-template-columns: 34px minmax(0, 1fr);
     column-gap: 12px;
@@ -853,7 +855,10 @@ textarea {
 }
 
 .element-card__heading .element-card__title,
-.element-card__heading .content-card__subtitle {
+.element-card__heading .content-card__subtitle,
+.element-card__heading > .field-helper {
+    grid-column: 2;
+    min-width: 0;
     margin: 0;
 }
 
