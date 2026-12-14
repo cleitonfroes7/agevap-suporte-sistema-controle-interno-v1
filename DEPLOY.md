@@ -34,19 +34,10 @@ O modelo de `item` usa `analise VARCHAR(2000)`, com indice de prefixo de
 de `analise` ja foi aplicada e conferida em producao. Estas definicoes no
 codigo nao importam dados nem executam ALTER TABLE automaticamente.
 
-O script `db/007_align_local_types.sql` prepara apenas o alinhamento manual
-do banco local: campos de texto, datas em `DATETIME(6)`, obrigatoriedade dos
-campos do modelo e indice de categoria. Ele foi validado em uma base MySQL
-separada, com dados sinteticos, incluindo uma segunda execucao. Nao foi
-executado nos bancos em uso e nao e chamado pelo startup ou pelos arquivos
-Compose. Nao executar este script em producao como etapa de atualizacao.
-
-Antes de uma execucao local, guardar backup e confirmar que os campos abaixo
-nao possuem NULL: `processo.objeto`, `checklist.modalidade/tipo/competencia`,
-`elemento.tipo/elemento`, `item.pergunta` e `crono_analise.fase`. Conferir
-tambem `MAX(OCTET_LENGTH(item.justificativa)) <= 65535`. O modo estrito do
-script evita preenchimento automatico de campos obrigatorios. Os ALTERs
-fazem commit implicito, portanto ROLLBACK nao desfaz uma execucao parcial.
+O alinhamento completo foi validado apenas em uma base MySQL separada,
+com dados sinteticos. Ele nao foi aplicado nos bancos em uso. Nao ha script
+de alinhamento completo distribuido no projeto nem uma nova migration
+automatica para esse alinhamento.
 
 O historico EF nao foi alterado: local possui cinco migrations registradas e
 producao registra apenas a inicial, apesar de ja possuir as colunas das
