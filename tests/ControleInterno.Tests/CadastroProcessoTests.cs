@@ -46,12 +46,16 @@ public sealed class CadastroProcessoTests
     }
 
     [Fact]
-    public async Task BuscaPorSigaRetornaAmbosNumerosEListaUsaFuncionariosDoOrganograma()
+    public async Task BuscaPorSigaRetornaAmbosNumerosEListaDeGestoresUsaUsuariosAtivos()
     {
         using var f = new DatabaseFixture();
         var service = new ProcessoService(f.Db);
         await service.CriarProcessoAsync(Dados());
         await CadastroProcessoAtualizacao.AplicarAsync(f.Db);
+        f.Db.Usuarios.AddRange(
+            new Usuario { Name = "Gestor cadastrado como usuário", Login = "gestor", Email = "gestor@example.com", Empresa = "AGEVAP", Ativo = true },
+            new Usuario { Name = "Usuário inativo", Login = "inativo", Email = "inativo@example.com", Ativo = false });
+        await f.Db.SaveChangesAsync();
         var controller = new ProcessoController(service, f.Db, NullLogger<ProcessoController>.Instance)
         { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         var result = Assert.IsType<JsonResult>(await controller.ListarProcessosPaginados(busca: "SIGA livre"));
@@ -61,8 +65,12 @@ public sealed class CadastroProcessoTests
         Assert.Equal("SIGA livre - 42/26", item.GetProperty("numero_siga").GetString());
         result = Assert.IsType<JsonResult>(await controller.ListarFuncionarios());
         json = JsonSerializer.SerializeToElement(result.Value);
-        Assert.Equal(3, json.GetProperty("funcionarios").GetArrayLength());
-        Assert.Contains("Adriano Ferreira Batista", json.GetRawText());
+        var gestor = Assert.Single(json.GetProperty("funcionarios").EnumerateArray());
+        Assert.Equal("Gestor cadastrado como usuário", gestor.GetProperty("nome").GetString());
+        Assert.Equal("gestor@example.com", gestor.GetProperty("email").GetString());
+        Assert.Equal("AGEVAP", gestor.GetProperty("area").GetString());
+        Assert.DoesNotContain("Adriano Ferreira Batista", json.GetRawText());
+        Assert.DoesNotContain("inativo@example.com", json.GetRawText());
     }
 
     [Fact]

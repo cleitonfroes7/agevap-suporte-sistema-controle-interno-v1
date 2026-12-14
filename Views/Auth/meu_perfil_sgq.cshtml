@@ -1,0 +1,17 @@
+@using System.Security.Claims
+@{
+    Layout = "~/Views/Shared/_InternalLayout.cshtml";
+    ViewData["Title"] = "Meu perfil";
+    ViewData["ActiveNav"] = "perfil";
+    var sgq = ViewData["SgqUrl"] as string ?? "";
+}
+<section class="form-card">
+    <header class="form-card__header"><h2>Meu perfil</h2></header>
+    <div class="form-card__body">
+        <p><strong>Nome:</strong> @User.Identity?.Name</p>
+        <p><strong>E-mail:</strong> @User.FindFirstValue(ClaimTypes.Email)</p>
+        <p><strong>Perfil no Controle Interno:</strong> @User.FindFirstValue(ClaimTypes.Role)</p>
+        <p>Seu login é gerenciado pelo SGQ. Para alterar seus dados ou sua senha, acesse o perfil central.</p>
+        <a class="btn btn-primary" href="@(sgq + "/Identity/Account/Manage")" target="_blank" rel="noopener">Gerenciar perfil e senha no SGQ</a>
+    </div>
+</section>

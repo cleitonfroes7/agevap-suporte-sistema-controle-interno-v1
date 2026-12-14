@@ -6,6 +6,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       TZ: America/Sao_Paulo
+      SgqAuth__Enabled: ${SGQ_AUTH_ENABLED:-false}
+      SgqAuth__BaseUrl: ${SGQ_AUTH_BASE_URL:-}
+      SgqAuth__PublicUrl: ${CI_PUBLIC_URL:-}
+      SgqAuth__SharedSecret: ${CI_SGQ_SHARED_SECRET:-}
       ConnectionStrings__DefaultConnection: "Server=${DB_HOST:?Defina DB_HOST no Dockploy};Port=${DB_PORT:-3306};Database=${DB_NAME:-app5p};User Id=${DB_USER:?Defina DB_USER no Dockploy};Password=${DB_PASSWORD:?Defina DB_PASSWORD no Dockploy};"
       DataProtection__KeysPath: ${DATA_PROTECTION_KEYS_PATH:-/root/.aspnet/DataProtection-Keys}
       DatabaseInitialization__ApplyMigrations: "false"

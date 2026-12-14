@@ -18,17 +18,20 @@ namespace versaoCsharp.Controllers
     {
         private readonly AuthService _authService;
         private readonly ILogger<AuthController> _logger;
+        private readonly SgqAccessService? _sgq;
 
-        public AuthController(AuthService authService, ILogger<AuthController> logger)
+        public AuthController(AuthService authService, ILogger<AuthController> logger, SgqAccessService? sgq = null)
         {
             _authService = authService;
             _logger = logger;
+            _sgq = sgq;
         }
 
         [HttpGet("/login")]
         [AllowAnonymous]
         public IActionResult Login()
         {
+            ViewData["SgqEnabled"] = _sgq?.Enabled == true;
             return View();
         }
 
@@ -37,6 +40,7 @@ namespace versaoCsharp.Controllers
         [EnableRateLimiting("login")]
         public async Task<IActionResult> LoginPost()
         {
+            if (_sgq?.Enabled == true) return BadRequest(new { success = false, message = "Entre pelo botão de acesso ao SGQ.", redirect = "/auth/sgq/iniciar" });
             var email = Request.Form["email"].ToString();
             var senha = Request.Form["password"].ToString();
             var rememberFlag = Request.Form["remember"].ToString();
@@ -94,6 +98,7 @@ namespace versaoCsharp.Controllers
         [Authorize(Roles = PerfisAcesso.UserAdm)]
         public IActionResult NovoUsuario()
         {
+            if (_sgq?.Configured == true) return View("acessos_sgq");
             return View("novo_usuario");
         }
 
@@ -101,6 +106,11 @@ namespace versaoCsharp.Controllers
         public IActionResult MeuPerfil()
         {
             ViewData["ActiveNav"] = "perfil";
+            if (_sgq?.Enabled == true)
+            {
+                ViewData["SgqUrl"] = _sgq.Options.BaseUrl.TrimEnd('/');
+                return View("meu_perfil_sgq");
+            }
             return View("meu_perfil");
         }
 
@@ -175,6 +185,7 @@ namespace versaoCsharp.Controllers
                             perfil = usuario.Perfil,
                             empresa = usuario.Empresa,
                             ativo = usuario.Ativo,
+                            sgq_user_id = usuario.SgqUserId,
                             is_admin = usuario.Perfil == PerfisAcesso.UserAdm
                         })
                     });
@@ -261,6 +272,10 @@ namespace versaoCsharp.Controllers
                     ["senha"] = dados.Senha
                 };
 
+                if (_sgq?.Enabled == true && IsCurrentUser(id) && User.IsInRole(PerfisAcesso.UserAdm)
+                    && (dados.Ativo is "false" or "0" || !string.IsNullOrWhiteSpace(dados.Perfil) && dados.Perfil != PerfisAcesso.UserAdm))
+                    return BadRequest(new { message = "Preserve seu próprio acesso de administrador." });
+
                 if (!User.IsInRole(PerfisAcesso.UserAdm))
                 {
                     dadosAtualizacao = new Dictionary<string, string?> { ["senha"] = dados.Senha };
@@ -276,12 +291,8 @@ namespace versaoCsharp.Controllers
                 {
                     await HttpContext.SignInAsync(
                         CookieAuthenticationDefaults.AuthenticationScheme,
-                        UsuarioPrincipalFactory.Criar(u),
-                        new AuthenticationProperties
-                        {
-                            // A atualização de perfil não deve transformar uma sessão comum em "lembrar acesso".
-                            IsPersistent = false
-                        });
+                        UsuarioPrincipalFactory.Criar(u, User.FindFirstValue(UsuarioPrincipalFactory.SgqStampClaim)),
+                        await PropriedadesSessaoAtual());
                 }
 
                 return Json(new
@@ -296,6 +307,48 @@ namespace versaoCsharp.Controllers
                 Response.StatusCode = 400;
                 return Json(new { success = false, message = ex.Message });
             }
+        }
+
+        [HttpGet("/api/usuarios/diretorio-sgq")]
+        [Authorize(Roles = PerfisAcesso.UserAdm)]
+        public async Task<IActionResult> DiretorioSgq(CancellationToken ct)
+        {
+            Response.Headers.CacheControl = "no-store";
+            if (_sgq?.Configured != true) return StatusCode(503, new { message = "Integração SGQ não configurada." });
+            try { return Json(new { success = true, pessoas = await _sgq.DirectoryAsync(ct) }); }
+            catch (SgqUnavailableException ex) { return StatusCode(503, new { message = ex.Message }); }
+        }
+
+        public sealed record AcessoSgqRequest(string SgqUserId, string Perfil, string? Empresa, int? LocalUserId = null);
+
+        [HttpPost("/api/usuarios/acesso-sgq")]
+        [Authorize(Roles = PerfisAcesso.UserAdm)]
+        public async Task<IActionResult> ConcederAcessoSgq([FromBody] AcessoSgqRequest dados, CancellationToken ct)
+        {
+            if (_sgq?.Configured != true) return StatusCode(503, new { message = "Integração SGQ não configurada." });
+            try
+            {
+                var user = await _sgq.GrantAsync(dados.SgqUserId, dados.Perfil, dados.Empresa, GetCurrentUserId(), ct, dados.LocalUserId);
+                if (IsCurrentUser(user.Id))
+                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+                        UsuarioPrincipalFactory.Criar(user, User.FindFirstValue(UsuarioPrincipalFactory.SgqStampClaim)),
+                        await PropriedadesSessaoAtual());
+                return Json(new { success = true, message = "Vínculo e acesso local salvos. Nenhuma senha ou conta foi alterada no SGQ.", usuario_id = user.Id });
+            }
+            catch (SgqUnavailableException ex) { return StatusCode(503, new { message = ex.Message }); }
+            catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+        }
+
+        private async Task<AuthenticationProperties> PropriedadesSessaoAtual()
+        {
+            var properties = new AuthenticationProperties { IsPersistent = false };
+            if (_sgq?.Enabled == true)
+            {
+                var current = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                properties.AllowRefresh = false;
+                properties.ExpiresUtc = current.Properties?.ExpiresUtc ?? DateTimeOffset.UtcNow.AddHours(8);
+            }
+            return properties;
         }
 
         [HttpDelete("/api/usuarios/{id:int}")]

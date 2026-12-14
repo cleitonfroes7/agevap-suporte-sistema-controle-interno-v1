@@ -14,7 +14,7 @@ namespace versaoCsharp.Models
 
         [Required]
         [EmailAddress]
-        [StringLength(100)]
+        [StringLength(254)]
         public string Email { get; set; } = string.Empty;
 
         [StringLength(20)]
@@ -35,7 +35,7 @@ namespace versaoCsharp.Models
         public string? Login { get; set; }
 
         [EmailAddress]
-        [StringLength(100)]
+        [StringLength(254)]
         public string? Email { get; set; }
 
         [StringLength(20)]

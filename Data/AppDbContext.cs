@@ -24,13 +24,16 @@ namespace versaoCsharp.Data
             modelBuilder.Entity<Usuario>(entity =>
             {
                 entity.ToTable("usuario");
+                entity.Property(e => e.SgqUserId).HasColumnName("sgq_user_id").HasMaxLength(128);
+                if (Database.IsMySql()) entity.Property(e => e.SgqUserId).UseCollation("utf8mb4_bin");
+                entity.HasIndex(e => e.SgqUserId).IsUnique().HasDatabaseName("ix_usuario_sgq_user_id");
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.Email).IsUnique().HasDatabaseName("ix_usuario_email");
                 entity.HasIndex(e => e.Login).IsUnique().HasDatabaseName("ix_usuario_login");
                 entity.Property(e => e.Id).HasColumnName("id");
                 entity.Property(e => e.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
                 entity.Property(e => e.Login).HasColumnName("login").HasMaxLength(50).IsRequired();
-                entity.Property(e => e.Email).HasColumnName("email").HasMaxLength(100).IsRequired();
+                entity.Property(e => e.Email).HasColumnName("email").HasMaxLength(254).IsRequired();
                 entity.Property(e => e.Senha).HasColumnName("senha").HasMaxLength(255).IsRequired();
                 entity.Property(e => e.Perfil).HasColumnName("perfil").HasMaxLength(20).IsRequired();
                 entity.Property(e => e.Empresa).HasColumnName("empresa").HasMaxLength(30).IsRequired();

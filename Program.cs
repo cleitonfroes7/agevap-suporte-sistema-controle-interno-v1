@@ -22,6 +22,9 @@ builder.Services.Configure<FileLoggerOptions>(builder.Configuration.GetSection("
 builder.Services.AddSingleton<ILoggerProvider, FileLoggerProvider>();
 builder.Services.Configure<DatabaseInitializationOptions>(builder.Configuration.GetSection("DatabaseInitialization"));
 builder.Services.Configure<AdminBootstrapOptions>(builder.Configuration.GetSection("AdminBootstrap"));
+builder.Services.Configure<versaoCsharp.Models.SgqAuthOptions>(builder.Configuration.GetSection("SgqAuth"));
+var sgqAuth = builder.Configuration.GetSection("SgqAuth").Get<versaoCsharp.Models.SgqAuthOptions>() ?? new();
+sgqAuth.Validate(builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"));
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -71,6 +74,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
 
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddHttpClient<ISgqClient, SgqClient>()
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RedactLoggedHeaders(["X-CI-Integration-Key", "X-CI-User-Id", "X-CI-Security-Stamp"]);
+builder.Services.AddScoped<SgqAccessService>();
 builder.Services.AddScoped<ProcessoService>();
 builder.Services.AddScoped<ChecklistService>();
 builder.Services.AddScoped<ChecklistPdfService>();
@@ -85,7 +92,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/login";
         options.LogoutPath = "/logout";
         options.AccessDeniedPath = "/login";
-        options.SlidingExpiration = true;
+        options.SlidingExpiration = !sgqAuth.Enabled;
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
@@ -94,6 +101,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             OnValidatePrincipal = UsuarioCookieValidator.ValidarAsync,
             OnRedirectToLogin = context =>
             {
+                if (context.HttpContext.Items.ContainsKey("sgq_indisponivel"))
+                {
+                    context.Response.StatusCode = 503;
+                    return context.Response.WriteAsJsonAsync(new { success = false, message = "O login central do SGQ está indisponível. Tente novamente em instantes." });
+                }
                 if (context.Request.Path.StartsWithSegments("/api"))
                 {
                     context.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -292,6 +304,12 @@ static void GarantirCompatibilidadeSchema(
 
         if (TabelaExiste(db, "usuario"))
         {
+            if (!ColunaExiste(db, "usuario", "sgq_user_id"))
+                db.Database.ExecuteSqlRaw("ALTER TABLE `usuario` ADD COLUMN `sgq_user_id` VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL;");
+            GarantirIndiceUnico(db, logger, "usuario", "ix_usuario_sgq_user_id", "sgq_user_id");
+            var emailLength = ObterLong(db, "SELECT COALESCE(MAX(CHARACTER_MAXIMUM_LENGTH), 0) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='usuario' AND column_name='email';");
+            if (emailLength > 0 && emailLength < 254)
+                db.Database.ExecuteSqlRaw("ALTER TABLE `usuario` MODIFY COLUMN `email` VARCHAR(254) NOT NULL;");
             if (!ColunaExiste(db, "usuario", "perfil"))
             {
                 db.Database.ExecuteSqlRaw("ALTER TABLE `usuario` ADD COLUMN `perfil` VARCHAR(20) NOT NULL DEFAULT 'USER_CI' AFTER `senha`;");
@@ -607,6 +625,7 @@ SELECT COUNT(*)
 FROM (
     SELECT `{coluna}`
     FROM `{tabela}`
+    WHERE `{coluna}` IS NOT NULL
     GROUP BY `{coluna}`
     HAVING COUNT(*) > 1
 ) AS valores_duplicados;");

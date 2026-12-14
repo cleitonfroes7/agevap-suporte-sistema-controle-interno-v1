@@ -32,6 +32,10 @@ services:
       ConnectionStrings__DefaultConnection: "Server=${DB_HOST:-db};Port=${DB_PORT:-3306};Database=${DB_NAME:-app5p};User Id=${DB_USER:?Defina DB_USER no .env};Password=${DB_PASSWORD:?Defina DB_PASSWORD no .env};"
       DataProtection__KeysPath: ${DATA_PROTECTION_KEYS_PATH:-/root/.aspnet/DataProtection-Keys}
       TZ: America/Sao_Paulo
+      SgqAuth__Enabled: ${SGQ_AUTH_ENABLED:-false}
+      SgqAuth__BaseUrl: ${SGQ_AUTH_BASE_URL:-}
+      SgqAuth__PublicUrl: ${CI_PUBLIC_URL:-}
+      SgqAuth__SharedSecret: ${CI_SGQ_SHARED_SECRET:-}
     depends_on:
       db:
         condition: service_healthy

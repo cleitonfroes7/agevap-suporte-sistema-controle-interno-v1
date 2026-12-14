@@ -268,6 +268,9 @@ namespace versaoCsharp.Migrations
 
             modelBuilder.Entity("versaoCsharp.Models.Usuario", b =>
             {
+                b.Property<string>("SgqUserId").HasMaxLength(128).HasColumnType("varchar(128)").HasColumnName("sgq_user_id").UseCollation("utf8mb4_bin");
+                b.HasIndex("SgqUserId").IsUnique().HasDatabaseName("ix_usuario_sgq_user_id");
+
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("int")
@@ -279,8 +282,8 @@ namespace versaoCsharp.Migrations
 
                 b.Property<string>("Email")
                     .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("varchar(100)")
+                    .HasMaxLength(254)
+                    .HasColumnType("varchar(254)")
                     .HasColumnName("email");
 
                 b.Property<string>("Empresa")

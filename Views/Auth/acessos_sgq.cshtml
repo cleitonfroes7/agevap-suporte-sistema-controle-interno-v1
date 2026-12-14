@@ -1,0 +1,30 @@
+@{
+    Layout = "~/Views/Shared/_InternalLayout.cshtml";
+    ViewData["Title"] = "Acessos do Controle Interno";
+    ViewData["ActiveNav"] = "usuarios";
+}
+<section class="form-card">
+    <header class="form-card__header"><h2>Acessos do Controle Interno</h2></header>
+    <div class="form-card__body">
+        <p>Escolha uma pessoa do SGQ para vincular ou conceder acesso ao Controle Interno. O perfil abaixo vale somente para este aplicativo. Nome, e-mail e senha são gerenciados no SGQ.</p>
+        <p>Ao vincular um cadastro existente, seu identificador e histórico são preservados. Para a primeira ativação do login único, vincule antes os administradores atuais.</p>
+        <form id="formAcessoSgq">
+            @Html.AntiForgeryToken()
+            <div class="field-grid">
+                <div class="field"><label for="pessoaSgq">Usuário ativo do SGQ</label><select id="pessoaSgq" required><option value="">Carregando diretório…</option></select></div>
+                <div class="field"><label for="cadastroLocalSgq">Cadastro local a preservar</label><select id="cadastroLocalSgq"><option value="">Novo acesso ou correspondência por e-mail</option></select><span class="field-helper">Se o e-mail mudou, selecione explicitamente o cadastro antigo da mesma pessoa para preservar seu histórico.</span></div>
+                <div class="field"><label for="perfilSgq">Perfil neste aplicativo</label><select id="perfilSgq"><option value="USER_PADRAO">Usuário padrão</option><option value="USER_CI">Controle Interno</option><option value="USER_ADM">Administrador</option></select></div>
+                <div class="field"><label for="empresaSgq">Entidade da conta</label><select id="empresaSgq"><option>AGEVAP</option><option>AGEDOCE</option><option>AGEGRANDE</option><option>AGEGOIAS</option></select></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Salvar vínculo e acesso</button>
+        </form>
+        <p id="statusAcessoSgq" role="status" aria-live="polite"></p>
+    </div>
+</section>
+<section class="form-card">
+    <header class="form-card__header"><h2>Cadastros locais e vínculos</h2></header>
+    <div class="form-card__body" style="overflow-x:auto"><table class="content-table"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil local</th><th>Vínculo SGQ</th><th>Acesso local</th></tr></thead><tbody id="acessosLocais"></tbody></table></div>
+</section>
+@section Scripts {
+    <script src="~/static/script_acessos_sgq.js" asp-append-version="true"></script>
+}

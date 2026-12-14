@@ -22,6 +22,28 @@ public static class UsuarioCookieValidator
         {
             context.RejectPrincipal();
             await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return;
+        }
+        var access = context.HttpContext.RequestServices.GetService<SgqAccessService>();
+        if (access?.Enabled == true)
+        {
+            var sgqId = context.Principal?.FindFirstValue(UsuarioPrincipalFactory.SgqIdClaim);
+            var stamp = context.Principal?.FindFirstValue(UsuarioPrincipalFactory.SgqStampClaim);
+            try
+            {
+                if (sgqId == null || stamp == null || usuario.SgqUserId != sgqId
+                    || await context.HttpContext.RequestServices.GetRequiredService<ISgqClient>().SessionAsync(sgqId, stamp, context.HttpContext.RequestAborted) == null)
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                }
+            }
+            catch (versaoCsharp.Models.SgqUnavailableException)
+            {
+                // Reject this request without falling back to a local password or erasing the cookie on a transient outage.
+                context.HttpContext.Items["sgq_indisponivel"] = true;
+                context.RejectPrincipal();
+            }
         }
     }
 }

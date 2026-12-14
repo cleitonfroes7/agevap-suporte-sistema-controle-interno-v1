@@ -107,12 +107,6 @@
             text-transform: uppercase;
         }
 
-        .login-brand__logo {
-            width: 142px;
-            max-width: 100%;
-            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.18));
-        }
-
         .login-brand h1 {
             font-size: clamp(1.58rem, 2.2vw, 2.05rem);
             line-height: 1.04;
@@ -404,10 +398,6 @@
                 flex-direction: column;
             }
 
-            .login-brand__logo {
-                width: 128px;
-            }
-
             .login-panel__header h2 {
                 font-size: 1.34rem;
             }
@@ -416,8 +406,9 @@
     <link rel="stylesheet" href="~/static/theme_orcamentario.css" asp-append-version="true">
     <link rel="stylesheet" href="~/static/theme_workspace.css" asp-append-version="true">
     <link rel="stylesheet" href="~/static/workspace_refinement.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/static/login_institucional.css" asp-append-version="true">
 </head>
-<body>
+<body class="login-page">
     <main class="login-shell">
         <section class="login-frame">
             <aside class="login-brand">
@@ -427,9 +418,12 @@
                         Acesso institucional
                     </span>
 
-                    <a href="https://www.agevap.org.br/" target="_blank" rel="noopener">
-                        <img class="login-brand__logo" src="/static/logo_agevap.jpeg" alt="AGEVAP">
-                    </a>
+                    <div class="login-brand__logos" role="group" aria-label="Marcas institucionais">
+                        <img src="~/static/brand/logo-agevap.png" asp-append-version="true" alt="AGEVAP" width="417" height="232">
+                        <img src="~/static/brand/logo-agedoce.png" asp-append-version="true" alt="AGEDOCE" width="4600" height="2000">
+                        <img src="~/static/brand/logo-agegrande.png" asp-append-version="true" alt="AGEGRANDE" width="1874" height="1006">
+                        <img src="~/static/brand/logo-agegoias.png" asp-append-version="true" alt="AGEGOIÁS" width="512" height="239">
+                    </div>
 
                     <div>
                         <h1>Portal institucional</h1>
@@ -478,6 +472,14 @@
 
                 <div id="alertMessage" class="alert"></div>
 
+                @if (ViewData["SgqEnabled"] as bool? == true)
+                {
+                    <p>Use sua conta institucional do SGQ para acessar o Controle Interno.</p>
+                    <a class="login-button" href="/auth/sgq/iniciar">Entrar com SGQ</a>
+                    <p>Senha e recuperação de acesso são gerenciadas no SGQ.</p>
+                }
+                @if (ViewData["SgqEnabled"] as bool? != true)
+                {
                 <form class="login-form" id="loginForm">
                     <div class="field">
                         <label for="email">Usuario ou e-mail</label>
@@ -516,6 +518,7 @@
                         </span>
                     </button>
                 </form>
+                }
 
                 <div class="login-footer">
                     Em caso de duvidas ou necessidade de acesso, contate o responsavel interno da sua organizacao.
@@ -543,7 +546,7 @@
         const passwordToggle = document.getElementById('passwordToggle');
         const loginFrame = document.querySelector('.login-frame');
 
-        loginForm.addEventListener('submit', function (e) {
+        loginForm?.addEventListener('submit', function (e) {
             e.preventDefault();
 
             const email = document.getElementById('email').value;
@@ -644,7 +647,7 @@
             }, 80);
         });
 
-        passwordToggle.addEventListener('click', function () {
+        passwordToggle?.addEventListener('click', function () {
             const visible = passwordInput.getAttribute('type') === 'text';
             passwordInput.setAttribute('type', visible ? 'password' : 'text');
             passwordToggle.innerHTML = visible

@@ -10,18 +10,22 @@ namespace versaoCsharp.Services;
 public static class UsuarioPrincipalFactory
 {
     public const string VersaoSessaoClaim = "versao_sessao";
+    public const string SgqIdClaim = "sgq_user_id";
+    public const string SgqStampClaim = "sgq_stamp";
 
     public static string VersaoSessao(Usuario usuario)
     {
         // Changes to credentials or account permissions invalidate previously issued cookies.
-        var dados = JsonSerializer.Serialize(new[]
+        var campos = new List<string>
         {
             usuario.Senha, usuario.Perfil, usuario.Empresa, usuario.Login, usuario.Email, usuario.Name
-        });
+        };
+        if (usuario.SgqUserId != null) campos.Add(usuario.SgqUserId);
+        var dados = JsonSerializer.Serialize(campos);
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dados)));
     }
 
-    public static ClaimsPrincipal Criar(Usuario usuario)
+    public static ClaimsPrincipal Criar(Usuario usuario, string? sgqStamp = null)
     {
         var claims = new[]
         {
@@ -34,6 +38,12 @@ public static class UsuarioPrincipalFactory
             new Claim(ClaimTypes.Role, usuario.Perfil),
             new Claim(VersaoSessaoClaim, VersaoSessao(usuario))
         };
-        return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        if (sgqStamp != null && usuario.SgqUserId != null)
+        {
+            identity.AddClaim(new Claim(SgqIdClaim, usuario.SgqUserId));
+            identity.AddClaim(new Claim(SgqStampClaim, sgqStamp));
+        }
+        return new ClaimsPrincipal(identity);
     }
 }

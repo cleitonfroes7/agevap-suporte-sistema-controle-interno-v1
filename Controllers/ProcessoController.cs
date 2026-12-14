@@ -28,11 +28,22 @@ namespace versaoCsharp.Controllers
         }
 
         [HttpGet("/api/processos/funcionarios")]
-        public async Task<IActionResult> ListarFuncionarios()
+        public async Task<IActionResult> ListarFuncionarios([FromServices] SgqAccessService? sgq = null, CancellationToken ct = default)
         {
-            var funcionarios = await _db.OrganogramaFuncionarios.AsNoTracking()
-                .OrderBy(f => f.Nome)
-                .Select(f => new { nome = f.Nome, email = f.Email, area = f.UnidadeNome })
+            Response.Headers.CacheControl = "no-store";
+            if (sgq?.Enabled == true)
+            {
+                try
+                {
+                    var people = await sgq.DirectoryAsync(ct);
+                    return Json(new { success = true, funcionarios = people.Select(p => new { nome = p.Name, email = p.Email, area = AuthService.InferirEmpresaPorEmail(p.Email) }) });
+                }
+                catch (SgqUnavailableException ex) { return StatusCode(503, new { success = false, message = ex.Message }); }
+            }
+            var funcionarios = await _db.Usuarios.AsNoTracking()
+                .Where(u => u.Ativo)
+                .OrderBy(u => u.Name)
+                .Select(u => new { nome = u.Name, email = u.Email, area = u.Empresa })
                 .ToListAsync();
             return Json(new { success = true, funcionarios });
         }

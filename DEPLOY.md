@@ -27,6 +27,11 @@ O cadastro de usuarios pela interface exige um administrador existente. O bootst
 
 ## Dockploy com banco externo
 
+Para o login central, seguir [Login central SGQ](docs/LOGIN-CENTRAL-SGQ.md).
+O modo SGQ vem desativado e depende da publicação coordenada do adaptador no
+SGQ, configuração da chave exclusiva e vínculo prévio dos administradores.
+Esta integração não usa conexão SQL do Controle Interno para o banco SGQ.
+
 ### Alinhamento de estrutura em 14/12/2026
 
 O modelo de `item` usa `analise VARCHAR(2000)`, com indice de prefixo de

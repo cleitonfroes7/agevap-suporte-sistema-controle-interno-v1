@@ -14,14 +14,17 @@ namespace versaoCsharp.Services
     public class AuthService
     {
         private readonly AppDbContext _db;
+        private readonly SgqAccessService? _sgq;
 
-        public AuthService(AppDbContext db)
+        public AuthService(AppDbContext db, SgqAccessService? sgq = null)
         {
             _db = db;
+            _sgq = sgq;
         }
 
         public async Task<Usuario?> AutenticarAsync(string emailOuLogin, string senha)
         {
+            if (_sgq?.Enabled == true) return null;
             if (string.IsNullOrWhiteSpace(emailOuLogin) || string.IsNullOrWhiteSpace(senha))
                 return null;
 
@@ -55,6 +58,7 @@ namespace versaoCsharp.Services
 
         public async Task<Usuario> CriarUsuarioAsync(string name, string login, string email, string senha, string? perfil, string? empresa)
         {
+            if (_sgq?.Enabled == true) throw new InvalidOperationException("Selecione o usuário do SGQ e conceda somente o acesso local.");
             name = name.Trim();
             login = login.Trim();
             email = email.Trim();
@@ -106,6 +110,8 @@ namespace versaoCsharp.Services
 
         public async Task<Usuario> AtualizarUsuarioAsync(int id, Dictionary<string, string?> dados)
         {
+            if (_sgq?.Enabled == true && new[] { "senha", "email", "name", "login" }.Any(k => !string.IsNullOrWhiteSpace(dados.GetValueOrDefault(k))))
+                throw new InvalidOperationException("Nome, e-mail e senha são gerenciados no SGQ. Altere somente o perfil, a entidade e o acesso local.");
             var usuario = await _db.Usuarios.AsTracking().FirstOrDefaultAsync(u => u.Id == id)
                           ?? throw new InvalidOperationException("Usuário não encontrado");
 
@@ -166,6 +172,7 @@ namespace versaoCsharp.Services
 
         public async Task DeletarUsuarioAsync(int id)
         {
+            if (_sgq?.Enabled == true) throw new InvalidOperationException("Desative o acesso local para preservar o histórico. O cadastro central é gerenciado no SGQ.");
             var usuario = await _db.Usuarios.FindAsync(id)
                           ?? throw new InvalidOperationException("Usuário não encontrado");
             _db.Usuarios.Remove(usuario);
