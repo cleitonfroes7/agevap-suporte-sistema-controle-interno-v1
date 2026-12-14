@@ -37,6 +37,7 @@ namespace versaoCsharp.Models
     public class Processo
     {
         public int Id { get; set; }
+        public string? Entidade { get; set; }
         public string Numero { get; set; } = string.Empty;
         public string? NumeroSiga { get; set; }
         public string Objeto { get; set; } = string.Empty;
@@ -52,6 +53,8 @@ namespace versaoCsharp.Models
     public class Checklist
     {
         public int Id { get; set; }
+        public string? Entidade { get; set; }
+        public string? ModeloVersao { get; set; }
         public int ProcessoId { get; set; }
         public string Modalidade { get; set; } = string.Empty;
         public string Tipo { get; set; } = string.Empty;
@@ -86,6 +89,7 @@ namespace versaoCsharp.Models
     public class Item
     {
         public int Id { get; set; }
+        public string? Nup { get; set; }
         public int ElementoId { get; set; }
         public int ChecklistId { get; set; }
         public string Pergunta { get; set; } = string.Empty;

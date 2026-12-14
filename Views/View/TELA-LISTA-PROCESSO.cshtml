@@ -151,6 +151,16 @@
                 </select>
             </div>
             <div class="form-group">
+                <label for="entidade">Entidade do processo</label>
+                <select id="entidade" required>
+                    <option value="">Selecione a entidade</option>
+                    <option value="AGEVAP">AGEVAP</option>
+                    <option value="AGEDOCE">AGEDOCE</option>
+                    <option value="AGEGRANDE">AGEGRANDE</option>
+                    <option value="AGEGOIAS">AGEGOIAS</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label for="gestor">Gestor</label>
                 <input type="text" id="gestor" name="gestor" list="funcionariosProcesso" maxlength="100" placeholder="Selecione ou digite o nome do funcionário" autocomplete="off">
             </div>
@@ -264,6 +274,16 @@
                 <label for="editarArea">Área</label>
                 <select id="editarArea" name="editarArea" required>
                     <option value="">Selecione a área</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editarEntidade">Entidade do processo</label>
+                <select id="editarEntidade" required>
+                    <option value="">Selecione a entidade</option>
+                    <option value="AGEVAP">AGEVAP</option>
+                    <option value="AGEDOCE">AGEDOCE</option>
+                    <option value="AGEGRANDE">AGEGRANDE</option>
+                    <option value="AGEGOIAS">AGEGOIAS</option>
                 </select>
             </div>
             <div class="form-group">

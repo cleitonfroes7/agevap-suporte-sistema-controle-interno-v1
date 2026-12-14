@@ -5,6 +5,8 @@ namespace versaoCsharp.Models
 {
     public sealed class AtualizarProcessoRequest
     {
+        [StringLength(30)]
+        public string? Entidade { get; set; }
         [StringLength(20)]
         public string? Numero { get; set; }
 

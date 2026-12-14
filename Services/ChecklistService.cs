@@ -67,6 +67,12 @@ namespace versaoCsharp.Services
                 string.Equals(item.Analise, "nao_se_aplica", StringComparison.OrdinalIgnoreCase));
         }
 
+        private static bool TemNupPorItem(JsonElement elemento, string campo)
+        {
+            return elemento.TryGetProperty(campo, out var itens) && itens.ValueKind == JsonValueKind.Array
+                && itens.EnumerateArray().Any(i => !string.IsNullOrWhiteSpace(GetStringOrNull(i, "nup")));
+        }
+
         private static bool ChecklistEstaCompleto(Checklist checklist)
         {
             var elementos = checklist.Elementos?.ToList() ?? new List<Elemento>();
@@ -93,7 +99,7 @@ namespace versaoCsharp.Services
                     if (!elemento.DataElemento.HasValue)
                         return false;
 
-                    if (string.IsNullOrWhiteSpace(elemento.Nup))
+                    if (string.IsNullOrWhiteSpace(elemento.Nup) && !itensElemento.Any(i => !string.IsNullOrWhiteSpace(i.Nup)))
                         return false;
                 }
             }
@@ -280,7 +286,7 @@ namespace versaoCsharp.Services
                 if (!todosNaoSeAplica && string.IsNullOrWhiteSpace(dataElemento))
                     erros.Add($"{titulo}: data do elemento obrigatória.");
 
-                if (!todosNaoSeAplica && string.IsNullOrWhiteSpace(nup))
+                if (!todosNaoSeAplica && string.IsNullOrWhiteSpace(nup) && !TemNupPorItem(perguntaEl, "subPerguntas"))
                     erros.Add($"{titulo}: NUP obrigatório.");
 
                 if (!perguntaEl.TryGetProperty("subPerguntas", out var subsEl) || subsEl.ValueKind != JsonValueKind.Array)
@@ -340,7 +346,7 @@ namespace versaoCsharp.Services
                 if (!todosNaoSeAplica && string.IsNullOrWhiteSpace(dataElemento))
                     erros.Add($"{descricao}: data do elemento obrigatória.");
 
-                if (!todosNaoSeAplica && string.IsNullOrWhiteSpace(nup))
+                if (!todosNaoSeAplica && string.IsNullOrWhiteSpace(nup) && !TemNupPorItem(elementoEl, "itens"))
                     erros.Add($"{descricao}: NUP obrigatório.");
 
                 if (!elementoEl.TryGetProperty("itens", out var itensEl) || itensEl.ValueKind != JsonValueKind.Array)
@@ -424,9 +430,18 @@ namespace versaoCsharp.Services
             if (processoId <= 0)
                 throw new InvalidOperationException("Processo inválido");
 
-            var processoExiste = await _db.Processos.AsNoTracking().AnyAsync(p => p.Id == processoId);
-            if (!processoExiste)
-                throw new InvalidOperationException("Processo não encontrado");
+            var processo = await _db.Processos.AsTracking().SingleOrDefaultAsync(p => p.Id == processoId)
+                ?? throw new InvalidOperationException("Processo não encontrado");
+            var entidade = ChecklistModelos.EntidadeValida(Convert.ToString(dados.GetValueOrDefault("entidade")));
+            if (processo.Entidade != null && processo.Entidade != entidade)
+                throw new InvalidOperationException("A entidade deve corresponder ao processo selecionado.");
+            var tipoModelo = Convert.ToString(dados.GetValueOrDefault("tipo")) ?? "";
+            if (tipoModelo == "ato-convocatorio-p2")
+            {
+                var perguntasModelo = dados.GetValueOrDefault("perguntas") is JsonElement p ? p : default;
+                var marcosModelo = dados.GetValueOrDefault("marcos") is JsonElement m ? m : default;
+                ChecklistModelos.ValidarParte2(tipoModelo, entidade, perguntasModelo, marcosModelo);
+            }
 
             var competenciasObj = dados.GetValueOrDefault("competencias");
             string competenciaFinal;
@@ -465,6 +480,8 @@ namespace versaoCsharp.Services
             var checklist = new Checklist
             {
                 ProcessoId = processoId,
+                Entidade = entidade,
+                ModeloVersao = ChecklistModelos.Versao + ":" + entidade,
                 Modalidade = Convert.ToString(dados.GetValueOrDefault("modalidade")) ?? string.Empty,
                 Tipo = Convert.ToString(dados.GetValueOrDefault("tipo")) ?? string.Empty,
                 Status = NormalizeStatus(Convert.ToString(dados.GetValueOrDefault("status")) ?? "em_preenchimento"),
@@ -546,7 +563,8 @@ namespace versaoCsharp.Services
                                 Pergunta = perguntaTexto,
                                 Analise = analise,
                                 Categoria = categoria,
-                                Justificativa = justificativa
+                                Justificativa = justificativa,
+                                Nup = ChecklistModelos.NupValido(GetStringOrNull(subEl, "nup"))
                             };
                             _db.Itens.Add(item);
                             AplicarApontamentos(item, subEl, checklist);
@@ -628,6 +646,7 @@ namespace versaoCsharp.Services
                 }
             }
 
+            processo.Entidade ??= entidade;
             await _db.SaveChangesAsync();
             return checklist;
         }
@@ -796,6 +815,8 @@ namespace versaoCsharp.Services
                             itemDb.Analise = string.IsNullOrWhiteSpace(analise) ? null : analise;
                             itemDb.Categoria = string.IsNullOrWhiteSpace(categoria) ? null : categoria;
                             itemDb.Justificativa = string.IsNullOrWhiteSpace(justificativa) ? null : justificativa;
+                            if (itemEl.TryGetProperty("nup", out var nupItem))
+                                itemDb.Nup = ChecklistModelos.NupValido(nupItem.ValueKind == JsonValueKind.String ? nupItem.GetString() : null);
                             AplicarApontamentos(itemDb, itemEl, checklist);
                         }
                     }
@@ -1022,7 +1043,8 @@ namespace versaoCsharp.Services
                 Pergunta = dados.GetValueOrDefault("pergunta") ?? string.Empty,
                 Analise = dados.GetValueOrDefault("analise"),
                 Categoria = dados.GetValueOrDefault("categoria"),
-                Justificativa = dados.GetValueOrDefault("justificativa")
+                Justificativa = dados.GetValueOrDefault("justificativa"),
+                Nup = ChecklistModelos.NupValido(dados.GetValueOrDefault("nup"))
             };
 
             _db.Itens.Add(item);

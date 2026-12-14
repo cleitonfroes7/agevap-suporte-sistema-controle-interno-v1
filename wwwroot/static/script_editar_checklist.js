@@ -132,6 +132,7 @@
 
     function preencherCabecalho(checklist) {
         refs.checklistId.value = checklist.id || '';
+        document.getElementById('entidadeChecklist').value = checklist.entidade ? `${checklist.entidade} / ${checklist.modelo_versao || ''}` : 'Legado - modelo preservado';
         refs.processo.value = checklist.numero_processo || checklist.processo?.numero || '';
         refs.tipoChecklist.value = mapearTipoChecklist(checklist.tipo);
         refs.modalidade.value = checklist.modalidade || checklist.processo?.modalidade || '';
@@ -177,6 +178,7 @@
                         <span class="question-card__index">${itemIndex + 1}</span>
                         <div class="question-card__text">
                             <label>${escapeHtml(item.pergunta || '')}</label>
+                            ${(item.nup || (checklistAtual?.entidade === 'AGEDOCE' && checklistAtual?.tipo === 'ato-convocatorio-p2' && /^32\./.test(item.pergunta || ''))) ? `<label for="nup_item_${item.id}">NUP(s) do documento</label><textarea id="nup_item_${item.id}" class="js-item-nup" maxlength="1000" rows="2">${escapeHtml(item.nup || '')}</textarea>` : ''}
                             <p class="question-card__hint">Selecione a classificação do item e detalhe somente se houver não conformidade.</p>
                         </div>
                     </div>
@@ -433,7 +435,8 @@
                 pendencias.push(`${tituloElemento} (data do elemento)`);
             }
 
-            if (!allNaoSeAplica && !nup) {
+            const temNupPorItem = Array.from(elementoEl.querySelectorAll('.js-item-nup')).some(el => el.value.trim());
+            if (!allNaoSeAplica && !nup && !temNupPorItem) {
                 pendencias.push(`${tituloElemento} (NUP)`);
             }
 
@@ -632,6 +635,7 @@
                 data_elemento: elementoEl.querySelector('.js-elemento-data')?.value || '',
                 itens: Array.from(elementoEl.querySelectorAll('[data-item-id]')).map((itemEl) => ({
                     id: Number(itemEl.getAttribute('data-item-id')),
+                    nup: itemEl.querySelector('.js-item-nup')?.value,
                     analise: itemEl.querySelector('input[type="radio"]:checked')?.value || '',
                     justificativa: serializarJustificativa(itemEl, itemEl.querySelector('.question-card__text label')?.textContent || ''),
                     categoria: normalizarCategoriaNaoConformidade(itemEl.querySelector('.js-item-categoria')?.value || ''),

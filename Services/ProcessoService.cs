@@ -24,6 +24,7 @@ namespace versaoCsharp.Services
 
             var processo = new Processo
             {
+                Entidade = string.IsNullOrWhiteSpace(dados.GetValueOrDefault("entidade")) ? null : ChecklistModelos.EntidadeValida(dados["entidade"]),
                 Numero = dados.GetValueOrDefault("numero")?.Trim() ?? string.Empty,
                 NumeroSiga = dados.GetValueOrDefault("numero_siga")?.Trim(),
                 Objeto = dados.GetValueOrDefault("objeto") ?? string.Empty,
@@ -104,6 +105,7 @@ namespace versaoCsharp.Services
                 processo.NumeroSiga = string.IsNullOrWhiteSpace(siga) ? null : siga.Trim();
             }
 
+            SetIfPresent("entidade", v => processo.Entidade = ChecklistModelos.EntidadeValida(v));
             SetIfPresent("numero", v => processo.Numero = v!);
             SetIfPresent("objeto", v => processo.Objeto = v!);
             SetIfPresent("data_abertura", v => processo.DataAbertura = v!);

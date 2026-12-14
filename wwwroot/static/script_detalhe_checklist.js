@@ -166,6 +166,7 @@
                                         ${itensDoElemento.map((item) => `
                                             <div class="checklist-detalhe-item">
                                                 <div><strong>Pergunta:</strong> ${item.pergunta || '-'}</div>
+                                                ${item.nup ? `<div><strong>NUP(s):</strong> ${item.nup}</div>` : ''}
                                                 <div><strong>Análise:</strong> <span class="item-status ${item.analise}">${mapearResposta(item.analise)}</span></div>
                                                 ${item.justificativa ? `<div><strong>Justificativa:</strong> ${item.justificativa}</div>` : ''}
                                             </div>
@@ -502,6 +503,7 @@
               <div class="elem-status"><span class="status-label">Status:</span> <span class="${statusClass}">${statusTexto}</span></div>
             </div>
             <div class="elem-meta"><strong>Data:</strong> ${formatarData(el.data_elemento) || '-'} \u00b7 <strong>NUP:</strong> ${nupFmt}</div>
+            ${its.filter(it => it.nup || (checklist.entidade === 'AGEDOCE' && checklist.tipo === 'ato-convocatorio-p2')).map(it => `<div class="elem-meta"><strong>${escapeHtml(it.pergunta || '')}</strong><br>NUP(s): ${escapeHtml(it.nup || '-')} | ${escapeHtml(it.analise || 'Pendente')}</div>`).join('')}
             ${apontamentoHTML}
           </div>`;
         }).filter(Boolean).join('');
@@ -563,6 +565,7 @@
         </style>
       </head>
       <body>
+          ${checklist.entidade ? `<div class="elem-meta">Entidade: ${escapeHtml(checklist.entidade)} | Modelo: ${escapeHtml(checklist.modelo_versao || '')}</div>` : ''}
         <div class="logos">
           <img class="logo-left" src="${logoAgevap}" alt="AGEVAP" onerror="this.style.display='none'" />
           <div class="logo-right">

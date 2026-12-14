@@ -5,6 +5,9 @@
     const competenciasInput = document.getElementById('competencias');
     const dataInicioInput = document.getElementById('dataInicio');
     const tipoChecklistSelect = document.getElementById('tipoChecklist');
+    const entidadeSelect = document.getElementById('entidadeChecklist');
+    let modeloAtual = null;
+    let contextoModelo = null;
     const perguntasContainer = document.getElementById('perguntasDinamicas');
 
     const processoMap = new Map();
@@ -70,6 +73,7 @@
         dataInicioInput.value = formatarDataLocalInput(new Date());
         processoSelect.addEventListener('change', onProcessoChange);
         tipoChecklistSelect.addEventListener('change', onTipoChecklistChange);
+        entidadeSelect.addEventListener('change', onTipoChecklistChange);
         await carregarProcessos();
     }
 
@@ -108,22 +112,43 @@
         const processo = processoMap.get(String(processoSelect.value));
         modalidadeInput.value = processo?.modalidade || '';
         competenciasInput.value = processo?.competencia || '';
+        entidadeSelect.value = processo?.entidade || (['AGEVAP', 'AGEDOCE', 'AGEGRANDE'].includes(processo?.entidade_sugerida) ? processo.entidade_sugerida : '');
+        entidadeSelect.disabled = !!processo?.entidade;
+        onTipoChecklistChange();
     }
 
     async function onTipoChecklistChange() {
+        const proximo = { tipo: tipoChecklistSelect.value, entidade: entidadeSelect.value, processo: processoSelect.value };
+        const preenchido = perguntasContainer.querySelector('input[type="radio"]:checked')
+            || Array.from(perguntasContainer.querySelectorAll('input:not([readonly]), textarea')).some(el => !['radio', 'checkbox'].includes(el.type) && el.value);
+        if (contextoModelo && JSON.stringify(proximo) !== JSON.stringify(contextoModelo) && preenchido
+            && !window.confirm('Trocar processo, entidade ou modelo descarta o preenchimento deste novo checklist. Continuar?')) {
+            tipoChecklistSelect.value = contextoModelo.tipo;
+            entidadeSelect.value = contextoModelo.entidade;
+            processoSelect.value = contextoModelo.processo;
+            const anterior = processoMap.get(contextoModelo.processo);
+            modalidadeInput.value = anterior?.modalidade || '';
+            competenciasInput.value = anterior?.competencia || '';
+            entidadeSelect.disabled = !!anterior?.entidade;
+            return;
+        }
+        contextoModelo = proximo;
+        modeloAtual = null;
         const requestId = ++templateRequest;
         templateReady = false;
         const tipo = tipoChecklistSelect.value;
-        const url = templates[tipo];
+        const url = templates[tipo] && entidadeSelect.value && processoSelect.value
+            ? `/api/checklists/modelo?${new URLSearchParams({ tipo, entidade: entidadeSelect.value, processo_id: processoSelect.value })}` : null;
 
         if (!url) {
-            perguntasContainer.innerHTML = '<div class="empty-state">Selecione um tipo de checklist para carregar o formulario.</div>';
+            perguntasContainer.innerHTML = '<div class="empty-state">Selecione o processo, a entidade e o tipo de checklist para carregar o formulario.</div>';
             return;
         }
 
         try {
             const estrutura = await carregarTemplate(url);
             if (requestId !== templateRequest) return;
+            modeloAtual = estrutura;
             const elementos = normalizarEstrutura(estrutura.perguntas || []);
             const marcos = normalizarMarcos(estrutura.perguntas || []);
             if (!elementos.length) throw new Error('Este modelo não tem perguntas publicadas. Solicite a revisão do formulário.');
@@ -146,7 +171,8 @@
 
         const response = await fetch(url, { cache: 'no-store' });
         if (!response.ok) {
-            throw new Error(`Falha ao carregar ${url}`);
+            const erro = await response.json().catch(() => ({}));
+            throw new Error(erro.message || 'Modelo indisponivel para a entidade selecionada.');
         }
 
         const data = await response.json();
@@ -197,6 +223,7 @@
                     : [{ pergunta: registro.pergunta || `Item ${registro.item || index + 1}` }])
                     .map((sub, subIndex) => ({
                         pergunta: sub?.pergunta || `Pergunta ${subIndex + 1}`,
+                        nup_por_item: !!sub?.nup_por_item,
                         resposta: '',
                         justificativa: '',
                         categoria: ''
@@ -204,6 +231,7 @@
                     .filter((sub) => sub.pergunta);
 
                 return {
+                    observacao: registro.observacao || '',
                     titulo: registro.elemento || registro.descricao || `Item ${registro.item || index + 1}`,
                     data: '',
                     nup: registro.nup || '',
@@ -284,6 +312,7 @@
                             <i class="fas fa-file-lines"></i>
                         </span>
                         <h3 class="element-card__title">${escapeHtml(elemento.titulo)}</h3>
+                        ${elemento.observacao ? `<p class="field-helper">${escapeHtml(elemento.observacao)}</p>` : ''}
                         <p class="content-card__subtitle">${elemento.subPerguntas.length} pergunta(s) para preencher.</p>
                     </div>
                     <div class="element-card__toolbar">
@@ -316,6 +345,7 @@
                         <span class="question-card__index">${itemIndex + 1}</span>
                         <div class="question-card__text">
                             <label>${escapeHtml(item.pergunta)}</label>
+                            ${item.nup_por_item ? `<label for="nup_${elementIndex}_${itemIndex}">NUP(s) do documento</label><textarea id="nup_${elementIndex}_${itemIndex}" class="js-item-nup" maxlength="1000" rows="2" placeholder="Informe um ou mais NUPs, separados por ponto e virgula."></textarea>` : ''}
                             <p class="question-card__hint">Selecione a classificacao do item e detalhe somente se houver nao conformidade.</p>
                         </div>
                     </div>
@@ -574,7 +604,8 @@
                 pendencias.push(`${tituloElemento} (data do elemento)`);
             }
 
-            if (!allNaoSeAplica && !nup) {
+            const temNupPorItem = Array.from(elementoEl.querySelectorAll('.js-item-nup')).some(el => el.value.trim());
+            if (!allNaoSeAplica && !nup && !temNupPorItem) {
                 pendencias.push(`${tituloElemento} (NUP)`);
             }
 
@@ -685,11 +716,14 @@
         }
 
         const tipo = tipoChecklistSelect.value;
-        const url = templates[tipo];
+        const contextoSalvamento = templateRequest;
+        const url = templates[tipo] && entidadeSelect.value && processoSelect.value
+            ? `/api/checklists/modelo?${new URLSearchParams({ tipo, entidade: entidadeSelect.value, processo_id: processoSelect.value })}` : null;
         let perguntas = [];
 
         if (url) {
             const estrutura = await carregarTemplate(url);
+            if (contextoSalvamento !== templateRequest || !templateReady) return;
             perguntas = hidratarPerguntas(normalizarEstrutura(estrutura.perguntas || []));
         }
 
@@ -700,6 +734,8 @@
         }
 
         const payload = {
+            entidade: entidadeSelect.value,
+            modelo_versao: modeloAtual?.versao,
             processo_id: Number(processoSelect.value),
             modalidade: modalidadeInput.value,
             tipo: tipo,
@@ -751,6 +787,7 @@
 
                     return {
                         pergunta: item.pergunta,
+                        nup: questionEl?.querySelector('.js-item-nup')?.value || '',
                         resposta: resposta,
                         justificativa: justificativa,
                         categoria: categoria,

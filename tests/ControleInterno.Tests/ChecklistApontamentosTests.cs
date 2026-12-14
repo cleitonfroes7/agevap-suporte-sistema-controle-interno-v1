@@ -25,7 +25,7 @@ public sealed class ChecklistApontamentosTests
         await f.Db.SaveChangesAsync();
         return await new ChecklistService(f.Db).CriarChecklistAsync(processo.Id, new()
         {
-            ["tipo"] = "gestor-unico", ["status"] = status, ["modalidade"] = "dispensa",
+            ["tipo"] = "gestor-unico", ["status"] = status, ["modalidade"] = "dispensa", ["entidade"] = "AGEDOCE",
             ["perguntas"] = Json(new[] { new { titulo = "Documento", date = "2026-12-11", nup = "123",
                 subPerguntas = new[] { new { pergunta = "1.2 Outros apontamentos:", resposta = "nao_conforme",
                     categoria = "Documento ausente", justificativa = "Documento faltando",

@@ -46,10 +46,11 @@ namespace versaoCsharp.Services
             string? AjustesConfirmadosPor,
             string? AjustesConfirmadosEm,
             IReadOnlyList<ChecklistPdfElemento> Elementos,
-            IReadOnlyList<ChecklistPdfItem> Itens);
+            IReadOnlyList<ChecklistPdfItem> Itens, bool MostrarPerguntas = false,
+            string? Entidade = null, string? ModeloVersao = null);
 
         public sealed record ChecklistPdfElemento(int Id, string Nome, string DataElemento, string Nup);
-        public sealed record ChecklistPdfItem(int ElementoId, string Pergunta, string Analise, string? Justificativa, string? Categoria = null);
+        public sealed record ChecklistPdfItem(int ElementoId, string Pergunta, string Analise, string? Justificativa, string? Categoria = null, string? Nup = null);
 
         public async Task<byte[]> GerarChecklistPdfAsync(
             ChecklistPdfRequest request,
@@ -103,7 +104,8 @@ namespace versaoCsharp.Services
                     item.Pergunta,
                     Analise = NormalizarAnalise(item.Analise),
                     item.Justificativa,
-                    item.Categoria
+                    item.Categoria,
+                    item.Nup
                 })
                 .ToList();
 
@@ -190,6 +192,7 @@ namespace versaoCsharp.Services
                     <div class="elem-status"><span class="status-label">Status:</span> <span class="{{statusClasse}}">{{statusTexto}}</span></div>
                   </div>
                   <div class="elem-meta"><strong>Data:</strong> {{Html(elemento.DataElemento)}} · <strong>NUP:</strong> {{Html(nup)}}</div>
+                  {{string.Join("", itensElemento.Where(i => request.MostrarPerguntas || !string.IsNullOrWhiteSpace(i.Nup)).Select(i => $"<div class=\"elem-meta\"><strong>{Html(i.Pergunta)}</strong><br>NUP(s): {Html(i.Nup ?? "-")} · {Html(i.Analise)}</div>"))}}
                   {{apontamentoHtml}}
                 </div>
                 """;
@@ -289,6 +292,7 @@ namespace versaoCsharp.Services
                 </div>
                 <div class="section-title">Sumário Executivo</div>
                 <div class="exec">
+                  {{(request.Entidade == null ? "" : $"<p><strong>Entidade:</strong> {Html(request.Entidade)} · <strong>Modelo:</strong> {Html(request.ModeloVersao)}</p>")}}
                   Este relatório apresenta a análise de conformidade do processo {{Html(request.NumeroProcesso)}} ({{Html(modalidade)}}). Dos {{totalConsiderados}} itens avaliados em {{request.Elementos.Count}} documentos, {{conformes}} estão conformes e {{naoConformes}} não conformes, resultando em {{taxa}}% de conformidade. Na sequência, são apresentados os resultados por documento, as não conformidades e o parecer do Controle Interno.
                 </div>
                 <div class="section-title">Tratativa das não conformidades</div>

@@ -5,6 +5,8 @@ namespace versaoCsharp.Models
 {
     public sealed class CriarProcessoRequest
     {
+        [StringLength(30)]
+        public string? Entidade { get; set; }
         [Required]
         [StringLength(20)]
         public string Numero { get; set; } = string.Empty;

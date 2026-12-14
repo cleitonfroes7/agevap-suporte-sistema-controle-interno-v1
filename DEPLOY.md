@@ -67,6 +67,12 @@ Configure HTTPS no proxy do ambiente publicado. Preserve os volumes das chaves d
 
 ## Verificacao e atualizacao
 
+Para o fluxo de perguntas por entidade, consulte [Checklists por entidade](docs/CHECKLISTS-POR-ENTIDADE.md).
+A atualizacao acrescenta quatro colunas opcionais para entidade, versao e NUPs
+por pergunta, sem substituir os registros existentes. Em producao, manter
+ApplyMigrations=false e a verificacao de compatibilidade habilitada. Nenhum
+script SQL manual de alinhamento faz parte desta publicacao.
+
 ```powershell
 dotnet test "APP-CI-ATUALIZADO versaoCsharp.sln" -c Release
 docker compose up -d --build

@@ -20,6 +20,10 @@ namespace versaoCsharp.Migrations
 
             modelBuilder.Entity("versaoCsharp.Models.Checklist", b =>
             {
+                b.Property<string>("Entidade").HasMaxLength(30).HasColumnType("varchar(30)").HasColumnName("entidade");
+
+                b.Property<string>("ModeloVersao").HasMaxLength(80).HasColumnType("varchar(80)").HasColumnName("modelo_versao");
+
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("int")
@@ -157,6 +161,8 @@ namespace versaoCsharp.Migrations
 
             modelBuilder.Entity("versaoCsharp.Models.Item", b =>
             {
+                b.Property<string>("Nup").HasMaxLength(1000).HasColumnType("varchar(1000)").HasColumnName("nup");
+
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("int")
@@ -202,6 +208,8 @@ namespace versaoCsharp.Migrations
 
             modelBuilder.Entity("versaoCsharp.Models.Processo", b =>
             {
+                b.Property<string>("Entidade").HasMaxLength(30).HasColumnType("varchar(30)").HasColumnName("entidade");
+
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("int")

@@ -24,7 +24,7 @@ public sealed class ExecutivoService(AppDbContext db)
         var dados = await query.OrderByDescending(c => c.DataCriacao).ThenByDescending(c => c.Id)
             .Select(c => new
             {
-                c.Id, c.ProcessoId, c.Tipo, c.Status, c.DataCriacao, c.Modalidade, c.AjustesConfirmados,
+                c.Id, c.ProcessoId, c.Tipo, c.Status, c.DataCriacao, c.Modalidade, c.AjustesConfirmados, c.Entidade,
                 Numero = c.Processo != null ? c.Processo.Numero : "",
                 Area = c.Processo != null ? c.Processo.Area : null,
                 Competencia = c.Competencia,
@@ -62,8 +62,8 @@ public sealed class ExecutivoService(AppDbContext db)
                 Fases = fases,
                 AjustesConfirmados = c.AjustesConfirmados,
                 Diretoria = vinculo.Diretoria,
-                Entidade = vinculo.Entidade,
-                DiretoriaEntidade = vinculo.DiretoriaEntidade,
+                Entidade = c.Entidade ?? vinculo.Entidade,
+                DiretoriaEntidade = c.Entidade == null ? vinculo.DiretoriaEntidade : $"{vinculo.Diretoria} · {c.Entidade}",
                 AreaDiretaNaDiretoria = vinculo.AreaDiretaNaDiretoria,
                 TempoDias = ExecutivoMetricas.JanelaDias(fases),
                 Incidencia = c.NaoConformes > 0 ? "Com não conformidades" : c.Conformes > 0 ? "Sem não conformidades" : "Sem avaliação aplicável",

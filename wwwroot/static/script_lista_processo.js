@@ -576,7 +576,7 @@
         const gestor = document.getElementById('gestor') ? document.getElementById('gestor').value.trim() : '';
         const competencias = document.getElementById('competencia').value.trim();
 
-        if (!numero || !descricao || !modalidade || !data || !competencias || !area) {
+        if (!numero || !descricao || !modalidade || !data || !competencias || !area || !document.getElementById('entidade').value) {
             alert('Preencha todos os campos obrigatórios antes de salvar.');
             return;
         }
@@ -589,6 +589,7 @@
             numero,
             numero_siga: document.getElementById('NumeroSiga').value.trim(),
             objeto: descricao,
+            entidade: document.getElementById('entidade').value,
             modalidade,
             data_abertura: data,
             competencia: competencias,
@@ -746,6 +747,7 @@
         document.getElementById('editarNumeroProcesso').dataset.original = processo.numero || '';
         document.getElementById('editarNumeroSiga').value = processo.numero_siga || '';
         document.getElementById('editarDescricao').value = processo.objeto || '';
+        document.getElementById('editarEntidade').value = processo.entidade || '';
         document.getElementById('editarModalidade').value = processo.modalidade || '';
         document.getElementById('editarDataInicio').value = processo.data_abertura ? String(processo.data_abertura).substring(0, 10) : '';
         preencherSelectAreas(document.getElementById('editarArea'));
@@ -774,6 +776,7 @@
             numero: document.getElementById('editarNumeroProcesso').value.trim(),
             numero_siga: document.getElementById('editarNumeroSiga').value.trim(),
             objeto: document.getElementById('editarDescricao').value.trim(),
+            entidade: document.getElementById('editarEntidade').value,
             modalidade: document.getElementById('editarModalidade').value,
             data_abertura: document.getElementById('editarDataInicio').value,
             area: document.getElementById('editarArea').value.trim(),
@@ -781,7 +784,7 @@
             competencia: document.getElementById('editarCompetencia').value.trim()
         };
 
-        if (!payload.numero || !payload.objeto || !payload.modalidade || !payload.data_abertura || !payload.competencia || !payload.area) {
+        if (!payload.numero || !payload.objeto || !payload.modalidade || !payload.data_abertura || !payload.competencia || !payload.area || !payload.entidade) {
             alert('Preencha todos os campos obrigatórios antes de salvar.');
             return;
         }

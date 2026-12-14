@@ -51,6 +51,17 @@
                 </div>
                 <input type="hidden" id="status" name="status" value="em_preenchimento">
                 <div class="field">
+                    <label for="entidadeChecklist">Entidade do processo</label>
+                    <select id="entidadeChecklist" required>
+                        <option value="">Selecione a entidade</option>
+                        <option value="AGEVAP">AGEVAP</option>
+                        <option value="AGEDOCE">AGEDOCE</option>
+                        <option value="AGEGRANDE">AGEGRANDE</option>
+                        <option value="AGEGOIAS">AGEGOIÁS</option>
+                    </select>
+                    <span class="field-helper" id="entidadeModeloInfo">A entidade define os complementos do checklist e será registrada com o modelo utilizado.</span>
+                </div>
+                <div class="field">
                     <label for="tipoChecklist">Tipo de checklist</label>
                     <select id="tipoChecklist" name="tipoChecklist" required>
                         <option value="">Selecione o tipo</option>

@@ -40,6 +40,7 @@ namespace versaoCsharp.Data
             modelBuilder.Entity<Processo>(entity =>
             {
                 entity.ToTable("processo");
+                entity.Property(e => e.Entidade).HasColumnName("entidade").HasMaxLength(30);
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.Numero).IsUnique().HasDatabaseName("ix_processo_numero");
                 entity.HasIndex(e => e.Area).HasDatabaseName("ix_processo_area");
@@ -58,6 +59,8 @@ namespace versaoCsharp.Data
             modelBuilder.Entity<Checklist>(entity =>
             {
                 entity.ToTable("checklist");
+                entity.Property(e => e.Entidade).HasColumnName("entidade").HasMaxLength(30);
+                entity.Property(e => e.ModeloVersao).HasColumnName("modelo_versao").HasMaxLength(80);
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.ProcessoId).HasDatabaseName("ix_checklist_processo_id");
                 entity.HasIndex(e => e.Status).HasDatabaseName("ix_checklist_status");
@@ -101,6 +104,7 @@ namespace versaoCsharp.Data
             modelBuilder.Entity<Item>(entity =>
             {
                 entity.ToTable("item");
+                entity.Property(e => e.Nup).HasColumnName("nup").HasMaxLength(1000);
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.ElementoId).HasDatabaseName("ix_item_elemento_id");
                 entity.HasIndex(e => e.ChecklistId).HasDatabaseName("ix_item_checklist_id");

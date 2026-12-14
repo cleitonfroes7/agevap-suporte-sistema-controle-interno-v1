@@ -90,6 +90,8 @@ namespace versaoCsharp.Controllers
                 return Json(processos.Select(p => new
                 {
                     id = p.Id,
+                    entidade = p.Entidade,
+                    entidade_sugerida = OrganogramaVinculos.Resolver(p.Area).Entidade,
                     numero_processo = p.Numero,
                     numero_siga = p.NumeroSiga,
                     objeto = p.Objeto,
@@ -196,6 +198,7 @@ namespace versaoCsharp.Controllers
                 return Json(new
                 {
                     id = processo.Id,
+                    entidade = processo.Entidade,
                     numero_processo = processo.Numero,
                     numero_siga = processo.NumeroSiga,
                     objeto = processo.Objeto,
@@ -230,6 +233,7 @@ namespace versaoCsharp.Controllers
 
             var payload = new Dictionary<string, string?>
             {
+                ["entidade"] = dados.Entidade,
                 ["numero"] = dados.Numero.Trim(),
                 ["numero_siga"] = dados.NumeroSiga?.Trim(),
                 ["objeto"] = dados.Objeto.Trim(),
@@ -276,6 +280,7 @@ namespace versaoCsharp.Controllers
                     processo = new
                     {
                         id = processo.Id,
+                        entidade = processo.Entidade,
                         numero = processo.Numero,
                         numero_siga = processo.NumeroSiga,
                         objeto = processo.Objeto,
@@ -323,6 +328,7 @@ namespace versaoCsharp.Controllers
 
                 var dadosAtualizacao = new Dictionary<string, string?>
                 {
+                    ["entidade"] = dados.Entidade,
                     ["numero"] = dados.Numero,
                     ["numero_siga"] = dados.NumeroSiga,
                     ["objeto"] = dados.Objeto,
@@ -341,6 +347,7 @@ namespace versaoCsharp.Controllers
                     processo = new
                     {
                         id = processo.Id,
+                        entidade = processo.Entidade,
                         numero = processo.Numero,
                         numero_siga = processo.NumeroSiga,
                         objeto = processo.Objeto,

@@ -40,6 +40,22 @@ namespace versaoCsharp.Controllers
             return View("~/Views/Dashboard/novo_checklist.cshtml");
         }
 
+        [HttpGet("/api/checklists/modelo")]
+        public async Task<IActionResult> Modelo([FromQuery] int processo_id, [FromQuery] string tipo, [FromQuery] string entidade)
+        {
+            Response.Headers.CacheControl = "no-store";
+            var processo = await _db.Processos.AsNoTracking().SingleOrDefaultAsync(p => p.Id == processo_id);
+            if (processo is null) return NotFound();
+            try
+            {
+                entidade = ChecklistModelos.EntidadeValida(entidade);
+                if (processo.Entidade != null && processo.Entidade != entidade)
+                    throw new InvalidOperationException("A entidade deve corresponder ao processo selecionado.");
+                return Json(ChecklistModelos.Obter(tipo, entidade));
+            }
+            catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+        }
+
         [HttpPost("/novo-checklist")]
         public async Task<IActionResult> NovoChecklistPost([FromBody] Dictionary<string, object?> dados)
         {
@@ -229,6 +245,7 @@ namespace versaoCsharp.Controllers
                     analise = i.Analise,
                     categoria = i.Categoria,
                     apontamento_origem_id = i.ApontamentoOrigemId,
+                    nup = i.Nup,
                     justificativa = i.Justificativa
                 }).ToList();
 
@@ -251,6 +268,8 @@ namespace versaoCsharp.Controllers
                     checklist = new
                     {
                         id = checklist.Id,
+                        entidade = checklist.Entidade,
+                        modelo_versao = checklist.ModeloVersao,
                          numero_processo = checklist.Processo?.Numero,
                         processo_id = checklist.ProcessoId,
                         modalidade = checklist.Modalidade,
@@ -342,7 +361,8 @@ namespace versaoCsharp.Controllers
                         i.ElementoId,
                         i.Pergunta ?? "-",
                         i.Analise ?? string.Empty,
-                        i.Justificativa, i.Categoria)).ToList());
+                        i.Justificativa, i.Categoria, i.Nup)).ToList(),
+                    checklist.Entidade == EmpresasAcesso.Agedoce && checklist.Tipo == "ato-convocatorio-p2", checklist.Entidade, checklist.ModeloVersao);
 
                 var pdf = await _checklistPdfService.GerarChecklistPdfAsync(request, baseUrl, cancellationToken);
                 var numeroProcesso = (checklist.Processo?.Numero ?? $"checklist-{checklist.Id}")
@@ -417,6 +437,7 @@ namespace versaoCsharp.Controllers
                     item = new
                     {
                         id = item.Id,
+                        nup = item.Nup,
                         elemento_id = item.ElementoId,
                         checklist_id = item.ChecklistId,
                         pergunta = item.Pergunta,

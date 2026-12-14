@@ -280,6 +280,16 @@ static void GarantirCompatibilidadeSchema(
     {
         db.Database.OpenConnection();
 
+        // Metadados opcionais: registros antigos permanecem com NULL e sem novas perguntas.
+        if (TabelaExiste(db, "processo") && !ColunaExiste(db, "processo", "entidade"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE `processo` ADD COLUMN `entidade` VARCHAR(30) NULL;");
+        if (TabelaExiste(db, "checklist") && !ColunaExiste(db, "checklist", "entidade"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE `checklist` ADD COLUMN `entidade` VARCHAR(30) NULL;");
+        if (TabelaExiste(db, "checklist") && !ColunaExiste(db, "checklist", "modelo_versao"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE `checklist` ADD COLUMN `modelo_versao` VARCHAR(80) NULL;");
+        if (TabelaExiste(db, "item") && !ColunaExiste(db, "item", "nup"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE `item` ADD COLUMN `nup` VARCHAR(1000) NULL;");
+
         if (TabelaExiste(db, "usuario"))
         {
             if (!ColunaExiste(db, "usuario", "perfil"))
