@@ -8,7 +8,7 @@
         "análise": "",
         "descricao": "",
         "sub_perguntas": [
-          {"pergunta": "24.1 Com os devidos ajustes, se houver"}
+          {"pergunta": "24.1 Com as devidas recomendações, se houver"}
         ]
       },
       {
@@ -28,7 +28,7 @@
         "análise": "",
         "descricao": "",
         "sub_perguntas": [
-          {"pergunta": "26.1 O setor deu ciência às revisões e complementações?"}
+          {"pergunta": "26.1 Se houve recomendações, elas foram atendidas?"}
         ]
       },
 
@@ -41,7 +41,7 @@
 
       {
         "item": "27",
-        "elemento": "27- EDITAL DO ATO CONVOCATÓRIO",
+        "elemento": "27- EDITAL DO ATO CONVOCATÓRIO PARA PUBLICAÇÃO ASSINADO",
         "nup": "",
         "análise": "",
         "descricao": "",
@@ -64,7 +64,14 @@
         "análise": "",
         "descricao": "",
         "sub_perguntas": [
-          {"pergunta": "28.1 Apontamentos:"}
+          {"pergunta": "28.1 Objeto"},
+          {"pergunta": "28.2 Regime de execução (se houver)"},
+          {"pergunta": "28.3 Modalidade e critério de julgamento"},
+          {"pergunta": "28.4 Legislação aplicável"},
+          {"pergunta": "28.5 Data e local da sessão pública"},
+          {"pergunta": "28.6 Valor estimado"},
+          {"pergunta": "28.7 Assinatura"},
+          {"pergunta": "28.8 Outros apontamentos:"}
         ]
       },
       {
@@ -174,5 +181,5 @@
         ]
       }
     ],
-  "versao": "2026-12-11.2"
+  "versao": "2026-12-14"
 }

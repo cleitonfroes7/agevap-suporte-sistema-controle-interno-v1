@@ -168,8 +168,8 @@ namespace versaoCsharp.Migrations
                     .HasColumnName("analise");
 
                 b.Property<string>("Categoria")
-                    .HasMaxLength(100)
-                    .HasColumnType("varchar(100)")
+                    .HasMaxLength(500)
+                    .HasColumnType("varchar(500)")
                     .HasColumnName("categoria");
 
                 b.Property<int>("ChecklistId")
@@ -181,8 +181,7 @@ namespace versaoCsharp.Migrations
                     .HasColumnName("elemento_id");
 
                 b.Property<string>("Justificativa")
-                    .HasMaxLength(10000)
-                    .HasColumnType("varchar(10000)")
+                    .HasColumnType("text")
                     .HasColumnName("justificativa");
 
                 b.Property<string>("Pergunta")
@@ -192,7 +191,7 @@ namespace versaoCsharp.Migrations
                     .HasColumnName("pergunta");
 
                 b.HasKey("Id");
-                b.HasIndex("Analise").HasDatabaseName("ix_item_analise");
+                b.HasIndex("Analise").HasDatabaseName("ix_item_analise").HasAnnotation("MySql:IndexPrefixLength", new[] { 191 });
                 b.HasIndex("Categoria").HasDatabaseName("ix_item_categoria");
                 b.HasIndex("ChecklistId").HasDatabaseName("ix_item_checklist_id");
                 b.Property<int?>("ApontamentoOrigemId").HasColumnType("int").HasColumnName("apontamento_origem_id");
