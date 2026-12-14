@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using versaoCsharp.Data;
+using versaoCsharp.Models;
 
 namespace versaoCsharp.Services;
 
@@ -25,13 +26,18 @@ public static class UsuarioCookieValidator
             return;
         }
         var access = context.HttpContext.RequestServices.GetService<SgqAccessService>();
-        if (access?.Enabled == true)
+        // A local session stays local even when the account is linked to SGQ.
+        // An SGQ session never becomes a local session during an outage or when SSO is disabled.
+        if (UsuarioPrincipalFactory.UsaSgq(context.Principal!))
         {
+            context.Properties.AllowRefresh = false;
             var sgqId = context.Principal?.FindFirstValue(UsuarioPrincipalFactory.SgqIdClaim);
             var stamp = context.Principal?.FindFirstValue(UsuarioPrincipalFactory.SgqStampClaim);
             try
             {
-                if (sgqId == null || stamp == null || usuario.SgqUserId != sgqId
+                if (access?.Enabled != true || sgqId == null || stamp == null || usuario.SgqUserId != sgqId
+                    || !context.Principal!.IsInRole(PerfisAcesso.UserPadrao)
+                    || context.Principal.FindAll(ClaimTypes.Role).Any(c => c.Value != PerfisAcesso.UserPadrao)
                     || await context.HttpContext.RequestServices.GetRequiredService<ISgqClient>().SessionAsync(sgqId, stamp, context.HttpContext.RequestAborted) == null)
                 {
                     context.RejectPrincipal();

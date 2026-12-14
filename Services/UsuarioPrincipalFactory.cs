@@ -13,6 +13,9 @@ public static class UsuarioPrincipalFactory
     public const string SgqIdClaim = "sgq_user_id";
     public const string SgqStampClaim = "sgq_stamp";
 
+    public static bool UsaSgq(ClaimsPrincipal principal) =>
+        principal.HasClaim(c => c.Type == SgqIdClaim || c.Type == SgqStampClaim);
+
     public static string VersaoSessao(Usuario usuario)
     {
         // Changes to credentials or account permissions invalidate previously issued cookies.
@@ -27,15 +30,18 @@ public static class UsuarioPrincipalFactory
 
     public static ClaimsPrincipal Criar(Usuario usuario, string? sgqStamp = null)
     {
+        if (sgqStamp != null && string.IsNullOrWhiteSpace(usuario.SgqUserId))
+            throw new InvalidOperationException("A sessão SGQ exige uma identidade vinculada.");
+        var perfil = sgqStamp == null ? usuario.Perfil : PerfisAcesso.UserPadrao;
         var claims = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
             new Claim(ClaimTypes.Name, usuario.Name),
             new Claim("login", usuario.Login),
             new Claim(ClaimTypes.Email, usuario.Email),
-            new Claim("perfil", usuario.Perfil),
+            new Claim("perfil", perfil),
             new Claim("empresa", usuario.Empresa),
-            new Claim(ClaimTypes.Role, usuario.Perfil),
+            new Claim(ClaimTypes.Role, perfil),
             new Claim(VersaoSessaoClaim, VersaoSessao(usuario))
         };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

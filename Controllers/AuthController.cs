@@ -40,7 +40,6 @@ namespace versaoCsharp.Controllers
         [EnableRateLimiting("login")]
         public async Task<IActionResult> LoginPost()
         {
-            if (_sgq?.Enabled == true) return BadRequest(new { success = false, message = "Entre pelo botão de acesso ao SGQ.", redirect = "/auth/sgq/iniciar" });
             var email = Request.Form["email"].ToString();
             var senha = Request.Form["password"].ToString();
             var rememberFlag = Request.Form["remember"].ToString();
@@ -98,17 +97,21 @@ namespace versaoCsharp.Controllers
         [Authorize(Roles = PerfisAcesso.UserAdm)]
         public IActionResult NovoUsuario()
         {
-            if (_sgq?.Configured == true) return View("acessos_sgq");
+            ViewData["SgqConfigured"] = _sgq?.Configured == true;
             return View("novo_usuario");
         }
+
+        [HttpGet("/acessos-sgq")]
+        [Authorize(Roles = PerfisAcesso.UserAdm)]
+        public IActionResult AcessosSgq() => _sgq?.Configured == true ? View("acessos_sgq") : NotFound();
 
         [HttpGet("/meu-perfil")]
         public IActionResult MeuPerfil()
         {
             ViewData["ActiveNav"] = "perfil";
-            if (_sgq?.Enabled == true)
+            if (UsuarioPrincipalFactory.UsaSgq(User))
             {
-                ViewData["SgqUrl"] = _sgq.Options.BaseUrl.TrimEnd('/');
+                ViewData["SgqUrl"] = _sgq?.Options.BaseUrl.TrimEnd('/') ?? "";
                 return View("meu_perfil_sgq");
             }
             return View("meu_perfil");
@@ -182,10 +185,11 @@ namespace versaoCsharp.Controllers
                             name = usuario.Name,
                             login = usuario.Login,
                             email = usuario.Email,
-                            perfil = usuario.Perfil,
+                            perfil = PerfilVisivel(usuario),
                             empresa = usuario.Empresa,
                             ativo = usuario.Ativo,
                             sgq_user_id = usuario.SgqUserId,
+                            possui_senha_local = AuthService.TemSenhaLocal(usuario),
                             is_admin = usuario.Perfil == PerfisAcesso.UserAdm
                         })
                     });
@@ -203,7 +207,7 @@ namespace versaoCsharp.Controllers
                             name = usuario.Name,
                             login = usuario.Login,
                             email = usuario.Email,
-                            perfil = usuario.Perfil,
+                            perfil = PerfilVisivel(usuario),
                             empresa = usuario.Empresa,
                             ativo = usuario.Ativo
                         }
@@ -233,7 +237,7 @@ namespace versaoCsharp.Controllers
                 return Json(new
                 {
                     success = true,
-                    usuario = new { id = u.Id, name = u.Name, login = u.Login, email = u.Email, perfil = u.Perfil, empresa = u.Empresa, ativo = u.Ativo }
+                    usuario = new { id = u.Id, name = u.Name, login = u.Login, email = u.Email, perfil = PerfilVisivel(u), empresa = u.Empresa, ativo = u.Ativo }
                 });
             }
             catch (System.Exception ex)
@@ -255,6 +259,8 @@ namespace versaoCsharp.Controllers
 
             try
             {
+                if (UsuarioPrincipalFactory.UsaSgq(User) && !string.IsNullOrWhiteSpace(dados.Senha))
+                    return BadRequest(new { message = "A senha local só pode ser alterada após entrar com as credenciais do Controle Interno. Sua senha SGQ é gerenciada no SGQ." });
                 if (!ModelState.IsValid)
                 {
                     Response.StatusCode = 400;
@@ -299,7 +305,7 @@ namespace versaoCsharp.Controllers
                 {
                     success = true,
                     message = "Usuário atualizado com sucesso",
-                    usuario = new { id = u.Id, name = u.Name, login = u.Login, email = u.Email, perfil = u.Perfil, empresa = u.Empresa, ativo = u.Ativo }
+                    usuario = new { id = u.Id, name = u.Name, login = u.Login, email = u.Email, perfil = PerfilVisivel(u), empresa = u.Empresa, ativo = u.Ativo }
                 });
             }
             catch (System.Exception ex)
@@ -341,13 +347,13 @@ namespace versaoCsharp.Controllers
 
         private async Task<AuthenticationProperties> PropriedadesSessaoAtual()
         {
-            var properties = new AuthenticationProperties { IsPersistent = false };
-            if (_sgq?.Enabled == true)
+            var current = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            var properties = new AuthenticationProperties
             {
-                var current = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-                properties.AllowRefresh = false;
-                properties.ExpiresUtc = current.Properties?.ExpiresUtc ?? DateTimeOffset.UtcNow.AddHours(8);
-            }
+                IsPersistent = current.Properties?.IsPersistent ?? false,
+                ExpiresUtc = current.Properties?.ExpiresUtc,
+                AllowRefresh = UsuarioPrincipalFactory.UsaSgq(User) ? false : current.Properties?.AllowRefresh
+            };
             return properties;
         }
 
@@ -401,7 +407,7 @@ namespace versaoCsharp.Controllers
                         name = usuario.Name,
                         login = usuario.Login,
                         email = usuario.Email,
-                        perfil = usuario.Perfil,
+                        perfil = PerfilVisivel(usuario),
                         empresa = usuario.Empresa
                     }
                 });
@@ -412,6 +418,9 @@ namespace versaoCsharp.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
+        private string PerfilVisivel(Usuario usuario) => IsCurrentUser(usuario.Id) && UsuarioPrincipalFactory.UsaSgq(User)
+            ? PerfisAcesso.UserPadrao : usuario.Perfil;
 
         private int? GetCurrentUserId()
         {

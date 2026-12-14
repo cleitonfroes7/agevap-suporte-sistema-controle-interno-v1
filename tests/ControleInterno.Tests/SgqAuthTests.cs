@@ -75,6 +75,7 @@ public sealed class SgqAuthTests(SgqAppFixture app) : IClassFixture<SgqAppFixtur
         var localId = await app.LocalUser(email, PerfisAcesso.UserCi);
         using var client = app.Client();
         Assert.Equal(HttpStatusCode.Redirect, (await app.Login(client, id)).StatusCode);
+        Assert.Equal(PerfisAcesso.UserPadrao, app.CurrentTicket().Principal.FindFirstValue(ClaimTypes.Role));
         await using var db = app.Db();
         var user = await db.Usuarios.SingleAsync(u => u.Id == localId);
         Assert.Equal(id, user.SgqUserId);
@@ -124,15 +125,164 @@ public sealed class SgqAuthTests(SgqAppFixture app) : IClassFixture<SgqAppFixtur
     }
 
     [Fact]
-    public async Task SenhaLocalNaoFuncionaNoModoSgqENaoHaCampoDeSenhaNaTela()
+    public async Task LoginMistoMantemFormularioLocalEBotaoSgq()
     {
         using var client = app.Client();
         var html = await client.GetStringAsync("/login");
-        Assert.Contains("Entrar com SGQ", html);
-        Assert.DoesNotContain("type=\"password\"", html);
+        Assert.Contains("Entrar com o SGQ", html);
+        Assert.Contains("type=\"password\"", html);
         Assert.DoesNotContain(app.Secret, html);
         using var scope = app.Services.CreateScope();
         Assert.Null(await scope.ServiceProvider.GetRequiredService<AuthService>().AutenticarAsync("admin@example.com", "qualquer"));
+    }
+
+    [Fact]
+    public async Task MesmaContaMantemAdministradorLocalMasSgqRecebeSomentePerfilComum()
+    {
+        var email = Guid.NewGuid().ToString("N") + "@example.com";
+        var centralId = await app.CentralUser(email);
+        var localId = await app.PasswordUser(email, PerfisAcesso.UserAdm);
+        using var local = app.Client();
+        Assert.Equal(HttpStatusCode.Redirect, (await app.LocalLogin(local, email)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await local.GetAsync("/api/usuarios/diretorio-sgq")).StatusCode);
+        using var central = app.Client();
+        Assert.Equal(HttpStatusCode.Redirect, (await app.Login(central, centralId)).StatusCode);
+        Assert.Equal(PerfisAcesso.UserPadrao, app.CurrentTicket().Principal.FindFirstValue(ClaimTypes.Role));
+        var current = await central.GetFromJsonAsync<JsonElement>("/api/usuario-atual");
+        Assert.Equal(localId, current.GetProperty("usuario").GetProperty("id").GetInt32());
+        Assert.Equal(PerfisAcesso.UserPadrao, current.GetProperty("usuario").GetProperty("perfil").GetString());
+        foreach (var path in new[] { "/novo-usuario", "/acessos-sgq", "/api/usuarios/diretorio-sgq", "/api/dashboard/executivo", "/api/relatorios" })
+            Assert.Equal(HttpStatusCode.Forbidden, (await central.GetAsync(path)).StatusCode);
+        await using (var db = app.Db()) Assert.Equal(PerfisAcesso.UserAdm, (await db.Usuarios.SingleAsync(u => u.Id == localId)).Perfil);
+        using var again = app.Client();
+        Assert.Equal(HttpStatusCode.Redirect, (await app.LocalLogin(again, email)).StatusCode);
+        Assert.Equal(PerfisAcesso.UserAdm, app.CurrentTicket().Principal.FindFirstValue(ClaimTypes.Role));
+    }
+
+    [Fact]
+    public async Task FalhaNoSgqNaoInterrompeSessaoLocalNemSeuLogin()
+    {
+        var email = Guid.NewGuid().ToString("N") + "@example.com";
+        var id = await app.CentralUser(email);
+        await app.PasswordUser(email, PerfisAcesso.UserCi);
+        using var central = app.Client(); await app.Login(central, id);
+        using var local = app.Client(); await app.LocalLogin(local, email);
+        app.Outage = true;
+        try
+        {
+            var calls = app.SessionRequests;
+            Assert.Equal(HttpStatusCode.OK, (await local.GetAsync("/api/usuario-atual")).StatusCode);
+            Assert.Equal(calls, app.SessionRequests);
+            using var another = app.Client();
+            Assert.Equal(HttpStatusCode.Redirect, (await app.LocalLogin(another, email)).StatusCode);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, (await central.GetAsync("/api/usuario-atual")).StatusCode);
+        }
+        finally { app.Outage = false; }
+    }
+
+    [Fact]
+    public async Task DesativacaoNoCiBloqueiaAsDuasFormasDeEntrada()
+    {
+        var email = Guid.NewGuid().ToString("N") + "@example.com";
+        var id = await app.CentralUser(email);
+        var localId = await app.PasswordUser(email, PerfisAcesso.UserCi);
+        using var central = app.Client(); await app.Login(central, id);
+        using var local = app.Client(); await app.LocalLogin(local, email);
+        await using (var db = app.Db()) { var user = await db.Usuarios.AsTracking().SingleAsync(u => u.Id == localId); user.Ativo = false; await db.SaveChangesAsync(); }
+        Assert.Equal(HttpStatusCode.Unauthorized, (await central.GetAsync("/api/usuario-atual")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await local.GetAsync("/api/usuario-atual")).StatusCode);
+        using var freshLocal = app.Client();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await app.LocalLogin(freshLocal, email)).StatusCode);
+        using var freshSgq = app.Client();
+        Assert.Equal(HttpStatusCode.Forbidden, (await app.Login(freshSgq, id)).StatusCode);
+    }
+
+    [Fact]
+    public async Task SessaoSgqNaoPodeTrocarSenhaLocalNemPromoverSeuPerfil()
+    {
+        var email = Guid.NewGuid().ToString("N") + "@example.com";
+        var id = await app.CentralUser(email);
+        var localId = await app.PasswordUser(email, PerfisAcesso.UserAdm);
+        using var central = app.Client(); await app.Login(central, id);
+        var token = await Csrf(central);
+        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/usuarios/" + localId)
+        { Content = JsonContent.Create(new { senha = "Nova-senha-indevida-2026!", perfil = PerfisAcesso.UserAdm }) };
+        request.Headers.Add("X-CSRF-TOKEN", token);
+        Assert.Equal(HttpStatusCode.BadRequest, (await central.SendAsync(request)).StatusCode);
+        using var local = app.Client();
+        Assert.Equal(HttpStatusCode.Redirect, (await app.LocalLogin(local, email)).StatusCode);
+    }
+
+    [Fact]
+    public async Task ContaCriadaSomentePeloSgqNaoRecebeSenhaLocalOuPerfilElevado()
+    {
+        var id = await app.CentralUser();
+        using var central = app.Client(); await app.Login(central, id);
+        await using var db = app.Db();
+        var user = await db.Usuarios.SingleAsync(u => u.SgqUserId == id);
+        var auth = new AuthService(db);
+        Assert.Null(await auth.AutenticarAsync(user.Email, user.Senha));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => auth.AtualizarUsuarioAsync(user.Id, new() { ["senha"] = "Senha-indevida-2026!" }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => auth.AtualizarUsuarioAsync(user.Id, new() { ["perfil"] = PerfisAcesso.UserAdm }));
+        using var scope = app.Services.CreateScope();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<SgqAccessService>().GrantAsync(id, PerfisAcesso.UserAdm, "AGEVAP", null));
+    }
+
+    [Fact]
+    public async Task DesativarOpcaoSgqRevogaSomenteSessoesSgq()
+    {
+        var email = Guid.NewGuid().ToString("N") + "@example.com";
+        var id = await app.CentralUser(email);
+        await app.PasswordUser(email, PerfisAcesso.UserCi);
+        using var central = app.Client(); await app.Login(central, id);
+        using var local = app.Client(); await app.LocalLogin(local, email);
+        var config = app.Services.GetRequiredService<IOptions<SgqAuthOptions>>().Value;
+        config.Enabled = false;
+        try
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await central.GetAsync("/api/usuario-atual")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await local.GetAsync("/api/usuario-atual")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await local.GetAsync("/auth/sgq/retorno")).StatusCode);
+            var html = await local.GetStringAsync("/login");
+            Assert.Contains("type=\"password\"", html);
+            Assert.DoesNotContain("href=\"/auth/sgq/iniciar\"", html);
+        }
+        finally { config.Enabled = true; }
+    }
+
+    [Fact]
+    public async Task CookieSgqAntigoComPerfilElevadoERecusado()
+    {
+        using var client = app.Client(); await app.Login(client, SgqAppFixture.AdminSubject);
+        var ticket = app.CurrentTicket();
+        var identity = (ClaimsIdentity)ticket.Principal.Identity!;
+        identity.RemoveClaim(identity.FindFirst(ClaimTypes.Role)!);
+        identity.AddClaim(new Claim(ClaimTypes.Role, PerfisAcesso.UserAdm));
+        var options = app.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(CookieAuthenticationDefaults.AuthenticationScheme);
+        app.LastCookies!.Add(client.BaseAddress!, new Cookie(options.Cookie.Name!, options.TicketDataFormat.Protect(ticket), "/"));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/usuario-atual")).StatusCode);
+    }
+
+    [Fact]
+    public async Task SenhaLocalPodeSerAlteradaAposEntrarLocalmenteSemAlterarSenhaSgq()
+    {
+        var email = Guid.NewGuid().ToString("N") + "@example.com";
+        var centralId = await app.CentralUser(email);
+        var localId = await app.PasswordUser(email, PerfisAcesso.UserCi);
+        using var central = app.Client(); await app.Login(central, centralId);
+        using var local = app.Client(); await app.LocalLogin(local, email);
+        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/usuarios/" + localId)
+        { Content = JsonContent.Create(new { senha = "Nova-senha-local-valida-2026!" }) };
+        request.Headers.Add("X-CSRF-TOKEN", await Csrf(local));
+        Assert.Equal(HttpStatusCode.OK, (await local.SendAsync(request)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await local.GetAsync("/api/usuario-atual")).StatusCode);
+        await using var db = app.Db();
+        var auth = new AuthService(db);
+        Assert.Null(await auth.AutenticarAsync(email, SgqAppFixture.LocalPassword));
+        Assert.Equal(localId, (await auth.AutenticarAsync(email, "Nova-senha-local-valida-2026!"))!.Id);
+        using var anotherSgq = app.Client();
+        Assert.Equal(HttpStatusCode.Redirect, (await app.Login(anotherSgq, centralId)).StatusCode);
+        Assert.Equal(PerfisAcesso.UserPadrao, app.CurrentTicket().Principal.FindFirstValue(ClaimTypes.Role));
     }
 
     [Fact]
@@ -181,7 +331,7 @@ public sealed class SgqAuthTests(SgqAppFixture app) : IClassFixture<SgqAppFixtur
     {
         var email = Guid.NewGuid().ToString("N") + "@example.com";
         var id = await app.CentralUser(email);
-        using var client = app.Client(); await app.Login(client, SgqAppFixture.AdminSubject);
+        using var client = app.Client(); await app.LocalLogin(client, "admin@example.com");
         var json = await client.GetStringAsync("/api/processos/funcionarios");
         Assert.Contains(email, json);
         await using var db = app.Db();
@@ -201,7 +351,7 @@ public sealed class SgqAuthTests(SgqAppFixture app) : IClassFixture<SgqAppFixtur
 
     private static async Task<string> Csrf(HttpClient client)
     {
-        var html = await client.GetStringAsync("/novo-usuario");
+        var html = await client.GetStringAsync("/login");
         var token = Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"");
         Assert.True(token.Success);
         return WebUtility.HtmlDecode(token.Groups[1].Value);
@@ -212,7 +362,7 @@ public sealed class SgqAuthTests(SgqAppFixture app) : IClassFixture<SgqAppFixtur
     {
         var localId = await app.LocalUser(Guid.NewGuid().ToString("N") + "@antigo.example.com", PerfisAcesso.UserCi);
         var centralId = await app.CentralUser(verified: false);
-        using var client = app.Client(); await app.Login(client, SgqAppFixture.AdminSubject);
+        using var client = app.Client(); await app.LocalLogin(client, "admin@example.com");
         var token = await Csrf(client);
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/usuarios/acesso-sgq")
         { Content = JsonContent.Create(new { sgqUserId = centralId, localUserId = localId, perfil = PerfisAcesso.UserCi, empresa = "AGEDOCE" }) };
@@ -232,10 +382,12 @@ public sealed class SgqAuthTests(SgqAppFixture app) : IClassFixture<SgqAppFixtur
         using var client = app.Client(); await app.Login(client, SgqAppFixture.AdminSubject);
         var original = app.CurrentTicket().Properties.ExpiresUtc;
         var token = await Csrf(client);
-        using (var semToken = await client.PostAsJsonAsync("/api/usuarios/acesso-sgq", new { sgqUserId = SgqAppFixture.AdminSubject, perfil = PerfisAcesso.UserAdm, empresa = "AGEVAP" }))
+        var current = await client.GetFromJsonAsync<JsonElement>("/api/usuario-atual");
+        var path = "/api/usuarios/" + current.GetProperty("usuario").GetProperty("id").GetInt32();
+        using (var semToken = await client.PutAsJsonAsync(path, new { }))
             Assert.Equal(HttpStatusCode.BadRequest, semToken.StatusCode);
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/usuarios/acesso-sgq")
-        { Content = JsonContent.Create(new { sgqUserId = SgqAppFixture.AdminSubject, perfil = PerfisAcesso.UserAdm, empresa = "AGEVAP" }) };
+        using var request = new HttpRequestMessage(HttpMethod.Put, path)
+        { Content = JsonContent.Create(new { }) };
         request.Headers.Add("X-CSRF-TOKEN", token);
         Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(request)).StatusCode);
         Assert.Equal(original, app.CurrentTicket().Properties.ExpiresUtc);
@@ -258,8 +410,10 @@ public sealed class SgqFixtureDb(DbContextOptions<SgqFixtureDb> options) : Ident
 public sealed class SgqAppFixture : IAsyncLifetime
 {
     public const string AdminSubject = "central-admin";
+    public const string LocalPassword = "Senha-local-de-teste-2026!";
     public string Secret { get; } = new('k', 64);
     public bool Outage { get; set; }
+    public int SessionRequests;
     public CookieContainer? LastCookies { get; private set; }
     private readonly SqliteConnection ciConnection = new("Data Source=:memory:");
     private readonly SqliteConnection sgqConnection = new("Data Source=:memory:");
@@ -305,7 +459,7 @@ public sealed class SgqAppFixture : IAsyncLifetime
             .AddScheme<AuthenticationSchemeOptions, CentralCookieHandler>(IdentityConstants.ApplicationScheme, _ => { })
             .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, o =>
             {
-                o.SlidingExpiration = false;
+                o.SlidingExpiration = true;
                 o.Events.OnValidatePrincipal = UsuarioCookieValidator.ValidarAsync;
                 o.Events.OnRedirectToLogin = context => { context.Response.StatusCode = context.HttpContext.Items.ContainsKey("sgq_indisponivel") ? 503 : 401; return Task.CompletedTask; };
                 o.Events.OnRedirectToAccessDenied = context => { context.Response.StatusCode = 403; return Task.CompletedTask; };
@@ -324,7 +478,8 @@ public sealed class SgqAppFixture : IAsyncLifetime
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
         await CentralUser("admin@example.com", subject: AdminSubject);
         await using var db = Db();
-        db.Usuarios.Add(new() { SgqUserId = AdminSubject, Name = "Admin CI", Email = "admin@example.com", Login = "admin", Senha = "hash-local-preservado", Perfil = PerfisAcesso.UserAdm });
+        var admin = await new AuthService(db).CriarUsuarioAsync("Admin CI", "admin", "admin@example.com", LocalPassword, PerfisAcesso.UserAdm);
+        admin.SgqUserId = AdminSubject;
         await db.SaveChangesAsync();
     }
     public async Task<string> CentralUser(string? email = null, bool verified = true, string? subject = null)
@@ -342,6 +497,20 @@ public sealed class SgqAppFixture : IAsyncLifetime
         await using var db = Db();
         var user = new Usuario { Name = "Histórico local", Email = email, Login = Guid.NewGuid().ToString("N"), Perfil = role, Senha = "hash-local-preservado" };
         db.Usuarios.Add(user); await db.SaveChangesAsync(); return user.Id;
+    }
+    public async Task<int> PasswordUser(string email, string role)
+    {
+        await using var db = Db();
+        return (await new AuthService(db).CriarUsuarioAsync("Conta local de teste", Guid.NewGuid().ToString("N"), email, LocalPassword, role)).Id;
+    }
+    public async Task<HttpResponseMessage> LocalLogin(HttpClient client, string email)
+    {
+        var html = await client.GetStringAsync("/login");
+        var token = Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/login")
+        { Content = new FormUrlEncodedContent(new Dictionary<string,string> { ["email"] = email, ["password"] = LocalPassword }) };
+        request.Headers.Add("X-CSRF-TOKEN", WebUtility.HtmlDecode(token));
+        return await client.SendAsync(request);
     }
     public async Task ChangeCentral(string id, Action<AGEVAPUser> change)
     {
@@ -363,8 +532,15 @@ public sealed class SgqAppFixture : IAsyncLifetime
     public async Task DisposeAsync() { await application.DisposeAsync(); ciConnection.Dispose(); sgqConnection.Dispose(); }
     private sealed class OutageHandler(SgqAppFixture app) : DelegatingHandler(new HttpClientHandler { AllowAutoRedirect = false })
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
-            app.Outage && request.RequestUri!.AbsolutePath.EndsWith("/session") ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)) : base.SendAsync(request, ct);
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (request.RequestUri!.AbsolutePath.EndsWith("/session"))
+            {
+                Interlocked.Increment(ref app.SessionRequests);
+                if (app.Outage) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            }
+            return base.SendAsync(request, ct);
+        }
     }
     private sealed class CentralCookieHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
         : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)

@@ -15,7 +15,8 @@
         const pessoa = diretorio.find(p => p.id === pessoas.value);
         const local = usuarios.find(u => u.sgq_user_id === pessoa?.id || u.email?.toLowerCase() === pessoa?.email?.toLowerCase());
         cadastro.value = local?.id ? String(local.id) : '';
-        document.getElementById('perfilSgq').value = local?.perfil || 'USER_PADRAO';
+        document.getElementById('perfilSgq').value = local?.possui_senha_local ? local.perfil : 'USER_PADRAO';
+        document.getElementById('perfilSgq').disabled = !local?.possui_senha_local;
         document.getElementById('empresaSgq').value = local?.empresa || (/@agedoce/i.test(pessoa?.email || '') ? 'AGEDOCE' : /@agegrande/i.test(pessoa?.email || '') ? 'AGEGRANDE' : /@(?:agegoias|goias\.gov)/i.test(pessoa?.email || '') ? 'AGEGOIAS' : 'AGEVAP');
     }
     async function carregar() {
@@ -36,12 +37,12 @@
                 const td = document.createElement('td'); td.textContent = texto; tr.appendChild(td);
             });
             const td = tr.lastElementChild;
-            const botao = document.createElement('button'); botao.type = 'button'; botao.className = 'btn btn-secondary'; botao.textContent = u.ativo ? 'Desativar acesso local' : 'Ativar acesso local';
+            const botao = document.createElement('button'); botao.type = 'button'; botao.className = 'btn btn-secondary'; botao.textContent = u.ativo ? 'Desativar acesso ao CI' : 'Ativar acesso ao CI';
             botao.addEventListener('click', async () => {
                 botao.disabled = true;
                 try {
                     await json(`/api/usuarios/${u.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ativo: u.ativo ? 'false' : 'true' }) });
-                    status.textContent = 'Acesso local atualizado. Cadastro do SGQ preservado.';
+                    status.textContent = 'Acesso ao CI atualizado para as duas formas de entrada. Cadastro do SGQ preservado.';
                     await carregar();
                 } catch (error) { status.textContent = error.message; botao.disabled = false; }
             });
@@ -51,7 +52,9 @@
     pessoas.addEventListener('change', selecionar);
     cadastro.addEventListener('change', () => {
         const local = usuarios.find(u => String(u.id) === cadastro.value);
-        if (local) { document.getElementById('perfilSgq').value = local.perfil; document.getElementById('empresaSgq').value = local.empresa; }
+        document.getElementById('perfilSgq').value = local?.possui_senha_local ? local.perfil : 'USER_PADRAO';
+        document.getElementById('perfilSgq').disabled = !local?.possui_senha_local;
+        if (local) document.getElementById('empresaSgq').value = local.empresa;
     });
     document.getElementById('formAcessoSgq').addEventListener('submit', async event => {
         event.preventDefault();

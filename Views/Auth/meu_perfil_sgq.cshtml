@@ -11,7 +11,8 @@
         <p><strong>Nome:</strong> @User.Identity?.Name</p>
         <p><strong>E-mail:</strong> @User.FindFirstValue(ClaimTypes.Email)</p>
         <p><strong>Perfil no Controle Interno:</strong> @User.FindFirstValue(ClaimTypes.Role)</p>
-        <p>Seu login é gerenciado pelo SGQ. Para alterar seus dados ou sua senha, acesse o perfil central.</p>
+        <p>Você entrou pelo SGQ e possui acesso de usuário comum nesta sessão. Para alterar seus dados ou sua senha SGQ, acesse o perfil central.</p>
+        <p>Se você já possui uma senha local do Controle Interno, ela continua válida. Para usar seu perfil local ou alterar essa senha, saia e entre com as credenciais do Controle Interno.</p>
         <a class="btn btn-primary" href="@(sgq + "/Identity/Account/Manage")" target="_blank" rel="noopener">Gerenciar perfil e senha no SGQ</a>
     </div>
 </section>

@@ -28,6 +28,10 @@ O cadastro de usuarios pela interface exige um administrador existente. O bootst
 ## Dockploy com banco externo
 
 Para o login central, seguir [Login central SGQ](docs/LOGIN-CENTRAL-SGQ.md).
+O login com senha local permanece disponível. Habilitar SGQ_AUTH_ENABLED
+acrescenta o botão SGQ; qualquer sessão iniciada por ele tem somente perfil
+comum. Administradores e usuários CI utilizam suas credenciais locais para
+acessar seus perfis existentes. A integração requer o adaptador no SGQ.
 O modo SGQ vem desativado e depende da publicação coordenada do adaptador no
 SGQ, configuração da chave exclusiva e vínculo prévio dos administradores.
 Esta integração não usa conexão SQL do Controle Interno para o banco SGQ.

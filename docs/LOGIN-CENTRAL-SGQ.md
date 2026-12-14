@@ -1,25 +1,35 @@
-# Login central do Controle Interno pelo SGQ
+# Login local e entrada com SGQ no Controle Interno
 
 Implementação preparada localmente em 14/12/2026. Não foi ativada em produção.
 
 ## Funcionamento
 
-O usuário escolhe Entrar com SGQ. O navegador segue para o SGQ, que executa
+O formulário de usuário/senha do Controle Interno permanece disponível.
+Quando `SGQ_AUTH_ENABLED=true`, a mesma tela também oferece Entrar com o SGQ.
+Ativar essa opção não desliga o login local nem altera as senhas existentes.
+
+Ao escolher o botão SGQ, o navegador segue para o SGQ, que executa
 seu login normal, incluindo bloqueios e autenticação em duas etapas quando
 configurada. O Controle Interno não recebe a senha. O retorno utiliza código
 descartável, PKCE S256 e correlação protegida por Data Protection.
 
 O código vale dois minutos e é consumido uma única vez. O retorno do navegador
 deve coincidir exatamente com o endereço cadastrado. O cookie de correlação é
-HttpOnly, SameSite=Lax, Secure em produção e vale três minutos. A sessão local
-é criptografada, não tem renovação deslizante e dura no máximo oito horas,
+HttpOnly, SameSite=Lax, Secure em produção e vale três minutos. A sessão emitida
+pela entrada SGQ é criptografada, não tem renovação deslizante e dura no máximo oito horas,
 respeitando o limite concedido pelo SGQ. Edições do próprio acesso preservam
 o vencimento original.
 
-A cada requisição autenticada, o CI confere seu usuário local e revalida ID e
-SecurityStamp no SGQ. Desativação, bloqueio ou troca do stamp no SGQ revogam o
-acesso. Uma indisponibilidade resulta em erro 503, sem fallback para senha
-local; o cookie válido não é apagado apenas por uma falha temporária.
+A cada requisição autenticada, o CI confere seu usuário local. Somente as
+sessões emitidas pelo botão SGQ revalidam ID e SecurityStamp no SGQ.
+Desativação, bloqueio ou troca do stamp no SGQ revogam essas sessões.
+Indisponibilidade do SGQ resulta em erro 503 para uma sessão SGQ, sem convertê-la
+automaticamente em sessão local; seu cookie válido não é apagado por uma
+falha temporária. A entrada e a sessão com senha local continuam funcionando
+sem consultar o SGQ. Sessões locais preservam o comportamento de Lembrar-me
+e renovação de prazo. Desativar a conta no CI bloqueia ambas as entradas.
+Desativar apenas a conta SGQ não desativa uma credencial local independente;
+para bloquear toda entrada nesta aplicação, desativar a conta no CI.
 Sair do Controle Interno encerra sua sessão local. A sessão do SGQ e as dos
 outros aplicativos não são encerradas por essa ação.
 
@@ -27,8 +37,12 @@ outros aplicativos não são encerradas por essa ação.
 
 - O identificador estável é `usuario.sgq_user_id`, único e opcional.
 - Os IDs locais e seus vínculos históricos são preservados.
-- Um novo usuário autenticado recebe `USER_PADRAO`, nunca o papel Admin do SGQ.
-- `USER_CI`, `USER_ADM`, entidade da conta e bloqueio local são geridos no CI.
+- Toda sessão iniciada pelo SGQ recebe exclusivamente `USER_PADRAO`, inclusive
+  quando a identidade está vinculada a um administrador ou usuário CI local.
+- O perfil gravado de um cadastro local existente é preservado. `USER_CI`
+  e `USER_ADM` só são utilizados ao entrar com a senha local do CI. Nenhum
+  papel administrativo do SGQ é importado.
+- Entidade da conta e bloqueio do acesso ao CI são geridos no CI.
 - O login nunca reativa automaticamente um acesso local desativado.
 - Para um cadastro existente sem vínculo, a associação automática por e-mail
   exige e-mail verificado no SGQ. Caso contrário, um administrador deve
@@ -36,10 +50,13 @@ outros aplicativos não são encerradas por essa ação.
 - Quando o e-mail mudou, o administrador seleciona o cadastro local anterior
   e a identidade SGQ correspondente. O ID local, sua senha antiga e histórico
   são mantidos. O nome/e-mail passam a acompanhar a identidade escolhida.
-- Senhas antigas permanecem apenas para compatibilidade do modo local. No
-  modo SGQ o backend recusa autenticação e alteração de senha local. Novos
-  registros locais recebem um marcador aleatório, sem cópia de senha ou hash
-  do SGQ. Nome, e-mail e senha são geridos no SGQ.
+- Senhas locais existentes permanecem válidas mesmo com o botão SGQ ativo.
+  Sua alteração exige entrar localmente; uma sessão SGQ não pode redefinir
+  a senha local nem elevar seu perfil. Contas criadas somente pela entrada
+  SGQ recebem marcador aleatório inutilizável como senha, permanecem com
+  perfil comum e não ganham senha local pela tela de perfil.
+- Para contas vinculadas, nome e e-mail acompanham o SGQ. A senha SGQ é
+  gerida no SGQ; a senha local preexistente é gerida no CI, separadamente.
 
 No modo central a lista de gestores consulta os usuários ativos do diretório
 SGQ; não depende de todos terem entrado antes no Controle Interno e não
@@ -48,7 +65,7 @@ a lista continua consultando os usuários ativos da tabela `usuario` do CI.
 
 ## Publicação coordenada, sem modificar a referência visual
 
-O projeto de referência `APP-SGQ-NOVO` não foi alterado. O arquivo
+O adaptador desta integração ainda precisa ser incluído no projeto SGQ. O arquivo
 `integrations/sgq/ControleInternoAuthController.cs` é um adaptador pronto para
 ser revisado e incluído em `GestaoDeQualidade/Controllers` pelo responsável
 pelo SGQ. Ele não é compilado nem hospedado dentro do Controle Interno.
@@ -111,11 +128,14 @@ atende ambientes com histórico alinhado e bloqueia reversão destrutiva.
 
 ### 3. Vincular antes os administradores e conferir divergências
 
-Entrar com o administrador local e abrir Administração / Usuários. Quando
-as URLs e a chave estão configuradas, essa página mostra o diretório SGQ e
-os vínculos locais. Selecionar a pessoa e o cadastro local a preservar,
-conferir a entidade da conta e salvar o perfil local correto. Vincular todos
-os administradores necessários antes da troca do login.
+Entrar com o administrador usando a senha local e abrir Administração /
+Usuários. O cadastro de usuários locais e a troca de suas senhas continuam
+nessa página. Quando as URLs e a chave estão configuradas, o link Gerenciar
+vínculos com o SGQ abre `/acessos-sgq`, com diretório e vínculos existentes.
+Selecionar a pessoa e o cadastro local a preservar, conferir a entidade e
+o perfil para entrada local. Contas que utilizam somente o SGQ permanecem
+com perfil comum. Não existe troca obrigatória do login: os administradores
+continuam administrando o CI pela entrada com senha local.
 
 Na leitura de produção desta análise, 12 dos 14 usuários do CI tinham
 correspondência exata por e-mail no SGQ. As duas divergências precisam ser
@@ -126,8 +146,11 @@ Se faltar conta no SGQ, providenciar seu cadastro central por seu responsável.
 ### 4. Ativar e conferir
 
 Depois de validar o diretório e os vínculos, definir `SGQ_AUTH_ENABLED=true`
-no CI e atualizar apenas o serviço web. Entrar novamente pelo botão SGQ.
-Conferir administrador, usuário CI, usuário padrão e o seletor de gestores.
+no CI e atualizar apenas o serviço web. Conferir as duas opções na tela.
+Pela senha local, conferir os perfis já existentes; pelo botão SGQ, conferir
+que inclusive uma conta administradora vinculada recebe somente perfil comum
+e não acessa relatórios, painel executivo ou gestão de usuários. Conferir
+também o seletor de gestores e os bloqueios locais para ambas as entradas.
 O usuário executa os comandos Docker e as publicações nos dois projetos.
 
 Não apontar a conexão principal do CI para o banco SGQ. Não copiar
@@ -137,16 +160,27 @@ AspNetUsers sobre usuario e não importar o banco local em produção.
 
 Os testes locais cobrem o fluxo HTTP completo dos dois lados, consumo único
 do código, PKCE, state, retorno local, diretório protegido, preservação do
-ID/perfil/senha locais, vínculo manual com e-mail diferente, papel mínimo,
+ID/perfil/senha locais, vínculo manual com e-mail diferente, perfil comum obrigatório pelo SGQ,
 controle de acesso, antiforgery, vencimento da sessão, bloqueio/desativação,
 troca de stamp e indisponibilidade sem fallback. As contas são sintéticas.
 
 Nenhum teste usa credenciais de usuários reais ou faz login em produção.
 
-Validação final: 155 testes .NET e 65 testes Node aprovados. Também foram
+Validação da preparação inicial: 155 testes .NET e 65 testes Node aprovados. Também foram
 executados dois testes de atualização em esquemas MySQL temporários: um pela
 compatibilidade real da aplicação, repetida para conferir idempotência, e outro
 pela migration nova. Ambos preservaram IDs, senhas, perfis e referência
 histórica; validaram o vínculo explícito com e-mail alterado, novo acesso
 padrão e rejeição de identidade SGQ duplicada. Os esquemas sintéticos foram
 removidos ao final; o banco em uso não foi alterado.
+
+A adaptação para entrada mista acrescenta testes HTTP com credenciais
+sintéticas para as duas formas de login, restrição de perfil SGQ mesmo em
+conta administradora vinculada, bloqueio local para ambas, troca de senha
+local somente em sessão local, continuidade do login local em falha do SGQ
+e rejeição de cookies SGQ antigos com papel elevado. Esta adaptação não
+acrescenta colunas, migrations ou importações às já previstas na preparação.
+
+Validação da entrada mista: 163 testes .NET e 65 testes Node aprovados.
+O formulário local e o botão SGQ foram conferidos juntos em navegador,
+incluindo celular, modo escuro, quatro logos e alternância de exibição da senha.

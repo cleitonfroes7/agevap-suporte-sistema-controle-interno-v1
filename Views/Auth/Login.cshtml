@@ -472,15 +472,8 @@
 
                 <div id="alertMessage" class="alert"></div>
 
-                @if (ViewData["SgqEnabled"] as bool? == true)
-                {
-                    <p>Use sua conta institucional do SGQ para acessar o Controle Interno.</p>
-                    <a class="login-button" href="/auth/sgq/iniciar">Entrar com SGQ</a>
-                    <p>Senha e recuperação de acesso são gerenciadas no SGQ.</p>
-                }
-                @if (ViewData["SgqEnabled"] as bool? != true)
-                {
                 <form class="login-form" id="loginForm">
+                    @Html.AntiForgeryToken()
                     <div class="field">
                         <label for="email">Usuario ou e-mail</label>
                         <div class="field__control">
@@ -518,6 +511,16 @@
                         </span>
                     </button>
                 </form>
+                @if (ViewData["SgqEnabled"] as bool? == true)
+                {
+                    <div class="login-sso">
+                        <div class="login-sso__divider"><span>ou</span></div>
+                        <a class="login-sso__button" href="/auth/sgq/iniciar">
+                            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                            Entrar com o SGQ
+                        </a>
+                        <p class="login-sso__hint">Use sua conta do SGQ para entrar como usuário comum.</p>
+                    </div>
                 }
 
                 <div class="login-footer">

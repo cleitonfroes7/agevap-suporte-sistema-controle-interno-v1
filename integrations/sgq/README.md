@@ -11,3 +11,7 @@ O guia de publicação, configurações e vínculo dos administradores está em
 Não basta publicar o Controle Interno e ativar uma variável: o adaptador e
 a chave exclusiva precisam estar disponíveis no SGQ primeiro. O login
 central permanece desativado por padrão até a ativação coordenada.
+
+No CI, ativar o SSO acrescenta uma opção ao formulário local. Toda entrada
+SGQ recebe apenas perfil comum; perfis administrativos existentes continuam
+disponíveis somente pela entrada com senha local do Controle Interno.

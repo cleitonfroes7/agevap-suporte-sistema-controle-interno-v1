@@ -60,7 +60,9 @@ public sealed class SgqAccessService(AppDbContext db, ISgqClient client, IOption
             user = selected;
         }
         if (user?.SgqUserId != null && user.SgqUserId != sgqId) throw new InvalidOperationException("A conta local já está vinculada a outra identidade SGQ.");
-        if (user?.Id == operatorId && perfil != PerfisAcesso.UserAdm) throw new InvalidOperationException("Preserve seu próprio perfil de administrador.");
+        if (user != null && operatorId.HasValue && user.Id == operatorId.Value && perfil != PerfisAcesso.UserAdm) throw new InvalidOperationException("Preserve seu próprio perfil de administrador.");
+        if ((user == null || !AuthService.TemSenhaLocal(user)) && perfil != PerfisAcesso.UserPadrao)
+            throw new InvalidOperationException("Contas que utilizam somente o SGQ recebem acesso de usuário comum.");
         if (user == null) { user = NewUser(person); db.Usuarios.Add(user); }
         user.SgqUserId = sgqId;
         user.Perfil = perfil;

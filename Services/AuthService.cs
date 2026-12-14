@@ -14,17 +14,13 @@ namespace versaoCsharp.Services
     public class AuthService
     {
         private readonly AppDbContext _db;
-        private readonly SgqAccessService? _sgq;
-
-        public AuthService(AppDbContext db, SgqAccessService? sgq = null)
+        public AuthService(AppDbContext db)
         {
             _db = db;
-            _sgq = sgq;
         }
 
         public async Task<Usuario?> AutenticarAsync(string emailOuLogin, string senha)
         {
-            if (_sgq?.Enabled == true) return null;
             if (string.IsNullOrWhiteSpace(emailOuLogin) || string.IsNullOrWhiteSpace(senha))
                 return null;
 
@@ -32,7 +28,7 @@ namespace versaoCsharp.Services
                 .AsTracking()
                 .FirstOrDefaultAsync(u => u.Email == emailOuLogin || u.Login == emailOuLogin);
 
-            if (usuario == null || !usuario.Ativo)
+            if (usuario == null || !usuario.Ativo || !TemSenhaLocal(usuario))
                 return null;
 
             if (VerificarSenha(usuario.Senha, senha, out var precisaAtualizarHash))
@@ -58,7 +54,6 @@ namespace versaoCsharp.Services
 
         public async Task<Usuario> CriarUsuarioAsync(string name, string login, string email, string senha, string? perfil, string? empresa)
         {
-            if (_sgq?.Enabled == true) throw new InvalidOperationException("Selecione o usuário do SGQ e conceda somente o acesso local.");
             name = name.Trim();
             login = login.Trim();
             email = email.Trim();
@@ -110,10 +105,18 @@ namespace versaoCsharp.Services
 
         public async Task<Usuario> AtualizarUsuarioAsync(int id, Dictionary<string, string?> dados)
         {
-            if (_sgq?.Enabled == true && new[] { "senha", "email", "name", "login" }.Any(k => !string.IsNullOrWhiteSpace(dados.GetValueOrDefault(k))))
-                throw new InvalidOperationException("Nome, e-mail e senha são gerenciados no SGQ. Altere somente o perfil, a entidade e o acesso local.");
             var usuario = await _db.Usuarios.AsTracking().FirstOrDefaultAsync(u => u.Id == id)
                           ?? throw new InvalidOperationException("Usuário não encontrado");
+
+            if (usuario.SgqUserId != null)
+            {
+                if ((!string.IsNullOrWhiteSpace(dados.GetValueOrDefault("email")) && !string.Equals(dados["email"]?.Trim(), usuario.Email, StringComparison.OrdinalIgnoreCase))
+                    || (!string.IsNullOrWhiteSpace(dados.GetValueOrDefault("name")) && dados["name"]?.Trim() != usuario.Name))
+                    throw new InvalidOperationException("Nome e e-mail da conta vinculada são gerenciados no SGQ.");
+                if (!TemSenhaLocal(usuario) && (!string.IsNullOrWhiteSpace(dados.GetValueOrDefault("senha"))
+                    || !string.IsNullOrWhiteSpace(dados.GetValueOrDefault("perfil")) && dados["perfil"] != PerfisAcesso.UserPadrao))
+                    throw new InvalidOperationException("Esta conta utiliza somente o SGQ e possui acesso de usuário comum.");
+            }
 
             var emailInformado = dados.TryGetValue("email", out var emailValor) ? emailValor?.Trim() : null;
             var loginInformado = dados.TryGetValue("login", out var loginValor) ? loginValor?.Trim() : null;
@@ -172,12 +175,15 @@ namespace versaoCsharp.Services
 
         public async Task DeletarUsuarioAsync(int id)
         {
-            if (_sgq?.Enabled == true) throw new InvalidOperationException("Desative o acesso local para preservar o histórico. O cadastro central é gerenciado no SGQ.");
             var usuario = await _db.Usuarios.FindAsync(id)
                           ?? throw new InvalidOperationException("Usuário não encontrado");
+            if (usuario.SgqUserId != null) throw new InvalidOperationException("Desative o acesso ao CI para preservar o vínculo e o histórico da conta SGQ.");
             _db.Usuarios.Remove(usuario);
             await _db.SaveChangesAsync();
         }
+
+        public static bool TemSenhaLocal(Usuario usuario) =>
+            !string.IsNullOrWhiteSpace(usuario.Senha) && !usuario.Senha.StartsWith("external:", StringComparison.Ordinal);
 
         private static bool VerificarSenha(string? hashArmazenado, string senhaFornecida, out bool precisaAtualizarHash)
         {

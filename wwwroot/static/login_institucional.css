@@ -18,9 +18,8 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
     gap: 12px;
-    padding: 14px;
-    border-radius: 16px;
-    background: #fff;
+    padding: 0;
+    background: transparent;
 }
 
 .login-brand__logos img {
@@ -28,6 +27,57 @@
     width: 100%;
     height: 58px;
     object-fit: contain;
+    /* Same treatment as the sidebar: preserve transparency and contrast on blue. */
+    filter: brightness(0) invert(1);
+}
+
+.login-sso {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.login-sso__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-soft);
+    font-size: 0.8rem;
+}
+
+.login-sso__divider::before,
+.login-sso__divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--border);
+}
+
+.login-sso__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--foreground);
+    text-decoration: none;
+    font-size: 0.91rem;
+    font-weight: 700;
+}
+
+.login-sso__button:is(:hover, :focus-visible) {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.login-sso__hint {
+    color: var(--ink-dim);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    text-align: center;
 }
 
 @media (max-width: 480px) {

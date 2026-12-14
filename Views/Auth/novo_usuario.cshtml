@@ -518,7 +518,10 @@
 }
 
 <section class="access-page">
-
+    @if (ViewData["SgqConfigured"] as bool? == true)
+    {
+        <p><a class="access-btn access-btn--ghost" href="/acessos-sgq">Gerenciar vínculos com o SGQ</a></p>
+    }
 
     <div id="createUserModal" class="access-modal" role="dialog" aria-modal="true" aria-labelledby="createUserModalTitle" aria-hidden="true">
         <article class="access-card access-modal__dialog">
