@@ -220,9 +220,9 @@ namespace versaoCsharp.Controllers
                     return Json(new { success = false, message = "Checklist não encontrado" });
                 }
 
-                var elementos = await _db.Elementos.Where(e => e.ChecklistId == id).ToListAsync();
-                var itens = await _db.Itens.Where(i => i.ChecklistId == id).ToListAsync();
-                var crono = await _db.CronoAnalises.Where(c => c.ChecklistId == id).ToListAsync();
+                var elementos = await _db.Elementos.Where(e => e.ChecklistId == id).OrderBy(e => e.Id).ToListAsync();
+                var itens = await _db.Itens.Where(i => i.ChecklistId == id).OrderBy(i => i.Id).ToListAsync();
+                var crono = await _db.CronoAnalises.Where(c => c.ChecklistId == id).OrderBy(c => c.Id).ToListAsync();
 
                 await _db.Entry(checklist).Reference(c => c.Processo).LoadAsync();
 

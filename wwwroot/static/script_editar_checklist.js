@@ -178,7 +178,7 @@
                         <span class="question-card__index">${itemIndex + 1}</span>
                         <div class="question-card__text">
                             <label>${escapeHtml(item.pergunta || '')}</label>
-                            ${(item.nup || (checklistAtual?.entidade === 'AGEDOCE' && checklistAtual?.tipo === 'ato-convocatorio-p2' && /^32\./.test(item.pergunta || ''))) ? `<label for="nup_item_${item.id}">NUP(s) do documento</label><textarea id="nup_item_${item.id}" class="js-item-nup" maxlength="1000" rows="2">${escapeHtml(item.nup || '')}</textarea>` : ''}
+                            ${(item.nup || (checklistAtual?.entidade === 'AGEDOCE' && checklistAtual?.tipo === 'ato-convocatorio-p2' && checklistAtual?.modelo_versao?.startsWith('2026-12-14-entidades-1') && /^32\./.test(item.pergunta || ''))) ? `<label for="nup_item_${item.id}">NUP(s) do documento</label><textarea id="nup_item_${item.id}" class="js-item-nup" maxlength="1000" rows="2">${escapeHtml(item.nup || '')}</textarea>` : ''}
                             <p class="question-card__hint">Selecione a classificação do item e detalhe somente se houver não conformidade.</p>
                         </div>
                     </div>
@@ -711,12 +711,16 @@
     }
 
     function extrairItensDoMarco(texto) {
-        const match = String(texto || '').match(/itens?\s+([0-9,\seE]+)/i);
-        if (!match) {
-            return [];
+        const match = String(texto || '').match(/\bit(?:em|ens)\s+(.+)$/i);
+        if (!match) return [];
+        const numeros = new Set();
+        for (const referencia of match[1].matchAll(/\b(\d+)(?:\s*(?:a|at\u00e9|-)\s*(\d+))?\b/gi)) {
+            const inicio = Number(referencia[1]);
+            const fim = referencia[2] ? Number(referencia[2]) : inicio;
+            if (fim < inicio || fim - inicio > 200) continue;
+            for (let numero = inicio; numero <= fim; numero++) numeros.add(numero);
         }
-
-        return Array.from(new Set((match[1].match(/\d+/g) || []).map((valor) => Number(valor)).filter((valor) => Number.isFinite(valor))));
+        return Array.from(numeros);
     }
 
     function extrairItensDoElementoEdicao(itens) {

@@ -62,7 +62,7 @@ test('cancelar troca preserva entidade e preenchimento sem buscar outro modelo',
     assert.equal(requisicoes, 1);
 });
 
-test('NUP por pergunta fica disponivel antes de responder e observacao e escapada', () => {
+test('compatibilidade: NUP por pergunta do modelo antigo e observacao escapada', () => {
     const form = formulario(async () => {});
     const [elemento] = form.hooks.normalizarEstrutura([{ item: '32', elemento: 'Documentação', observacao: '<script>teste</script>', sub_perguntas: [{ pergunta: '32.1 Protocolo', nup_por_item: true }] }]);
     const html = form.hooks.renderElementoNovo(elemento, 0);
@@ -70,4 +70,53 @@ test('NUP por pergunta fica disponivel antes de responder e observacao e escapad
     assert.match(html, /maxlength="1000"/);
     assert.match(html, /&lt;script&gt;teste&lt;\/script&gt;/);
     assert.doesNotMatch(html, /<script>teste/);
+});
+
+function fluxo(arquivo) {
+    const contexto = vm.createContext({ document: { getElementById: () => ({ value: '' }), addEventListener() {} }, window: {}, console });
+    const source = fs.readFileSync(path.join(__dirname, '../wwwroot/static', arquivo), 'utf8');
+    vm.runInContext(source.replace(/\}\)\(\);\s*$/, 'globalThis.fluxo = { montarFluxoComCrono, extrairItensDoMarco }; })();'), contexto);
+    return contexto.fluxo;
+}
+
+for (const arquivo of ['script_novo_checklist.js', 'script_editar_checklist.js']) {
+    test(`${arquivo}: marcos 2 e 4 ficam apos os itens 27 e 32 do modelo comum`, () => {
+        const hooks = fluxo(arquivo);
+        const modelo = JSON.parse(fs.readFileSync(path.join(__dirname, '../wwwroot/static/perguntas_ato2.json'), 'utf8'));
+        const elementos = modelo.perguntas.filter(p => p.item).map(p => ({ numero: Number(p.item) }));
+        const marcos = modelo.perguntas.filter(p => p.marco).map((p, i) => ({ nome: p.marco, fase: p.marco, indice: i + 1 }));
+        const html = hooks.montarFluxoComCrono(elementos, marcos, e => [e.numero], e => `[ITEM:${e.numero}]`, m => `[MARCO:${m.indice}]`);
+        assert.ok(html.includes('[ITEM:27][MARCO:2][ITEM:28]'));
+        assert.ok(html.includes('[ITEM:32][MARCO:4][ITEM:33]'));
+        assert.deepEqual(Array.from(hooks.extrairItensDoMarco('Fase - item 27')), [27]);
+        assert.deepEqual(Array.from(hooks.extrairItensDoMarco('Fase - itens 46 a 55')), Array.from({ length: 10 }, (_, i) => 46 + i));
+    });
+
+    test(`${arquivo}: todos os marcos da AGEDOCE ficam na sequencia dos seus documentos`, () => {
+        const hooks = fluxo(arquivo);
+        const modelo = JSON.parse(fs.readFileSync(path.join(__dirname, '../wwwroot/static/perguntas_agedoce_ato2.json'), 'utf8'));
+        const elementos = modelo.perguntas.filter(p => p.item).map(p => ({ numero: Number(p.item) }));
+        const marcos = modelo.perguntas.filter(p => p.marco).map((p, i) => ({ nome: p.marco, fase: p.marco, indice: i + 1 }));
+        const html = hooks.montarFluxoComCrono(elementos, marcos, e => [e.numero], e => `[ITEM:${e.numero}]`, m => `[MARCO:${m.indice}]`);
+        for (const [i, ultimo] of [26, 27, 35, 38, 45, 55, 59].entries()) {
+            assert.ok(html.includes(`[ITEM:${ultimo}][MARCO:${i + 1}]`), `marco ${i + 1} apos item ${ultimo}`);
+            if (ultimo < 59) assert.ok(html.includes(`[MARCO:${i + 1}][ITEM:${ultimo + 1}]`));
+        }
+        assert.equal((html.match(/\[MARCO:/g) || []).length, 7);
+    });
+}
+
+test('documentos exclusivos da AGEDOCE possuem item inteiro e usam apenas o NUP do elemento', () => {
+    const modelo = JSON.parse(fs.readFileSync(path.join(__dirname, '../wwwroot/static/perguntas_agedoce_ato2.json'), 'utf8'));
+    const form = formulario(async () => {});
+    const itens = modelo.perguntas.filter(p => p.item);
+    assert.deepEqual(itens.map(p => Number(p.item)), Array.from({ length: 36 }, (_, i) => 24 + i));
+    for (const numero of [46, 47, 48, 49, 50, 51, 52, 53, 54]) {
+        const item = itens.find(p => p.item === String(numero));
+        const [elemento] = form.hooks.normalizarEstrutura([item]);
+        const html = form.hooks.renderElementoNovo(elemento, numero);
+        assert.equal((html.match(/class="js-elemento-nup"/g) || []).length, 1);
+        assert.doesNotMatch(html, /class="js-item-nup"/);
+        assert.match(item.sub_perguntas.at(-1).pergunta, /Outros apontamentos/);
+    }
 });

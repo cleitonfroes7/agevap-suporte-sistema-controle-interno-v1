@@ -14,23 +14,22 @@ namespace ControleInterno.Tests;
 
 public sealed class ChecklistEntidadeTests
 {
-    private static Dictionary<string, object?> Payload(string entidade, bool concluir = false)
+    private static Dictionary<string, object?> Payload(string entidade, bool concluir = false, string tipo = "ato-convocatorio-p2")
     {
-        var modelo = ChecklistModelos.Obter("ato-convocatorio-p2", entidade);
+        var modelo = ChecklistModelos.Obter(tipo, entidade);
         return new()
         {
-            ["entidade"] = entidade, ["tipo"] = "ato-convocatorio-p2", ["modalidade"] = "ato-convocatorio",
+            ["entidade"] = entidade, ["tipo"] = tipo, ["modalidade"] = "ato-convocatorio",
             ["status"] = concluir ? "concluido" : "em_preenchimento",
             ["perguntas"] = JsonSerializer.SerializeToElement(modelo["perguntas"]!.AsArray().Where(p => p?["item"] != null).Select(p => new
             {
-                titulo = p!["elemento"]!.GetValue<string>(), date = concluir ? "2026-12-14" : "",
-                nup = concluir && p["item"]!.GetValue<string>() != "32" ? "NUP-GERAL" : "",
+                titulo = p!["elemento"]!.GetValue<string>(),
+                date = concluir && !(entidade == "AGEDOCE" && int.Parse(p["item"]!.GetValue<string>()) is >= 36 and <= 45) ? "2026-12-14" : "",
+                nup = entidade == "AGEDOCE" && int.Parse(p["item"]!.GetValue<string>()) is >= 36 and <= 45 ? "" : "NUP-" + p["item"]!.GetValue<string>(),
                 subPerguntas = p["sub_perguntas"]!.AsArray().Select(s => new
                 {
                     pergunta = s!["pergunta"]!.GetValue<string>(),
-                    resposta = !concluir ? "" : s!["pergunta"]!.GetValue<string>().StartsWith("31A.")
-                        || s["pergunta"]!.GetValue<string>().StartsWith("31B.") ? "nao_se_aplica" : "conforme",
-                    nup = s["nup_por_item"]?.GetValue<bool>() == true ? "NUP-100; NUP-200" : ""
+                    resposta = !concluir ? "" : entidade == "AGEDOCE" && int.Parse(p["item"]!.GetValue<string>()) is >= 36 and <= 45 ? "nao_se_aplica" : "conforme"
                 }).ToArray()
             }).ToArray()),
             ["marcos"] = JsonSerializer.SerializeToElement(modelo["perguntas"]!.AsArray().Where(p => p?["marco"] != null).Select(p => new
@@ -56,10 +55,16 @@ public sealed class ChecklistEntidadeTests
     {
         var modelo = ChecklistModelos.Obter("ato-convocatorio-p2", entidade);
         var elementos = modelo["perguntas"]!.AsArray().Where(p => p?["item"] != null).ToArray();
-        Assert.Equal(doce, elementos.Any(p => p!["item"]!.GetValue<string>() == "31A"));
-        Assert.Equal(doce, elementos.Any(p => p!["item"]!.GetValue<string>() == "31B"));
-        var documento = elementos.Single(p => p!["item"]!.GetValue<string>() == "32")!;
-        Assert.Equal(doce ? 12 : 3, documento["sub_perguntas"]!.AsArray().Count);
+        Assert.Equal(doce, elementos.Any(p => p!["elemento"]!.GetValue<string>().Contains("ERRATAS")));
+        Assert.Equal(doce ? Enumerable.Range(24, 36) : Enumerable.Range(24, 13), elementos.Select(p => int.Parse(p!["item"]!.GetValue<string>())));
+        Assert.DoesNotContain(elementos, p => p!["item"]!.GetValue<string>().Contains('A'));
+        if (doce)
+        {
+            Assert.Equal(7, modelo["perguntas"]!.AsArray().Count(p => p?["marco"] != null));
+            foreach (var numero in Enumerable.Range(29, 26))
+                Assert.Contains(elementos, p => p!["item"]!.GetValue<string>() == numero.ToString());
+            Assert.DoesNotContain(elementos.SelectMany(p => p!["sub_perguntas"]!.AsArray()), p => p?["nup_por_item"] != null);
+        }
         foreach (var e in elementos)
         {
             var perguntas = e!["sub_perguntas"]!.AsArray().Select(p => p!["pergunta"]!.GetValue<string>()).ToArray();
@@ -78,21 +83,23 @@ public sealed class ChecklistEntidadeTests
         var processo = await Processo(f);
         var checklist = await new ChecklistService(f.Db).CriarChecklistAsync(processo.Id, Payload("AGEDOCE"));
         f.Db.ChangeTracker.Clear();
-        var item = await f.Db.Itens.SingleAsync(i => i.ChecklistId == checklist.Id && i.Pergunta.StartsWith("32.1 "));
-        Assert.Equal("NUP-100; NUP-200", item.Nup);
+        var item = await f.Db.Itens.SingleAsync(i => i.ChecklistId == checklist.Id && i.Pergunta.StartsWith("46.1 "));
+        Assert.Null(item.Nup);
+        Assert.Equal("NUP-46", (await f.Db.Elementos.SingleAsync(e => e.Id == item.ElementoId)).Nup);
         Assert.Equal("AGEDOCE", (await f.Db.Processos.SingleAsync()).Entidade);
         var original = await f.Db.Checklists.SingleAsync();
         Assert.Equal("AGEDOCE", original.Entidade);
-        Assert.Contains(ChecklistModelos.Versao, original.ModeloVersao);
+        Assert.Contains(ChecklistModelos.VersaoAgedoceAto, original.ModeloVersao);
         var quantidade = await f.Db.Itens.CountAsync();
         var edicao = new Dictionary<string, object?>
         {
             ["entidade"] = "AGEVAP", ["modelo_versao"] = "outro",
-            ["elementos"] = JsonSerializer.SerializeToElement(new[] { new { id = item.ElementoId, itens = new[] { new { id = item.Id, nup = "NUP-300; NUP-400" } } } })
+            ["elementos"] = JsonSerializer.SerializeToElement(new[] { new { id = item.ElementoId, nup = "NUP-46-EDITADO", itens = new[] { new { id = item.Id, analise = "conforme" } } } })
         };
         await new ChecklistService(f.Db).AtualizarChecklistAsync(checklist.Id, edicao);
         f.Db.ChangeTracker.Clear();
-        Assert.Equal("NUP-300; NUP-400", (await f.Db.Itens.SingleAsync(i => i.Id == item.Id)).Nup);
+        Assert.Equal("NUP-46-EDITADO", (await f.Db.Elementos.SingleAsync(e => e.Id == item.ElementoId)).Nup);
+        Assert.Null((await f.Db.Itens.SingleAsync(i => i.Id == item.Id)).Nup);
         Assert.Equal("AGEDOCE", (await f.Db.Checklists.SingleAsync()).Entidade);
         Assert.Equal(original.ModeloVersao, (await f.Db.Checklists.SingleAsync()).ModeloVersao);
         Assert.Equal(quantidade, await f.Db.Itens.CountAsync());
@@ -133,6 +140,55 @@ public sealed class ChecklistEntidadeTests
         var processo = await Processo(f);
         var checklist = await new ChecklistService(f.Db).CriarChecklistAsync(processo.Id, Payload("AGEDOCE", concluir: true));
         Assert.Equal("concluido", checklist.Status);
+    }
+
+    [Fact]
+    public async Task DocumentosDaAgedoceSalvamNupProprioERetornamNaOrdemAoReabrir()
+    {
+        using var f = new DatabaseFixture();
+        var processo = await Processo(f);
+        var service = new ChecklistService(f.Db);
+        var checklist = await service.CriarChecklistAsync(processo.Id, Payload("AGEDOCE", concluir: true));
+        f.Db.ChangeTracker.Clear();
+        var salvo = await service.BuscarPorIdAsync(checklist.Id);
+        var elementos = salvo.Elementos.OrderBy(e => e.Id).ToArray();
+        Assert.Equal(Enumerable.Range(24, 36), elementos.Select(e => int.Parse(e.ElementoNome.Split('-')[0].Trim())));
+        foreach (var numero in Enumerable.Range(46, 9))
+        {
+            var documento = Assert.Single(elementos, e => e.ElementoNome.StartsWith(numero + "-"));
+            Assert.Equal("NUP-" + numero, documento.Nup);
+            Assert.All(salvo.Itens.Where(i => i.ElementoId == documento.Id), i => Assert.Null(i.Nup));
+        }
+        Assert.Equal(7, salvo.CronoAnalises.Count);
+        Assert.Contains(salvo.CronoAnalises, c => c.Fase == "Edital do Ato Convocatório - item 27");
+        Assert.Contains(salvo.CronoAnalises, c => c.Fase.EndsWith("46, 47, 48, 49, 50, 51, 52, 53, 54 e 55"));
+        var parte3 = await service.CriarChecklistAsync(processo.Id, Payload("AGEDOCE", tipo: "ato-convocatorio-p3"));
+        f.Db.ChangeTracker.Clear();
+        var continuacao = await service.BuscarPorIdAsync(parte3.Id);
+        Assert.Equal(Enumerable.Range(60, 29), continuacao.Elementos.OrderBy(e => e.Id).Select(e => int.Parse(e.ElementoNome.Split('-')[0].Trim())));
+    }
+
+    [Fact]
+    public void Parte3ContinuaNumeracaoDaParte2SomenteParaAgedoce()
+    {
+        var doce = ChecklistModelos.Obter("ato-convocatorio-p3", "AGEDOCE")["perguntas"]!.AsArray();
+        var comum = ChecklistModelos.Obter("ato-convocatorio-p3", "AGEVAP")["perguntas"]!.AsArray();
+        Assert.Equal("60", doce.First(p => p?["item"] != null)!["item"]!.GetValue<string>());
+        Assert.Equal("37", comum.First(p => p?["item"] != null)!["item"]!.GetValue<string>());
+        Assert.All(doce.Where(p => p?["marco"] != null), p => Assert.Matches(@"\bitem(?:s)?\s+\d|\bitens\s+\d", p!["marco"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task NovoFluxoRecusaNupNosSubitensSemGravarChecklist()
+    {
+        using var f = new DatabaseFixture();
+        var processo = await Processo(f);
+        var dados = Payload("AGEDOCE");
+        var perguntas = JsonNode.Parse(((JsonElement)dados["perguntas"]!).GetRawText())!.AsArray();
+        perguntas.Single(p => p!["titulo"]!.GetValue<string>().StartsWith("46-"))!["subPerguntas"]![0]!["nup"] = "NUP-ERRADO";
+        dados["perguntas"] = JsonSerializer.SerializeToElement(perguntas);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new ChecklistService(f.Db).CriarChecklistAsync(processo.Id, dados));
+        Assert.Empty(await f.Db.Checklists.ToListAsync());
     }
 
     [Fact]

@@ -1,0 +1,565 @@
+{
+  "tipo": "ato_parte_2_agedoce",
+  "versao": "2026-12-14-agedoce-ato-v2",
+  "perguntas": [
+    {
+      "item": "24",
+      "elemento": "24- CHECKLIST PARTE 1 - RESPOSTA DO CONTROLE INTERNO",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "24.1 Com as devidas recomendações, se houver"
+        }
+      ]
+    },
+    {
+      "item": "25",
+      "elemento": "25- DEVOLUTIVAS AO CONTROLE INTERNO",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "25.1 Houve alguma revisão e complementação?"
+        }
+      ]
+    },
+    {
+      "item": "26",
+      "elemento": "26- ANÁLISE DAS DEVOLUTIVAS E CIÊNCIA DO C.I.",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "26.1 Se houve recomendações, elas foram atendidas?"
+        }
+      ]
+    },
+    {
+      "marco": "Resposta do Controle Interno - itens 24, 25 e 26",
+      "data_inicio": "",
+      "data_fim": "",
+      "tempo_dias": ""
+    },
+    {
+      "item": "27",
+      "elemento": "27- EDITAL DO ATO CONVOCATÓRIO PARA PUBLICAÇÃO ASSINADO",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "27.1 O edital foi numerado e assinado?"
+        }
+      ]
+    },
+    {
+      "marco": "Edital do Ato Convocatório - item 27",
+      "data_inicio": "",
+      "data_fim": "",
+      "tempo_dias": ""
+    },
+    {
+      "item": "28",
+      "elemento": "28- AVISO DE SELEÇÃO DE PROPOSTAS F-0060",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "28.1 Objeto"
+        },
+        {
+          "pergunta": "28.2 Regime de execução (se houver)"
+        },
+        {
+          "pergunta": "28.3 Modalidade e critério de julgamento"
+        },
+        {
+          "pergunta": "28.4 Legislação aplicável"
+        },
+        {
+          "pergunta": "28.5 Data e local da sessão pública"
+        },
+        {
+          "pergunta": "28.6 Valor estimado"
+        },
+        {
+          "pergunta": "28.7 Assinatura"
+        },
+        {
+          "pergunta": "28.8 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "29",
+      "elemento": "29- PUBLICAÇÃO DO EXTRATO EM JORNAL LOCAL — FONTE ANA",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "29.1 Quando houver somente fonte ANA e valor abaixo de R$ 80.000,00, o extrato foi publicado em jornal local (DRD)?"
+        },
+        {
+          "pergunta": "29.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "30",
+      "elemento": "30- PUBLICAÇÃO DO EXTRATO NO DOU OU DOE — FONTE ANA",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "30.1 Quando houver somente fonte ANA e valor a partir de R$ 80.000,00, o extrato foi publicado no DOU ou no DOE de Minas Gerais?"
+        },
+        {
+          "pergunta": "30.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "31",
+      "elemento": "31- PUBLICAÇÃO DO EXTRATO NO DOE — FONTE IGAM OU RATEIO",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "31.1 Quando houver somente fonte IGAM ou rateio, o extrato foi publicado no DOE de Minas Gerais?"
+        },
+        {
+          "pergunta": "31.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "32",
+      "elemento": "32- PUBLICAÇÃO DO EXTRATO EM JORNAL DE GRANDE CIRCULAÇÃO — FONTE IGAM OU RATEIO",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "32.1 Quando houver somente fonte IGAM ou rateio, o extrato foi publicado em jornal de grande circulação?"
+        },
+        {
+          "pergunta": "32.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "33",
+      "elemento": "33- PUBLICAÇÃO DO ATO NOS SITES DA AGEDOCE E DOS CBHs",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "33.1 O ato foi publicado nos sites da AGEDOCE e dos respectivos CBHs?"
+        },
+        {
+          "pergunta": "33.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "34",
+      "elemento": "34- PUBLICAÇÃO DO ATO NO PNCP",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "34.1 O ato foi publicado no PNCP?"
+        },
+        {
+          "pergunta": "34.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "35",
+      "elemento": "35- DIVULGAÇÃO DO ATO POR E-MAIL",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "35.1 O ato foi divulgado por e-mail?"
+        },
+        {
+          "pergunta": "35.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "marco": "Publicação e divulgação do Ato Convocatório - itens 28, 29, 30, 31, 32, 33, 34 e 35",
+      "data_inicio": "",
+      "data_fim": "",
+      "tempo_dias": ""
+    },
+    {
+      "item": "36",
+      "elemento": "36- IMPUGNAÇÕES E PEDIDOS DE ESCLARECIMENTOS",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "36.1 As impugnações e os pedidos de esclarecimentos recebidos constam no processo?"
+        },
+        {
+          "pergunta": "36.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "item": "37",
+      "elemento": "37- PUBLICAÇÃO DAS IMPUGNAÇÕES E DOS PEDIDOS DE ESCLARECIMENTOS",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "37.1 As impugnações e os pedidos de esclarecimentos foram publicados nos sites da AGEDOCE e dos respectivos CBHs?"
+        },
+        {
+          "pergunta": "37.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "item": "38",
+      "elemento": "38- PUBLICAÇÃO DAS RESPOSTAS ÀS IMPUGNAÇÕES E AOS PEDIDOS DE ESCLARECIMENTOS",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "38.1 As respostas às impugnações e aos pedidos de esclarecimentos foram publicadas nos sites da AGEDOCE e dos respectivos CBHs?"
+        },
+        {
+          "pergunta": "38.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "marco": "Impugnações e pedidos de esclarecimentos - itens 36, 37 e 38",
+      "data_inicio": "",
+      "data_fim": "",
+      "tempo_dias": ""
+    },
+    {
+      "item": "39",
+      "elemento": "39- ELABORAÇÃO DE ERRATAS PELO GESTOR DO PROCESSO",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "39.1 As erratas foram elaboradas pelo gestor do processo?"
+        },
+        {
+          "pergunta": "39.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "item": "40",
+      "elemento": "40- ERRATAS ASSINADAS PELO DIRETOR-PRESIDENTE",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "40.1 As erratas foram assinadas pelo Diretor-Presidente?"
+        },
+        {
+          "pergunta": "40.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "item": "41",
+      "elemento": "41- PUBLICAÇÃO DAS ERRATAS NOS SITES DA AGEDOCE E DOS CBHs",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "41.1 As erratas foram publicadas nos sites da AGEDOCE e dos respectivos CBHs?"
+        },
+        {
+          "pergunta": "41.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "item": "42",
+      "elemento": "42- ATO CONVOCATÓRIO ALTERADO E ASSINADO PELO DIRETOR-PRESIDENTE",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "42.1 O ato convocatório alterado foi assinado pelo Diretor-Presidente da AGEDOCE?"
+        },
+        {
+          "pergunta": "42.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "item": "43",
+      "elemento": "43- PUBLICAÇÃO DO AVISO DE ALTERAÇÃO NOS JORNAIS",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "43.1 O aviso de alteração foi publicado nos mesmos jornais de publicação do ato convocatório?"
+        },
+        {
+          "pergunta": "43.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "item": "44",
+      "elemento": "44- PUBLICAÇÃO DO ATO ALTERADO NOS SITES DA AGEDOCE E DOS CBHs",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "44.1 O ato convocatório alterado foi publicado nos sites da AGEDOCE e dos respectivos CBHs?"
+        },
+        {
+          "pergunta": "44.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "item": "45",
+      "elemento": "45- ENVIO DAS ERRATAS E DO EDITAL ALTERADO POR E-MAIL",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "45.1 As erratas e o edital alterado foram enviados por e-mail?"
+        },
+        {
+          "pergunta": "45.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Etapa de exceção da AGEDOCE. Quando não houver ocorrência, marque Não se aplica."
+    },
+    {
+      "marco": "Erratas e alteração do Ato Convocatório - itens 39, 40, 41, 42, 43, 44 e 45",
+      "data_inicio": "",
+      "data_fim": "",
+      "tempo_dias": ""
+    },
+    {
+      "item": "46",
+      "elemento": "46- PROTOCOLO DE RECEBIMENTO DOS DOCUMENTOS",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "46.1 O protocolo de recebimento dos documentos consta no processo?"
+        },
+        {
+          "pergunta": "46.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "47",
+      "elemento": "47- DOCUMENTAÇÃO DE CREDENCIAMENTO",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "47.1 A documentação de credenciamento consta no processo?"
+        },
+        {
+          "pergunta": "47.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "48",
+      "elemento": "48- PROPOSTA DE PREÇOS",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "48.1 A proposta de preços consta no processo?"
+        },
+        {
+          "pergunta": "48.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Confira a ordem de proposta de preços, proposta técnica e habilitação conforme o normativo vinculado ao contrato."
+    },
+    {
+      "item": "49",
+      "elemento": "49- PROPOSTA TÉCNICA",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "49.1 A proposta técnica consta no processo, quando aplicável?"
+        },
+        {
+          "pergunta": "49.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Confira a ordem de proposta de preços, proposta técnica e habilitação conforme o normativo vinculado ao contrato."
+    },
+    {
+      "item": "50",
+      "elemento": "50- DOCUMENTAÇÃO DE HABILITAÇÃO",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "50.1 A documentação de habilitação consta no processo?"
+        },
+        {
+          "pergunta": "50.2 Outros apontamentos:"
+        }
+      ],
+      "observacao": "Confira a ordem de proposta de preços, proposta técnica e habilitação conforme o normativo vinculado ao contrato."
+    },
+    {
+      "item": "51",
+      "elemento": "51- FOLHA DE PRESENÇA",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "51.1 A folha de presença consta no processo?"
+        },
+        {
+          "pergunta": "51.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "52",
+      "elemento": "52- ATA DA SESSÃO",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "52.1 A ata da sessão consta no processo?"
+        },
+        {
+          "pergunta": "52.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "53",
+      "elemento": "53- PUBLICAÇÃO DA ATA NOS SITES DA AGEDOCE E DOS CBHs",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "53.1 A ata foi publicada nos sites da AGEDOCE e dos respectivos CBHs?"
+        },
+        {
+          "pergunta": "53.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "54",
+      "elemento": "54- ENVIO DA ATA POR E-MAIL AOS LICITANTES",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "54.1 A ata foi enviada por e-mail aos licitantes?"
+        },
+        {
+          "pergunta": "54.2 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "55",
+      "elemento": "55- CONFERÊNCIA GERAL DA DOCUMENTAÇÃO DO CERTAME",
+      "nup": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "55.1 Os documentos foram rubricados?"
+        },
+        {
+          "pergunta": "55.2 Toda a documentação do ato convocatório está no processo?"
+        },
+        {
+          "pergunta": "55.3 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "marco": "Documentação e realização do certame - itens 46, 47, 48, 49, 50, 51, 52, 53, 54 e 55",
+      "data_inicio": "",
+      "data_fim": "",
+      "tempo_dias": ""
+    },
+    {
+      "item": "56",
+      "elemento": "56- PUBLICAÇÃO DO RESULTADO",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "56.1 O resultado foi publicado nos sites da AGEDOCE e dos respectivos CBHs?"
+        }
+      ]
+    },
+    {
+      "item": "57",
+      "elemento": "57- EVIDÊNCIAS DA ATUALIZAÇÃO DO PLANEJAMENTO DO PROCESSO ADMINISTRATIVO F-0248",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "57.1 Está atualizado no prazo correto?"
+        },
+        {
+          "pergunta": "57.2 As etapas foram cumpridas no prazo? Caso não, possui justificativa e plano de ação?"
+        },
+        {
+          "pergunta": "57.3 Está assinado?"
+        },
+        {
+          "pergunta": "57.4 Outros apontamentos:"
+        }
+      ]
+    },
+    {
+      "item": "58",
+      "elemento": "58- ANÁLISE JURÍDICA",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "58.1 Há apontamentos no parecer jurídico?"
+        },
+        {
+          "pergunta": "58.2 O número do processo está correto?"
+        },
+        {
+          "pergunta": "58.3 O número do instrumento jurídico está correto?"
+        },
+        {
+          "pergunta": "58.4 O objeto está correto e corresponde à contratação?"
+        },
+        {
+          "pergunta": "58.5 O documento está devidamente assinado?"
+        }
+      ]
+    },
+    {
+      "item": "59",
+      "elemento": "59- ENVIO PARA O CONTROLE INTERNO",
+      "nup": "",
+      "análise": "",
+      "descricao": "",
+      "sub_perguntas": [
+        {
+          "pergunta": "59.1 Folha de Informação."
+        }
+      ]
+    },
+    {
+      "marco": "Resultado, planejamento, análise jurídica e envio ao Controle Interno - itens 56, 57, 58 e 59",
+      "data_inicio": "",
+      "data_fim": "",
+      "tempo_dias": ""
+    }
+  ]
+}

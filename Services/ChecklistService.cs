@@ -99,7 +99,8 @@ namespace versaoCsharp.Services
                     if (!elemento.DataElemento.HasValue)
                         return false;
 
-                    if (string.IsNullOrWhiteSpace(elemento.Nup) && !itensElemento.Any(i => !string.IsNullOrWhiteSpace(i.Nup)))
+                    if (string.IsNullOrWhiteSpace(elemento.Nup)
+                        && (ChecklistModelos.NupNoElemento(checklist.ModeloVersao) || !itensElemento.Any(i => !string.IsNullOrWhiteSpace(i.Nup))))
                         return false;
                 }
             }
@@ -436,11 +437,11 @@ namespace versaoCsharp.Services
             if (processo.Entidade != null && processo.Entidade != entidade)
                 throw new InvalidOperationException("A entidade deve corresponder ao processo selecionado.");
             var tipoModelo = Convert.ToString(dados.GetValueOrDefault("tipo")) ?? "";
-            if (tipoModelo == "ato-convocatorio-p2")
+            if (tipoModelo == "ato-convocatorio-p2" || (tipoModelo == "ato-convocatorio-p3" && entidade == EmpresasAcesso.Agedoce))
             {
                 var perguntasModelo = dados.GetValueOrDefault("perguntas") is JsonElement p ? p : default;
                 var marcosModelo = dados.GetValueOrDefault("marcos") is JsonElement m ? m : default;
-                ChecklistModelos.ValidarParte2(tipoModelo, entidade, perguntasModelo, marcosModelo);
+                ChecklistModelos.ValidarEstrutura(tipoModelo, entidade, perguntasModelo, marcosModelo);
             }
 
             var competenciasObj = dados.GetValueOrDefault("competencias");
@@ -481,7 +482,7 @@ namespace versaoCsharp.Services
             {
                 ProcessoId = processoId,
                 Entidade = entidade,
-                ModeloVersao = ChecklistModelos.Versao + ":" + entidade,
+                ModeloVersao = ChecklistModelos.VersaoPara(tipoModelo, entidade),
                 Modalidade = Convert.ToString(dados.GetValueOrDefault("modalidade")) ?? string.Empty,
                 Tipo = Convert.ToString(dados.GetValueOrDefault("tipo")) ?? string.Empty,
                 Status = NormalizeStatus(Convert.ToString(dados.GetValueOrDefault("status")) ?? "em_preenchimento"),
@@ -816,7 +817,12 @@ namespace versaoCsharp.Services
                             itemDb.Categoria = string.IsNullOrWhiteSpace(categoria) ? null : categoria;
                             itemDb.Justificativa = string.IsNullOrWhiteSpace(justificativa) ? null : justificativa;
                             if (itemEl.TryGetProperty("nup", out var nupItem))
-                                itemDb.Nup = ChecklistModelos.NupValido(nupItem.ValueKind == JsonValueKind.String ? nupItem.GetString() : null);
+                            {
+                                var valorNup = ChecklistModelos.NupValido(nupItem.ValueKind == JsonValueKind.String ? nupItem.GetString() : null);
+                                if (valorNup != null && ChecklistModelos.NupNoElemento(checklist.ModeloVersao))
+                                    throw new InvalidOperationException("Neste fluxo da AGEDOCE, registre o NUP no item/documento, não nos subitens.");
+                                itemDb.Nup = valorNup;
+                            }
                             AplicarApontamentos(itemDb, itemEl, checklist);
                         }
                     }
@@ -1035,6 +1041,10 @@ namespace versaoCsharp.Services
                 .FirstOrDefaultAsync(e => e.Id == elementoId && e.ChecklistId == checklistId);
             if (elemento == null)
                 throw new InvalidOperationException("Elemento invalido para checklist");
+
+            if (!string.IsNullOrWhiteSpace(dados.GetValueOrDefault("nup"))
+                && await _db.Checklists.AnyAsync(c => c.Id == checklistId && c.ModeloVersao != null && c.ModeloVersao.Contains("-agedoce-ato-v")))
+                throw new InvalidOperationException("Neste fluxo da AGEDOCE, registre o NUP no item/documento, não nos subitens.");
 
             var item = new Item
             {
