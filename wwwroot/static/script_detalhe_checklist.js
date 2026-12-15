@@ -564,7 +564,6 @@
         </style>
       </head>
       <body>
-          ${checklist.entidade ? `<div class="elem-meta">Entidade: ${escapeHtml(checklist.entidade)} | Modelo: ${escapeHtml(checklist.modelo_versao || '')}</div>` : ''}
         <div class="logos">
           <img class="logo-left" src="${logoAgevap}" alt="AGEVAP" onerror="this.style.display='none'" />
           <div class="logo-right">

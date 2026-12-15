@@ -291,7 +291,6 @@ namespace versaoCsharp.Services
                 </div>
                 <div class="section-title">Sumário Executivo</div>
                 <div class="exec">
-                  {{(request.Entidade == null ? "" : $"<p><strong>Entidade:</strong> {Html(request.Entidade)} · <strong>Modelo:</strong> {Html(request.ModeloVersao)}</p>")}}
                   Este relatório apresenta a análise de conformidade do processo {{Html(request.NumeroProcesso)}} ({{Html(modalidade)}}). Dos {{totalConsiderados}} itens avaliados em {{request.Elementos.Count}} documentos, {{conformes}} estão conformes e {{naoConformes}} não conformes, resultando em {{taxa}}% de conformidade. Na sequência, são apresentados os resultados por documento, as não conformidades e o parecer do Controle Interno.
                 </div>
                 <div class="section-title">Tratativa das não conformidades</div>
