@@ -362,7 +362,7 @@ namespace versaoCsharp.Controllers
                         i.Pergunta ?? "-",
                         i.Analise ?? string.Empty,
                         i.Justificativa, i.Categoria, i.Nup)).ToList(),
-                    checklist.Entidade == EmpresasAcesso.Agedoce && checklist.Tipo == "ato-convocatorio-p2", checklist.Entidade, checklist.ModeloVersao);
+                    checklist.Entidade, checklist.ModeloVersao);
 
                 var pdf = await _checklistPdfService.GerarChecklistPdfAsync(request, baseUrl, cancellationToken);
                 var numeroProcesso = (checklist.Processo?.Numero ?? $"checklist-{checklist.Id}")

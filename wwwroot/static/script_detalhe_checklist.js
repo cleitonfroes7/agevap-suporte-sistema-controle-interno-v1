@@ -503,7 +503,6 @@
               <div class="elem-status"><span class="status-label">Status:</span> <span class="${statusClass}">${statusTexto}</span></div>
             </div>
             <div class="elem-meta"><strong>Data:</strong> ${formatarData(el.data_elemento) || '-'} \u00b7 <strong>NUP:</strong> ${nupFmt}</div>
-            ${its.filter(it => it.nup || (checklist.entidade === 'AGEDOCE' && checklist.tipo === 'ato-convocatorio-p2')).map(it => `<div class="elem-meta"><strong>${escapeHtml(it.pergunta || '')}</strong><br>NUP(s): ${escapeHtml(it.nup || '-')} | ${escapeHtml(it.analise || 'Pendente')}</div>`).join('')}
             ${apontamentoHTML}
           </div>`;
         }).filter(Boolean).join('');

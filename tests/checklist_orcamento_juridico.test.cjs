@@ -92,7 +92,7 @@ test('botão de impressão do detalhe remove o campo e mantém as respostas e ca
     verificarImpressao(html());
 });
 
-test('impressao AGEDOCE mostra pergunta e varios NUPs de documento conforme, com escape HTML', async () => {
+test('impressao AGEDOCE resume documento conforme sem perguntas e NUPs de subitens', async () => {
     const doce = {
         ...checklist, entidade: 'AGEDOCE', tipo: 'ato-convocatorio-p2', modelo_versao: 'teste',
         elementos: [{ id: 1, elemento: '32- DOCUMENTAÇÃO DO CERTAME', nup: '', data_elemento: '2026-12-14' }],
@@ -104,8 +104,9 @@ test('impressao AGEDOCE mostra pergunta e varios NUPs de documento conforme, com
     const detalhe = sandbox('script_detalhe_checklist.js');
     await detalhe.contexto.window.imprimirChecklistDetalhado(doce);
     for (const html of [htmlLista, detalhe.html()]) {
-        assert.match(html, /32\.1 Protocolo de recebimento/);
-        assert.match(html, /100&lt;script&gt;; 200/);
+        assert.match(html, /32- DOCUMENTAÇÃO DO CERTAME/);
+        assert.doesNotMatch(html, /32\.1 Protocolo de recebimento/);
+        assert.doesNotMatch(html, /100&lt;script&gt;; 200/);
         assert.doesNotMatch(html, /100<script>/);
     }
 });

@@ -46,7 +46,7 @@ namespace versaoCsharp.Services
             string? AjustesConfirmadosPor,
             string? AjustesConfirmadosEm,
             IReadOnlyList<ChecklistPdfElemento> Elementos,
-            IReadOnlyList<ChecklistPdfItem> Itens, bool MostrarPerguntas = false,
+            IReadOnlyList<ChecklistPdfItem> Itens,
             string? Entidade = null, string? ModeloVersao = null);
 
         public sealed record ChecklistPdfElemento(int Id, string Nome, string DataElemento, string Nup);
@@ -192,7 +192,6 @@ namespace versaoCsharp.Services
                     <div class="elem-status"><span class="status-label">Status:</span> <span class="{{statusClasse}}">{{statusTexto}}</span></div>
                   </div>
                   <div class="elem-meta"><strong>Data:</strong> {{Html(elemento.DataElemento)}} · <strong>NUP:</strong> {{Html(nup)}}</div>
-                  {{string.Join("", itensElemento.Where(i => request.MostrarPerguntas || !string.IsNullOrWhiteSpace(i.Nup)).Select(i => $"<div class=\"elem-meta\"><strong>{Html(i.Pergunta)}</strong><br>NUP(s): {Html(i.Nup ?? "-")} · {Html(i.Analise)}</div>"))}}
                   {{apontamentoHtml}}
                 </div>
                 """;

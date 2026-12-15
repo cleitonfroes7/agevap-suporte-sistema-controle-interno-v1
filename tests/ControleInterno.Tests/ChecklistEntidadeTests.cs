@@ -222,15 +222,16 @@ public sealed class ChecklistEntidadeTests
     }
 
     [Fact]
-    public void PdfMostraPerguntaENupsMesmoQuandoConformeEEscapaConteudo()
+    public void PdfResumeDocumentoConformeSemPerguntasENupsDeSubitens()
     {
         var request = new ChecklistPdfService.ChecklistPdfRequest(1, "Teste", "ato", "Área", "Gestor", "ANA", "14/12/2026", "CI", false, null, null,
             [new(1, "32- DOCUMENTAÇÃO", "14/12/2026", "")],
-            [new(1, "32.1 Protocolo <teste>", "conforme", null, null, "100; 200<script>")], true);
+            [new(1, "32.1 Protocolo <teste>", "conforme", null, null, "100; 200<script>")], "AGEDOCE");
         var renderer = typeof(ChecklistPdfService).GetMethod("GerarHtml", BindingFlags.Static | BindingFlags.NonPublic)!;
         var html = Assert.IsType<string>(renderer.Invoke(null, [request]));
-        Assert.Contains("32.1 Protocolo &lt;teste&gt;", html);
-        Assert.Contains("100; 200&lt;script&gt;", html);
+        Assert.Contains("32- DOCUMENTAÇÃO", System.Net.WebUtility.HtmlDecode(html));
+        Assert.DoesNotContain("32.1 Protocolo", html);
+        Assert.DoesNotContain("100; 200", html);
         Assert.DoesNotContain("200<script>", html);
     }
 
