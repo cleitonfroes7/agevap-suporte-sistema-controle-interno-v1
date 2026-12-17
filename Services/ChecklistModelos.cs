@@ -7,9 +7,9 @@ namespace versaoCsharp.Services;
 
 public static class ChecklistModelos
 {
-    public const string Versao = "2026-12-14-entidades-1";
-    public const string VersaoAtoParte2 = "2026-12-17-ato-p2-1";
-    public const string VersaoAgedoceAto = "2026-12-17-agedoce-ato-v3";
+    public const string Versao = "2026-12-17-entidades-2";
+    public const string VersaoAtoParte2 = "2026-12-17-ato-p2-2";
+    public const string VersaoAgedoceAto = "2026-12-17-agedoce-ato-v4";
     public static bool NupNoElemento(string? versao) => versao?.Contains("-agedoce-ato-v", StringComparison.Ordinal) == true;
 
     public static string VersaoPara(string tipo, string entidade) =>

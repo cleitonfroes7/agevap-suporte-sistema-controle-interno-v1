@@ -1,6 +1,6 @@
 {
   "tipo": "ato_parte_2_agedoce",
-  "versao": "2026-12-17-agedoce-ato-v3",
+  "versao": "2026-12-17-agedoce-ato-v4",
   "perguntas": [
     {
       "item": "24",
@@ -507,9 +507,6 @@
       "sub_perguntas": [
         {
           "pergunta": "57.1 Está atualizado no prazo correto?"
-        },
-        {
-          "pergunta": "57.2 As etapas foram cumpridas no prazo? Caso não, possui justificativa e plano de ação?"
         },
         {
           "pergunta": "57.3 Está assinado?"

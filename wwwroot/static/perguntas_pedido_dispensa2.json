@@ -167,7 +167,6 @@
         "descricao": "",
         "sub_perguntas": [
             {"pergunta": "34.1 Está atualizado no prazo correto?"},
-            {"pergunta": "34.2 As etapas foram cumpridas no prazo? Caso não, possui justificativa e plano de ação?"},
             {"pergunta": "34.3 Está assinado?"}
         ]
     },
@@ -184,5 +183,5 @@
 
 
     ],
-  "versao": "2026-12-11.2"
+  "versao": "2026-12-17.1"
 }

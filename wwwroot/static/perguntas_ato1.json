@@ -501,9 +501,6 @@
           "pergunta": "22.1 Está atualizado no prazo correto?"
         },
         {
-          "pergunta": "22.2 As etapas foram cumpridas no prazo? Caso não, possui justificativa e plano de ação?"
-        },
-        {
           "pergunta": "22.3 Está assinado?"
         },
         {
@@ -524,5 +521,5 @@
       ]
     }
   ],
-  "versao": "2026-12-11.2"
+  "versao": "2026-12-17.1"
 }
