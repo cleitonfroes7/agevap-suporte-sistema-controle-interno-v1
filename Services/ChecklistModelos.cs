@@ -8,12 +8,14 @@ namespace versaoCsharp.Services;
 public static class ChecklistModelos
 {
     public const string Versao = "2026-12-14-entidades-1";
-    public const string VersaoAgedoceAto = "2026-12-14-agedoce-ato-v2";
+    public const string VersaoAtoParte2 = "2026-12-17-ato-p2-1";
+    public const string VersaoAgedoceAto = "2026-12-17-agedoce-ato-v3";
     public static bool NupNoElemento(string? versao) => versao?.Contains("-agedoce-ato-v", StringComparison.Ordinal) == true;
 
     public static string VersaoPara(string tipo, string entidade) =>
         entidade == EmpresasAcesso.Agedoce && tipo is "ato-convocatorio-p2" or "ato-convocatorio-p3"
-            ? VersaoAgedoceAto + ":" + entidade : Versao + ":" + entidade;
+            ? VersaoAgedoceAto + ":" + entidade
+            : (tipo == "ato-convocatorio-p2" ? VersaoAtoParte2 : Versao) + ":" + entidade;
     private static readonly Dictionary<string, string> Arquivos = new()
     {
         ["gestor-unico"] = "perguntas_gestor.json",

@@ -1,6 +1,6 @@
 {
   "tipo": "ato_parte_2_agedoce",
-  "versao": "2026-12-14-agedoce-ato-v2",
+  "versao": "2026-12-17-agedoce-ato-v3",
   "perguntas": [
     {
       "item": "24",
@@ -533,7 +533,7 @@
           "pergunta": "58.2 O número do processo está correto?"
         },
         {
-          "pergunta": "58.3 O número do instrumento jurídico está correto?"
+          "pergunta": "58.3 O número do instrumento convocatório está correto?"
         },
         {
           "pergunta": "58.4 O objeto está correto e corresponde à contratação?"

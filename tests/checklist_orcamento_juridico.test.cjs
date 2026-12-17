@@ -29,7 +29,8 @@ test('novas perguntas mantêm solicitação e resposta orçamentária distintas 
             } else if (titulo.startsWith('informacao quanto') && titulo.includes('disponibilidade de dotacao orcamentaria')) {
                 grupo = 'informacao'; novos = [valor, rubrica, assinatura];
             } else if (titulo === 'analise juridica' || titulo.startsWith('analise de conformidade processual e juridica')) {
-                grupo = 'juridica'; novos = ['O número do processo está correto?', 'O número do instrumento jurídico está correto?',
+                const instrumento = nome === 'perguntas_ato2.json' ? 'convocatório' : 'jurídico';
+                grupo = 'juridica'; novos = ['O número do processo está correto?', `O número do instrumento ${instrumento} está correto?`,
                     'O objeto está correto e corresponde à contratação?', 'O documento está devidamente assinado?'];
             } else continue;
             contagem[grupo]++;

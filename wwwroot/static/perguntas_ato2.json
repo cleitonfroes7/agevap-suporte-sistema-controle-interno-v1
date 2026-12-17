@@ -165,7 +165,7 @@
         "sub_perguntas": [
           {"pergunta": "35.1 Há apontamentos no parecer jurídico?"},
           {"pergunta": "35.2 O número do processo está correto?"},
-          {"pergunta": "35.3 O número do instrumento jurídico está correto?"},
+          {"pergunta": "35.3 O número do instrumento convocatório está correto?"},
           {"pergunta": "35.4 O objeto está correto e corresponde à contratação?"},
           {"pergunta": "35.5 O documento está devidamente assinado?"}
         ]
@@ -181,5 +181,5 @@
         ]
       }
     ],
-  "versao": "2026-12-14"
+  "versao": "2026-12-17"
 }
